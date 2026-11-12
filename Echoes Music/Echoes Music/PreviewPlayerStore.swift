@@ -62,8 +62,8 @@ final class PreviewPlayerStore: ObservableObject {
 
     var onPlaybackStarted: ((PlaybackQueueItem) -> Void)?
 
-    private let service: SupabaseService
-    private let config: EchoesConfig
+    private lazy var service = SupabaseService()
+    private var config: EchoesConfig { .shared }
     private let applePlayer = ApplicationMusicPlayer.shared
 
     private var previewPlayer: AVPlayer?
@@ -93,8 +93,6 @@ final class PreviewPlayerStore: ObservableObject {
 #endif
 
     init() {
-        self.service = SupabaseService()
-        self.config = EchoesConfig.shared
         bindApplePlayer()
         Task {
             await refreshAppleMusicStatus()
@@ -102,8 +100,6 @@ final class PreviewPlayerStore: ObservableObject {
     }
 
     init(service: SupabaseService, config: EchoesConfig) {
-        self.service = service
-        self.config = config
         bindApplePlayer()
         Task {
             await refreshAppleMusicStatus()
@@ -152,7 +148,6 @@ final class PreviewPlayerStore: ObservableObject {
         self.userID = session?.user.id
         self.anonymousSessionID = anonymousSessionID
 
-        await refreshSpotifyConnection()
         await refreshAppleMusicStatus()
     }
 

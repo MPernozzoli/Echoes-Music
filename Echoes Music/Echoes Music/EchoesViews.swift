@@ -4,6 +4,7 @@
 //
 
 import AuthenticationServices
+import Combine
 import SwiftUI
 import MusicKit
 #if canImport(UIKit)
@@ -995,9 +996,9 @@ struct ProfileScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 HeaderBlock(
-                    eyebrow: "Identity",
+                    eyebrow: "On-device",
                     title: "Profile",
-                    subtitle: "Account, tokens and listening preferences, kept consistent with the web product."
+                    subtitle: "Apple Intelligence, iCloud sync and listening preferences — without a separate Echoes account."
                 )
 
                 accountCard
@@ -1022,53 +1023,22 @@ struct ProfileScreen: View {
                 avatarView
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(store.profile?.displayName ?? store.session?.user.displayName ?? "Guest listener")
+                    Text("Private listener")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
-                    Text(store.profile?.email ?? store.session?.user.email ?? "Sign in to sync tokens, plan and preferences.")
+                    Text("Your conversations and taste profile sync through your private iCloud database.")
                         .foregroundStyle(EchoesPalette.parchment.opacity(0.76))
 
                     FlowLayout(spacing: 10) {
-                        if let balance = store.tokenBalance?.balance {
-                            StatPill(title: "\(balance)", subtitle: "Tokens", accent: EchoesPalette.sunset)
-                                .frame(width: 110)
-                        }
-                        StatPill(title: store.subscription?.plan.capitalized ?? "Guest", subtitle: "Plan", accent: EchoesPalette.rose)
-                            .frame(width: 110)
-                        if let referral = store.profile?.referralCode {
-                            StatPill(title: referral, subtitle: "Referral", accent: EchoesPalette.mist)
-                                .frame(width: 130)
-                        }
+                        StatPill(title: "Local", subtitle: "AI", accent: EchoesPalette.sunset).frame(width: 110)
+                        StatPill(title: "Private", subtitle: "iCloud", accent: EchoesPalette.rose).frame(width: 110)
                     }
                 }
                 Spacer()
             }
 
-            HStack(spacing: 12) {
-                if store.isSignedIn {
-                    Button {
-                        Task { await store.refreshProfileData() }
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-                    .buttonStyle(.bordered)
-
-                    Button(role: .destructive) {
-                        Task { await store.signOut() }
-                    } label: {
-                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                    }
-                    .buttonStyle(.bordered)
-                } else {
-                    Button {
-                        store.presentAuth(reason: "Continue with Google to connect Echoes to the same backend account used on the web.")
-                    } label: {
-                        Label("Open Login Page", systemImage: "person.badge.key")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(EchoesPalette.sunset)
-                }
-            }
+            Label("Prompts are interpreted on this device", systemImage: "checkmark.shield.fill")
+                .foregroundStyle(EchoesPalette.mist)
         }
         .padding(24)
         .background(HeroPanel())
@@ -1076,41 +1046,9 @@ struct ProfileScreen: View {
 
     private var streamingCard: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Streaming Services")
+            Text("Apple Music")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
-
-            providerRow(
-                title: "Spotify",
-                subtitle: previewPlayer.spotifyIsConnected
-                    ? "\(previewPlayer.spotifyDisplayName ?? "Connected")\(previewPlayer.spotifyIsPremium ? " • Premium" : "")"
-                    : "Connect Spotify to save tracks and sync the Echoes playlist."
-            ) {
-                if previewPlayer.spotifyIsConnected {
-                    Button(role: .destructive) {
-                        Task { await previewPlayer.disconnectSpotify() }
-                    } label: {
-                        Label("Disconnect", systemImage: "xmark")
-                    }
-                    .buttonStyle(.bordered)
-                } else {
-                    Button {
-                        Task {
-                            if let url = await previewPlayer.beginSpotifyConnection(
-                                session: store.session,
-                                anonymousSessionID: store.anonymousSessionID
-                            ) {
-                                openURL(url)
-                            }
-                        }
-                    } label: {
-                        Label("Connect", systemImage: "arrow.up.right.square")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(EchoesPalette.sunset)
-                    .disabled(!store.isSignedIn || previewPlayer.isSpotifyConnecting)
-                }
-            }
 
             providerRow(
                 title: "Apple Music",
@@ -1143,7 +1081,7 @@ struct ProfileScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Sync favorites to the Echoes playlist")
                         .foregroundStyle(.white)
-                    Text("Spotify sync works across the app. Apple Music playlist sync is native on iPhone and iPad.")
+                    Text("Favorites are synchronized to Apple Music natively on iPhone and iPad.")
                         .font(.footnote)
                         .foregroundStyle(EchoesPalette.parchment.opacity(0.7))
                 }
@@ -1526,8 +1464,8 @@ final class NativeOAuthSession: NSObject, ObservableObject, ASWebAuthenticationP
                 return
             }
 
-            if let error as? ASWebAuthenticationSessionError,
-               error.code == .canceledLogin {
+            if let authError = error as? ASWebAuthenticationSessionError,
+               authError.code == .canceledLogin {
                 onError("Google sign-in was cancelled.")
                 return
             }

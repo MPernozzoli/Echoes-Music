@@ -6,14 +6,18 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct Echoes_MusicApp: App {
+    private let modelContainer: ModelContainer
     @StateObject private var store: EchoesStore
     @StateObject private var previewPlayer: PreviewPlayerStore
 
     init() {
-        _store = StateObject(wrappedValue: EchoesStore(service: SupabaseService(), preview: false))
+        let container = NativeModelContainer.make()
+        modelContainer = container
+        _store = StateObject(wrappedValue: EchoesStore(preview: false, modelContainer: container))
         _previewPlayer = StateObject(wrappedValue: PreviewPlayerStore())
     }
 
@@ -23,5 +27,6 @@ struct Echoes_MusicApp: App {
                 .environmentObject(store)
                 .environmentObject(previewPlayer)
         }
+        .modelContainer(modelContainer)
     }
 }

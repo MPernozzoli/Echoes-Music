@@ -114,6 +114,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environmentObject(EchoesStore(service: SupabaseService(), preview: true))
+        .environmentObject(EchoesStore(preview: true))
         .environmentObject(PreviewPlayerStore())
 }

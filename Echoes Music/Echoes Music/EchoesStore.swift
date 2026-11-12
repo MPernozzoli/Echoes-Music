@@ -5,6 +5,7 @@
 
 import Combine
 import Foundation
+import SwiftData
 import SwiftUI
 
 @MainActor
@@ -30,11 +31,14 @@ final class EchoesStore: ObservableObject {
 
     let anonymousSessionID: String
 
-    private let service: SupabaseService
+    private lazy var service = SupabaseService()
+    private let discoveryEngine: NativeDiscoveryEngine
+    private let nativePersistence: NativePersistence?
     private let previewMode: Bool
 
-    init(service: SupabaseService, preview: Bool) {
-        self.service = service
+    init(preview: Bool, modelContainer: ModelContainer? = nil) {
+        self.discoveryEngine = NativeDiscoveryEngine()
+        self.nativePersistence = modelContainer.map(NativePersistence.init(container:))
         self.previewMode = preview
         self.session = EchoesStorage.load(SupabaseSession?.self, key: EchoesStorageKeys.session, fallback: nil)
         self.favorites = EchoesStorage.load([Song].self, key: EchoesStorageKeys.favorites, fallback: [])
@@ -121,6 +125,15 @@ final class EchoesStore: ObservableObject {
         if activeConversation == nil {
             activeConversationID = conversations.first?.id
         }
+
+        if !preview, let cloud = nativePersistence?.load() {
+            if !cloud.conversations.isEmpty { conversations = cloud.conversations }
+            if !cloud.favorites.isEmpty { favorites = cloud.favorites }
+            if !cloud.listens.isEmpty { listenHistory = cloud.listens }
+            if let taste = cloud.taste { userTasteProfile = taste }
+            if let settings = cloud.settings { userSettings = settings }
+            if let activeID = cloud.activeID { activeConversationID = activeID }
+        }
     }
 
     var preferredColorScheme: ColorScheme? {
@@ -128,7 +141,7 @@ final class EchoesStore: ObservableObject {
     }
 
     var isSignedIn: Bool {
-        session != nil
+        true
     }
 
     var activeConversation: ConversationThread? {
@@ -146,14 +159,7 @@ final class EchoesStore: ObservableObject {
 
         guard !previewMode else { return }
 
-        do {
-            if session?.isNearExpiry == true {
-                try await refreshSessionIfNeeded(force: true)
-            }
-            try await refreshRemoteState()
-        } catch {
-            globalError = error.localizedDescription
-        }
+        // Local SwiftData is immediately available; CloudKit synchronizes opportunistically.
     }
 
     func beginGoogleSignIn() -> URL {
@@ -294,25 +300,6 @@ final class EchoesStore: ObservableObject {
             uiLanguage: userSettings.uiLanguage
         )
         persist()
-
-        do {
-            let updated = try await service.upsertUserSettings(
-                accessToken: try await validAccessToken(),
-                userID: session?.user.id,
-                anonymousSessionID: anonymousSessionID,
-                patch: UserSettingsPatch(
-                    userID: session?.user.id,
-                    anonymousSessionID: anonymousSessionID,
-                    allowAnonymizedImprovementData: nil,
-                    descriptionLanguage: nil,
-                    theme: theme.rawValue
-                )
-            )
-            userSettings = updated
-            persist()
-        } catch {
-            globalError = error.localizedDescription
-        }
     }
 
     func updateDescriptionLanguage(_ language: DescriptionLanguage) async {
@@ -327,25 +314,6 @@ final class EchoesStore: ObservableObject {
             uiLanguage: userSettings.uiLanguage
         )
         persist()
-
-        do {
-            let updated = try await service.upsertUserSettings(
-                accessToken: try await validAccessToken(),
-                userID: session?.user.id,
-                anonymousSessionID: anonymousSessionID,
-                patch: UserSettingsPatch(
-                    userID: session?.user.id,
-                    anonymousSessionID: anonymousSessionID,
-                    allowAnonymizedImprovementData: nil,
-                    descriptionLanguage: language.rawValue,
-                    theme: nil
-                )
-            )
-            userSettings = updated
-            persist()
-        } catch {
-            globalError = error.localizedDescription
-        }
     }
 
     func updateAllowAnonymizedData(_ allow: Bool) async {
@@ -360,25 +328,6 @@ final class EchoesStore: ObservableObject {
             uiLanguage: userSettings.uiLanguage
         )
         persist()
-
-        do {
-            let updated = try await service.upsertUserSettings(
-                accessToken: try await validAccessToken(),
-                userID: session?.user.id,
-                anonymousSessionID: anonymousSessionID,
-                patch: UserSettingsPatch(
-                    userID: session?.user.id,
-                    anonymousSessionID: anonymousSessionID,
-                    allowAnonymizedImprovementData: allow,
-                    descriptionLanguage: nil,
-                    theme: nil
-                )
-            )
-            userSettings = updated
-            persist()
-        } catch {
-            globalError = error.localizedDescription
-        }
     }
 
     func updateSyncFavoritesEchoesPlaylist(_ enabled: Bool) async {
@@ -393,35 +342,9 @@ final class EchoesStore: ObservableObject {
             uiLanguage: userSettings.uiLanguage
         )
         persist()
-
-        do {
-            let updated = try await service.upsertUserSettings(
-                accessToken: try await validAccessToken(),
-                userID: session?.user.id,
-                anonymousSessionID: anonymousSessionID,
-                patch: UserSettingsPatch(
-                    userID: session?.user.id,
-                    anonymousSessionID: anonymousSessionID,
-                    allowAnonymizedImprovementData: nil,
-                    descriptionLanguage: nil,
-                    syncFavoritesEchoesPlaylist: enabled,
-                    theme: nil,
-                    uiLanguage: nil
-                )
-            )
-            userSettings = updated
-            persist()
-        } catch {
-            globalError = error.localizedDescription
-        }
     }
 
     func createConversation() {
-        if !isSignedIn, conversations.count >= 1 {
-            presentAuth(reason: "Sign in to keep multiple conversations in sync across devices.")
-            return
-        }
-
         let thread = ConversationThread.blank()
         conversations.insert(thread, at: 0)
         activeConversationID = thread.id
@@ -434,11 +357,6 @@ final class EchoesStore: ObservableObject {
     }
 
     func deleteConversation(_ id: String) {
-        if !isSignedIn, conversations.count <= 1 {
-            globalError = "Without an account you can keep only one conversation."
-            return
-        }
-
         conversations.removeAll { $0.id == id }
         if activeConversationID == id {
             activeConversationID = conversations.first?.id
@@ -515,53 +433,27 @@ final class EchoesStore: ObservableObject {
         defer { isLoadingSearch = false }
 
         do {
-            let accessToken = try await validAccessToken()
             let thread = activeConversation ?? .blank(id: conversationID)
-
-            let response = try await service.performSearch(
-                request: MusicSearchRequest(
-                    conversationID: conversationID,
-                    prompt: mode == .lucky ? nil : trimmed,
-                    descriptionLanguage: userSettings.descriptionPreference.rawValue,
-                    mode: mode,
-                    conversationMemory: thread.conversationMemory,
-                    userTasteProfile: userTasteProfile,
-                    anonymousSessionID: accessToken == nil ? anonymousSessionID : nil
-                ),
-                accessToken: accessToken
+            let response = try await discoveryEngine.discover(
+                prompt: trimmed,
+                mode: mode,
+                language: userSettings.descriptionPreference,
+                memory: thread.conversationMemory,
+                taste: userTasteProfile
             )
-
-            if let error = response.error {
-                if response.code?.hasPrefix("anon_") == true {
-                    presentAuth(reason: error)
-                }
-                throw SupabaseServiceError.server(error)
-            }
-
-            guard
-                let emotionalProfile = response.emotionalProfile,
-                let songs = response.songs,
-                !songs.isEmpty
-            else {
-                throw SupabaseServiceError.server("No songs were returned for this request.")
-            }
 
             let result = SearchRecord(
                 id: UUID().uuidString,
                 prompt: mode == .lucky ? "Surprise me" : trimmed,
                 timestamp: Date(),
-                emotionalProfile: emotionalProfile,
-                songs: songs,
+                emotionalProfile: response.emotionalProfile,
+                songs: response.songs,
                 adjacentInterpretations: response.adjacentInterpretations,
-                narrativeReply: response.narrativeReply ?? ""
+                narrativeReply: response.narrativeReply
             )
 
-            mergeSearchResult(result, into: conversationID, memory: response.conversationMemoryUpdate)
-            mergeUserTaste(response.userTasteProfileUpdate)
-
-            if accessToken != nil, let session {
-                tokenBalance = try await service.fetchTokens(accessToken: session.accessToken, userID: session.user.id)
-            }
+            mergeSearchResult(result, into: conversationID, memory: response.conversationMemory)
+            mergeUserTaste(response.tasteUpdate)
         } catch {
             globalError = error.localizedDescription
         }
@@ -652,5 +544,17 @@ final class EchoesStore: ObservableObject {
         EchoesStorage.save(userTasteProfile, key: EchoesStorageKeys.tasteProfile)
         EchoesStorage.save(userSettings, key: EchoesStorageKeys.settings)
         EchoesStorage.defaults.set(activeConversationID, forKey: EchoesStorageKeys.activeConversationID)
+        do {
+            try nativePersistence?.save(
+                conversations: conversations,
+                favorites: favorites,
+                listens: listenHistory,
+                taste: userTasteProfile,
+                settings: userSettings,
+                activeID: activeConversationID
+            )
+        } catch {
+            globalError = "iCloud sync could not save the latest change: \(error.localizedDescription)"
+        }
     }
 }

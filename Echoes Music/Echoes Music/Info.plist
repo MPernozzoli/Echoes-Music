@@ -15,14 +15,6 @@
 			</array>
 		</dict>
 	</array>
-	<key>ECHOES_REDIRECT_SCHEME</key>
-	<string>echoesmusic</string>
-	<key>SUPABASE_ANON_KEY</key>
-	<string>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkYWlmYmlxeGhzZHF0aXBkZXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NDQ5NjQsImV4cCI6MjA5MTEyMDk2NH0.yS2t4SWlu16KjZxaEvPA4RyQHK-u54nxDDmjMujGW_g</string>
-	<key>SUPABASE_PROJECT_ID</key>
-	<string>hdaifbiqxhsdqtipdepm</string>
-	<key>SUPABASE_URL</key>
-	<string>https://hdaifbiqxhsdqtipdepm.supabase.co</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

@@ -18,6 +18,36 @@
             endingLineNumber = "34"
             landmarkName = "EchoesStore"
             landmarkType = "3">
+            <Locations>
+               <Location
+                  uuid = "8202E4A1-06EB-46C2-85C6-B39E2E171B58 - caaf22543fa298db"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Echoes_Music.EchoesStore.service.getter : Echoes_Music.SupabaseService"
+                  moduleName = "Echoes Music.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/mpernozzoli/Documents/Unreal%20Projects/siti/echoes-music-for-the-soul/Echoes%20Music/Echoes%20Music/EchoesStore.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "34"
+                  endingLineNumber = "34">
+               </Location>
+               <Location
+                  uuid = "8202E4A1-06EB-46C2-85C6-B39E2E171B58 - 361673aa0fa8cdc7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Echoes_Music.EchoesStore.service.setter : Echoes_Music.SupabaseService"
+                  moduleName = "Echoes Music.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/mpernozzoli/Documents/Unreal%20Projects/siti/echoes-music-for-the-soul/Echoes%20Music/Echoes%20Music/EchoesStore.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "34"
+                  endingLineNumber = "34">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
