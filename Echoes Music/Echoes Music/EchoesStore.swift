@@ -10,6 +10,7 @@ import SwiftUI
 
 @MainActor
 final class EchoesStore: ObservableObject {
+    @Published var metrics = ImprovementMetrics()
     @Published var selectedSection: AppSection = .discover
     @Published var session: SupabaseSession?
     @Published var profile: UserProfileRecord?
@@ -57,6 +58,12 @@ final class EchoesStore: ObservableObject {
         }
 
         if preview {
+            selectedSection = .history
+            func sample(_ title: String, _ artist: String, _ album: String, _ score: Int) -> Song {
+                Song(id: title, title: title, artist: artist, album: album, releaseYear: nil,
+                     artwork: "", emotionalTags: [], explanation: "", relevanceScore: score,
+                     provider: .mock, spotifyURI: nil, appleMusicID: nil, previewURL: nil)
+            }
             self.session = nil
             self.profile = nil
             self.tokenBalance = nil
@@ -96,24 +103,16 @@ final class EchoesStore: ObservableObject {
                                 emotionalTension: "The thrill of being alone"
                             ),
                             songs: [
-                                Song(
-                                    id: "preview-1",
-                                    title: "Midnight City",
-                                    artist: "M83",
-                                    album: "Hurry Up, We're Dreaming",
-                                    releaseYear: 2011,
-                                    artwork: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80",
-                                    emotionalTags: ["neon", "motion", "release"],
-                                    explanation: "The synth line captures that suspended moment between solitude and adrenaline.",
-                                    relevanceScore: 94,
-                                    provider: .spotify,
-                                    spotifyURI: "spotify:track:1eyzqe2QqGZUmfcPZtrIyt",
-                                    appleMusicID: nil,
-                                    previewURL: nil
-                                )
+                                sample("Midnight City", "M83", "Hurry Up, We’re Dreaming", 126),
+                                sample("Midnight City (Live)", "M83", "Live in Concert", 98),
+                                sample("Midnight City (Remastered)", "M83", "Anniversary Edition", 93),
+                                sample("Nightcall", "Kavinsky", "OutRun", 109),
+                                sample("A Real Hero", "College & Electric Youth", "Drive", 96),
+                                sample("Space Song", "Beach House", "Depression Cherry", 86),
+                                sample("Intro", "The xx", "xx", 79)
                             ],
-                            adjacentInterpretations: ["Songs for neon rain", "Music for train rides after midnight"],
-                            narrativeReply: "This cluster leans into motion, glow and private euphoria. It feels like the city is wide awake while your thoughts finally slow into focus."
+                            adjacentInterpretations: [],
+                            narrativeReply: "A steady beat for the walk, with softer synths as the streets get quieter."
                         )
                     ],
                     conversationMemory: nil
@@ -159,6 +158,8 @@ final class EchoesStore: ObservableObject {
 
         guard !previewMode else { return }
 
+        Diagnostics.shared.configure(metrics.enabled, startup: true)
+        metrics.record(.launch)
         // Local SwiftData is immediately available; CloudKit synchronizes opportunistically.
     }
 
@@ -316,20 +317,6 @@ final class EchoesStore: ObservableObject {
         persist()
     }
 
-    func updateAllowAnonymizedData(_ allow: Bool) async {
-        userSettings = UserSettingsRecord(
-            id: userSettings.id,
-            userID: userSettings.userID,
-            anonymousSessionID: userSettings.anonymousSessionID,
-            allowAnonymizedImprovementData: allow,
-            descriptionLanguage: userSettings.descriptionLanguage,
-            syncFavoritesEchoesPlaylist: userSettings.syncFavoritesEchoesPlaylist,
-            theme: userSettings.theme,
-            uiLanguage: userSettings.uiLanguage
-        )
-        persist()
-    }
-
     func updateSyncFavoritesEchoesPlaylist(_ enabled: Bool) async {
         userSettings = UserSettingsRecord(
             id: userSettings.id,
@@ -365,16 +352,18 @@ final class EchoesStore: ObservableObject {
     }
 
     func toggleFavorite(_ song: Song) {
-        if favorites.contains(song) {
+        if isFavorite(song) {
+            metrics.record(.favoriteRemoved)
             favorites.removeAll { $0.id == song.id }
         } else {
+            metrics.record(.favoriteAdded)
             favorites.insert(song, at: 0)
         }
         persist()
     }
 
     func isFavorite(_ song: Song) -> Bool {
-        favorites.contains(song)
+        favorites.contains { $0.id == song.id }
     }
 
     func clearFavorites() {
@@ -391,6 +380,11 @@ final class EchoesStore: ObservableObject {
             return
         }
 
+        metrics.record(.listen)
+        if metrics.enabled, let result = conversations.first(where: { $0.id == conversationID })?.searches.first(where: { $0.id == searchID }),
+           let rank = result.songs.firstIndex(where: { $0.id == song.id }) {
+            metrics.record(rank == 0 ? .rank1 : rank < 3 ? .rank2to3 : .rank4plus)
+        }
         let entry = ListenEntry(
             id: UUID().uuidString,
             listenedAt: Date(),
@@ -417,7 +411,8 @@ final class EchoesStore: ObservableObject {
         persist()
     }
 
-    func runSearch(prompt: String, mode: MusicSearchMode = .search) async {
+    func runSearch(prompt: String, mode: MusicSearchMode = .search,
+                   preference: ListeningMode = .automatic, scene: String? = nil) async {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         if mode == .search, trimmed.isEmpty { return }
         if isLoadingSearch { return }
@@ -429,20 +424,36 @@ final class EchoesStore: ObservableObject {
 
         guard let conversationID = activeConversationID ?? conversations.first?.id else { return }
 
+        let trace = ModelTrace()
+        let generation = metrics.generation
+        let started = ContinuousClock.now
+        func measure(_ result: Result<NativeDiscoveryResult, Error>) {
+            metrics.search(generation: generation, model: trace.category, requested: preference, lucky: mode == .lucky,
+                           photo: scene != nil, elapsed: started.duration(to: .now), result: result)
+        }
         isLoadingSearch = true
         defer { isLoadingSearch = false }
 
         do {
             let thread = activeConversation ?? .blank(id: conversationID)
-            let response = try await discoveryEngine.discover(
+            let response = try await ModelTrace.$current.withValue(trace) {
+                try await discoveryEngine.discover(
                 prompt: trimmed,
                 mode: mode,
                 language: userSettings.descriptionPreference,
                 memory: thread.conversationMemory,
-                taste: userTasteProfile
-            )
+                taste: userTasteProfile.personalised(favorites: favorites, history: listenHistory),
+                preference: preference,
+                scene: scene
+                )
+            }
 
+            measure(.success(response))
             let result = SearchRecord(
+                listeningMode: response.listeningMode,
+                reference: response.reference,
+                hadPhoto: scene != nil,
+                usedIntelligence: response.usedIntelligence,
                 id: UUID().uuidString,
                 prompt: mode == .lucky ? "Surprise me" : trimmed,
                 timestamp: Date(),
@@ -455,6 +466,7 @@ final class EchoesStore: ObservableObject {
             mergeSearchResult(result, into: conversationID, memory: response.conversationMemory)
             mergeUserTaste(response.tasteUpdate)
         } catch {
+            measure(.failure(error))
             globalError = error.localizedDescription
         }
     }

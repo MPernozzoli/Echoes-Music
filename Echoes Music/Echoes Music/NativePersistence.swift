@@ -1,3 +1,4 @@
+import Security
 import Foundation
 import SwiftData
 
@@ -53,18 +54,36 @@ enum NativeModelContainer {
     static let schema = Schema([CloudConversation.self, CloudFavorite.self, CloudListen.self, CloudUserState.self])
 
     static func make() -> ModelContainer {
+#if DEBUG
+        if CommandLine.arguments.contains("--ui-results") {
+            let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            return try! ModelContainer(for: schema, configurations: [memory])
+        }
+#endif
+#if targetEnvironment(simulator)
+        // CloudKit setup can trap asynchronously on simulators without entitlements.
+        return localContainer()
+#else
+#if os(macOS)
+        guard let task = SecTaskCreateFromSelf(nil),
+              let services = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-services" as CFString, nil) as? [String],
+              services.contains("CloudKit") else { return localContainer() }
+#endif
         let cloud = ModelConfiguration(
             "EchoesCloud",
             schema: schema,
             cloudKitDatabase: .private("iCloud.it.pernozzoli.Echoes-Music")
         )
         do { return try ModelContainer(for: schema, configurations: [cloud]) }
-        catch {
+        catch { return localContainer() }
+#endif
+    }
+
+    private static func localContainer() -> ModelContainer {
             // The app remains useful without an iCloud account or while the container is unavailable.
             let local = ModelConfiguration("EchoesLocal", schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
             do { return try ModelContainer(for: schema, configurations: [local]) }
             catch { fatalError("Unable to create Echoes data store: \(error.localizedDescription)") }
-        }
     }
 }
 
@@ -96,24 +115,78 @@ final class NativePersistence {
     }
 
     func save(conversations: [ConversationThread], favorites: [Song], listens: [ListenEntry], taste: UserTasteProfile, settings: UserSettingsRecord, activeID: String?) throws {
-        try replace(CloudConversation.self, with: conversations.map {
-            CloudConversation(id: $0.id, title: $0.title, createdAt: $0.searches.first?.timestamp ?? $0.updatedAt, updatedAt: $0.updatedAt, payload: (try? encoder.encode($0)) ?? Data())
-        })
-        try replace(CloudFavorite.self, with: favorites.map {
-            CloudFavorite(id: "favorite-\($0.id)", songID: $0.id, createdAt: Date(), payload: (try? encoder.encode($0)) ?? Data())
-        })
-        try replace(CloudListen.self, with: listens.map {
-            CloudListen(id: $0.id, listenedAt: $0.listenedAt, songID: $0.song.id, payload: (try? encoder.encode($0)) ?? Data())
-        })
+        try syncConversations(conversations)
+        try syncFavorites(favorites)
+        try syncListens(listens)
         let states = try context.fetch(FetchDescriptor<CloudUserState>())
         let state = states.first ?? CloudUserState()
         if states.isEmpty { context.insert(state) }
+        if states.count > 1 { states.dropFirst().forEach(context.delete) }
         state.updatedAt = Date(); state.tastePayload = try encoder.encode(taste); state.settingsPayload = try encoder.encode(settings); state.activeConversationID = activeID
         try context.save()
     }
 
-    private func replace<T: PersistentModel>(_ type: T.Type, with values: [T]) throws {
-        try context.fetch(FetchDescriptor<T>()).forEach(context.delete)
-        values.forEach(context.insert)
+    private func syncConversations(_ values: [ConversationThread]) throws {
+        let existing = try context.fetch(FetchDescriptor<CloudConversation>())
+        var byID: [String: CloudConversation] = [:]
+        for record in existing {
+            if let duplicate = byID.updateValue(record, forKey: record.id) { context.delete(duplicate) }
+        }
+        for value in values {
+            let payload = try encoder.encode(value)
+            if let record = byID.removeValue(forKey: value.id) {
+                guard record.payload != payload || record.title != value.title || record.updatedAt != value.updatedAt else { continue }
+                record.title = value.title
+                record.updatedAt = value.updatedAt
+                record.payload = payload
+            } else {
+                context.insert(CloudConversation(
+                    id: value.id,
+                    title: value.title,
+                    createdAt: value.searches.first?.timestamp ?? value.updatedAt,
+                    updatedAt: value.updatedAt,
+                    payload: payload
+                ))
+            }
+        }
+        byID.values.forEach(context.delete)
+    }
+
+    private func syncFavorites(_ values: [Song]) throws {
+        let existing = try context.fetch(FetchDescriptor<CloudFavorite>())
+        var bySongID: [String: CloudFavorite] = [:]
+        for record in existing {
+            if let duplicate = bySongID.updateValue(record, forKey: record.songID) { context.delete(duplicate) }
+        }
+        for value in values {
+            let payload = try encoder.encode(value)
+            if let record = bySongID.removeValue(forKey: value.id) {
+                if record.payload != payload { record.payload = payload }
+            } else {
+                context.insert(CloudFavorite(
+                    id: "favorite-\(value.id)", songID: value.id, createdAt: Date(), payload: payload
+                ))
+            }
+        }
+        bySongID.values.forEach(context.delete)
+    }
+
+    private func syncListens(_ values: [ListenEntry]) throws {
+        let existing = try context.fetch(FetchDescriptor<CloudListen>())
+        var byID: [String: CloudListen] = [:]
+        for record in existing {
+            if let duplicate = byID.updateValue(record, forKey: record.id) { context.delete(duplicate) }
+        }
+        for value in values {
+            let payload = try encoder.encode(value)
+            if let record = byID.removeValue(forKey: value.id) {
+                if record.payload != payload { record.payload = payload }
+            } else {
+                context.insert(CloudListen(
+                    id: value.id, listenedAt: value.listenedAt, songID: value.song.id, payload: payload
+                ))
+            }
+        }
+        byID.values.forEach(context.delete)
     }
 }

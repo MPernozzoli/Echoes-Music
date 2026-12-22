@@ -14,19 +14,19 @@ enum AppSection: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .discover: "Discover"
-        case .favorites: "Favorites"
-        case .history: "History"
-        case .profile: "Profile"
+        case .discover: "Home"
+        case .favorites: "Library"
+        case .history: "Echoes"
+        case .profile: "Search"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .discover: "sparkles.rectangle.stack"
-        case .favorites: "heart"
-        case .history: "clock.arrow.trianglehead.counterclockwise.rotate.90"
-        case .profile: "person.crop.circle"
+        case .discover: "house.fill"
+        case .favorites: "square.stack.fill"
+        case .history: "bubble.left.and.bubble.right.fill"
+        case .profile: "magnifyingglass"
         }
     }
 }
@@ -345,6 +345,33 @@ struct ConversationMemory: Codable, Hashable {
 }
 
 struct UserTasteProfile: Codable, Hashable {
+    // Recomputed for each request. Never send listening events to the catalog.
+    func personalised(favorites: [Song], history: [ListenEntry]) -> UserTasteProfile {
+        let saved = favorites.prefix(30)
+        let recent = history.prefix(40).map(\.song)
+        guard !saved.isEmpty || !recent.isEmpty else { return self }
+        var genres: [String: Int] = [:]
+        var artists: [String: Int] = [:]
+        for (tracks, weight) in [(Array(saved), 3), (recent, 1)] {
+            for track in tracks {
+                artists[track.artist, default: 0] += weight
+                for tag in track.emotionalTags.prefix(2) where !tag.isEmpty {
+                    genres[tag, default: 0] += weight
+                }
+            }
+        }
+        func top(_ weights: [String: Int]) -> [String] {
+            weights.keys.sorted {
+                weights[$0] == weights[$1] ? $0 < $1 : weights[$0, default: 0] > weights[$1, default: 0]
+            }.prefix(4).map { String($0.prefix(60)) }
+        }
+        var context = self
+        let preferred = top(genres)
+        context.genreAffinityTags = preferred + genreAffinityTags.filter { !preferred.contains($0) }.prefix(4)
+        context.globalSummary = "Recent and saved artists: " + top(artists).joined(separator: ", ")
+        return context
+    }
+
     var globalSummary: String
     var userStandardAxes: StandardAxes
     var genreAffinityTags: [String]
@@ -374,11 +401,13 @@ struct Song: Codable, Identifiable, Hashable {
     let artwork: String
     let emotionalTags: [String]
     let explanation: String
+    var alternateVersions: [Song]? = nil
     let relevanceScore: Int
     let provider: SongProvider?
     let spotifyURI: String?
     let appleMusicID: String?
     let previewURL: String?
+    var catalogURL: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -389,11 +418,12 @@ struct Song: Codable, Identifiable, Hashable {
         case artwork
         case emotionalTags
         case explanation
-        case relevanceScore
+        case alternateVersions, relevanceScore
         case provider
         case spotifyURI = "spotifyUri"
         case appleMusicID = "appleMusicId"
         case previewURL = "previewUrl"
+        case catalogURL
     }
 
     var artworkURL: URL? { URL(string: artwork) }
@@ -408,6 +438,7 @@ struct Song: Codable, Identifiable, Hashable {
     }
 
     var deepLinkURL: URL? {
+        if let catalogURL, let url = URL(string: catalogURL), url.host == "music.apple.com" { return url }
         if let spotifyURI {
             let trackID = spotifyURI.replacingOccurrences(of: "spotify:track:", with: "")
             if !trackID.isEmpty {
@@ -417,7 +448,7 @@ struct Song: Codable, Identifiable, Hashable {
 
         if let appleMusicID {
             let term = "\(title) \(artist)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? appleMusicID
-            return URL(string: "https://music.apple.com/us/search?term=\(term)")
+            return URL(string: "https://music.apple.com/search?term=\(term)")
         }
 
         return nil
@@ -467,6 +498,10 @@ struct MusicSearchResponse: Codable {
 }
 
 struct SearchRecord: Codable, Identifiable, Hashable {
+    var listeningMode: ListeningMode? = nil
+    var reference: String? = nil
+    var hadPhoto: Bool? = nil
+    var usedIntelligence: Bool? = nil
     let id: String
     let prompt: String
     let timestamp: Date
@@ -542,5 +577,43 @@ enum EchoesPalette {
                 endRadius: 360
             )
         }
+    }
+}
+
+extension Song {
+    // Only strip edition metadata at the end. "Live Forever" is a title.
+    static func workTitle(_ title: String) -> String {
+        let marker = #"(?i)(?:\s*[(\[]|\s+[-–—]\s+)(?:[^()\[\]]*?\b(?:live|remaster(?:ed)?|remix|demo|acoustic|unplugged|instrumental|radio edit|extended mix|club mix|stereo|mono|alternate take|in concerto|dal vivo|rimasterizzat[ao])\b[^()\[\]]*)[)\]]?\s*$"#
+        var base = title
+        while let range = base.range(of: marker, options: .regularExpression), range.lowerBound != base.startIndex {
+            base.removeSubrange(range)
+        }
+        return base.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .replacingOccurrences(of: #"['’]"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // Input is already ranked. Keep catalog order and the best recording per work.
+    static func grouped(_ songs: [Song]) -> [Song] {
+        var seen = Set<String>()
+        var positions = [String: Int]()
+        var rows = [Song]()
+        for song in songs where seen.insert(song.id).inserted {
+            let key = song.artist.lowercased() + "|" + workTitle(song.title)
+            if let index = positions[key] {
+                if rows[index].alternateVersions == nil { rows[index].alternateVersions = [] }
+                rows[index].alternateVersions?.append(song)
+            } else {
+                positions[key] = rows.count
+                rows.append(song)
+            }
+        }
+        return rows
+    }
+
+    // Ranking bonuses can exceed 100. Compress the upper range without clipping ties.
+    var matchPercent: Int {
+        guard relevanceScore > 80 else { return max(0, relevanceScore) }
+        return Int((100 - 20 * exp(-Double(relevanceScore - 80) / 30)).rounded())
     }
 }

@@ -17,16 +17,35 @@ struct Echoes_MusicApp: App {
     init() {
         let container = NativeModelContainer.make()
         modelContainer = container
-        _store = StateObject(wrappedValue: EchoesStore(preview: false, modelContainer: container))
+        var preview = false
+#if DEBUG
+        preview = CommandLine.arguments.contains("--ui-results")
+#endif
+        _store = StateObject(wrappedValue: EchoesStore(preview: preview, modelContainer: preview ? nil : container))
         _previewPlayer = StateObject(wrappedValue: PreviewPlayerStore())
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(store)
-                .environmentObject(previewPlayer)
+            Group {
+#if DEBUG
+                if CommandLine.arguments.contains("--echoes-check") {
+                    DeviceCheck()
+                } else if CommandLine.arguments.contains("--ui-results") {
+                    EchoesRootView().tint(.pink)
+                } else {
+                    ContentView()
+                }
+#else
+                ContentView()
+#endif
+            }
+            .environmentObject(store)
+            .environmentObject(previewPlayer)
         }
         .modelContainer(modelContainer)
+#if os(macOS)
+        .defaultSize(width: 1060, height: 820)
+#endif
     }
 }

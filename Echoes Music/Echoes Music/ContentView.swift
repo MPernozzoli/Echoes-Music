@@ -18,17 +18,13 @@ struct ContentView: View {
             .task {
                 await store.bootstrap()
                 previewPlayer.onPlaybackStarted = { item in
-                    guard let context = item.context else { return }
                     store.recordListen(
                         song: item.song,
-                        prompt: context.prompt,
-                        conversationID: context.conversationID,
-                        searchID: context.searchID
+                        prompt: item.context?.prompt ?? "",
+                        conversationID: item.context?.conversationID ?? "",
+                        searchID: item.context?.searchID ?? ""
                     )
                 }
-                await previewPlayer.bootstrap(session: store.session, anonymousSessionID: store.anonymousSessionID)
-            }
-            .task(id: store.session?.accessToken ?? "guest-\(store.anonymousSessionID)") {
                 await previewPlayer.bootstrap(session: store.session, anonymousSessionID: store.anonymousSessionID)
                 previewPlayer.scheduleFavoritesSync(
                     favorites: store.favorites,
@@ -36,25 +32,13 @@ struct ContentView: View {
                 )
             }
             .preferredColorScheme(store.preferredColorScheme)
-            .tint(EchoesPalette.sunset)
-            .background(EchoesPalette.appBackground.ignoresSafeArea())
-            .onOpenURL { url in
-                Task {
-                    let handledByPlayer = await previewPlayer.handleIncomingURL(
-                        url,
-                        session: store.session,
-                        anonymousSessionID: store.anonymousSessionID
-                    )
-                    if !handledByPlayer {
-                        await store.handleIncomingURL(url)
-                    }
-                    await previewPlayer.bootstrap(session: store.session, anonymousSessionID: store.anonymousSessionID)
-                }
-            }
+            .tint(.pink)
+
             .onChange(of: store.globalError) { _, newValue in
                 showingError = newValue != nil
             }
             .onChange(of: previewPlayer.lastError) { _, newValue in
+                if newValue != nil { store.metrics.record(.playbackError) }
                 showingError = newValue != nil || store.globalError != nil
             }
             .onChange(of: store.favorites) { _, newValue in
@@ -67,12 +51,6 @@ struct ContentView: View {
                 previewPlayer.scheduleFavoritesSync(
                     favorites: store.favorites,
                     enabled: newValue
-                )
-            }
-            .onChange(of: previewPlayer.spotifyConnection?.spotifyUserID) { _, _ in
-                previewPlayer.scheduleFavoritesSync(
-                    favorites: store.favorites,
-                    enabled: store.userSettings.syncFavoritesEchoesPlaylist
                 )
             }
             .onChange(of: previewPlayer.appleAuthorizationStatus.rawValue) { _, _ in
@@ -89,26 +67,6 @@ struct ContentView: View {
             }, message: {
                 Text(store.globalError ?? previewPlayer.lastError ?? "")
             })
-            .safeAreaInset(edge: .bottom) {
-                if previewPlayer.hasActivePlayer {
-                    CompactPlayerBar()
-                        .environmentObject(previewPlayer)
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 8)
-                }
-            }
-#if os(macOS)
-            .sheet(isPresented: $store.isAuthScreenPresented) {
-                AuthScreen()
-                    .environmentObject(store)
-                    .frame(minWidth: 620, minHeight: 760)
-            }
-#else
-            .fullScreenCover(isPresented: $store.isAuthScreenPresented) {
-                AuthScreen()
-                    .environmentObject(store)
-            }
-#endif
     }
 }
 

@@ -453,7 +453,7 @@ final class PreviewPlayerStore: ObservableObject {
         favoritesSyncTask?.cancel()
 
         guard enabled else { return }
-        guard spotifyIsConnected || appleIsAuthorized else { return }
+        guard appleIsAuthorized else { return }
 
         favoritesSyncTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 650_000_000)
@@ -467,17 +467,6 @@ final class PreviewPlayerStore: ObservableObject {
         defer { isSyncingFavorites = false }
 
         do {
-            if spotifyIsConnected {
-                let trackIDs = Array(Set(favorites.compactMap(spotifyTrackID(for:))))
-                let playlistID = try await ensureSpotifyEchoesPlaylistID()
-                try await service.spotifyReplacePlaylistTracks(
-                    playlistID: playlistID,
-                    trackIDs: trackIDs,
-                    accessToken: accessToken,
-                    sessionID: anonymousSessionID
-                )
-            }
-
 #if !os(macOS)
             if appleIsAuthorized, appleCanPlayCatalog {
                 try await syncAppleEchoesPlaylist(favorites: favorites)
@@ -706,7 +695,7 @@ final class PreviewPlayerStore: ObservableObject {
         request.limit = 1
         let response = try await request.response()
         guard let song = response.items.first else {
-            throw SupabaseServiceError.server("Apple Music could not resolve this track.")
+            throw NativeDiscoveryError.noCatalogResults
         }
         appleCatalogCache[appleMusicID] = song
         return song

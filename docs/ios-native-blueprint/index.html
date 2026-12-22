@@ -22,7 +22,7 @@
     <input class="search" type="search" placeholder="Cerca nel blueprint…" aria-label="Cerca">
     <div class="nav-title">Blueprint</div>
     <nav class="nav">
-      <a href="#decisione">Decisione</a><a href="#audit">Audit repository</a><a href="#scope">Perimetro prodotto</a><a href="#architecture">Architettura</a><a href="#matching">Matching locale</a><a href="#data">Dati &amp; iCloud</a><a href="#privacy">Privacy &amp; sicurezza</a><a href="#migration">Migrazione</a><a href="#roadmap">Roadmap</a><a href="#testing">Verifica</a><a href="#risks">Rischi</a><a href="#adr">Decision log</a><a href="#sources">Fonti</a>
+      <a href="#decisione">Decisione</a><a href="#implementation">Stato implementazione</a><a href="#audit">Audit repository</a><a href="#scope">Perimetro prodotto</a><a href="#architecture">Architettura</a><a href="#matching">Matching locale</a><a href="#data">Dati &amp; iCloud</a><a href="#privacy">Privacy &amp; sicurezza</a><a href="#migration">Migrazione</a><a href="#roadmap">Roadmap</a><a href="#testing">Verifica</a><a href="#risks">Rischi</a><a href="#adr">Decision log</a><a href="#sources">Fonti</a>
     </nav>
     <div class="sidebar-footer">Documento operativo · v1.0<br>7 novembre 2026<br><span class="status">● pronto per review</span></div>
   </aside>
@@ -36,14 +36,24 @@
 
     <section id="decisione" data-title="Decisione">
       <div class="section-kicker">00 — Executive decision</div><h2>Si può fare, con un confine chiaro</h2>
-      <div class="callout success"><strong>Decisione raccomandata</strong>Costruire una nuova app nativa nello stesso progetto Xcode, sostituendo gradualmente i servizi Supabase. Il matching semantico/emotivo avviene sul dispositivo; solo le query di catalogo passano da MusicKit e solo i dati scelti dall’utente vengono sincronizzati nel database iCloud privato.</div>
+      <div class="callout success"><strong>Architettura nativa</strong>Echoes interpreta le richieste sul dispositivo, consulta il catalogo con MusicKit e salva i dati in SwiftData. La sincronizzazione usa il database privato di iCloud. Il sito gestisce le funzioni commerciali.</div>
       <p>Apple Intelligence è adatta a interpretare linguaggio, emozioni, metafore e preferenze. Non va usata come database musicale affidabile. Per evitare brani inventati, il modello produce un <em>intent</em> strutturato e query; MusicKit restituisce entità reali; un ranker locale le ordina. Questa separazione è l’asse dell’intero progetto.</p>
       <div class="grid three">
         <div class="card"><div class="metric">0</div><div class="metric-label">API AI cloud necessarie nel percorso base</div></div>
         <div class="card"><div class="metric">1</div><div class="metric-label">backend: iCloud / CloudKit privato</div></div>
-        <div class="card"><div class="metric">6–8</div><div class="metric-label">brani finali diversificati per risposta</div></div>
+        <div class="card"><div class="metric">1–8</div><div class="metric-label">brani suggeriti per atmosfera o affinità. Gli album mantengono la scaletta</div></div>
       </div>
       <div class="callout warning"><strong>Vincolo di prodotto</strong>Foundation Models è disponibile solo quando dispositivo, lingua/regione e asset Apple Intelligence sono compatibili. L’app deve dichiarare questa condizione nell’onboarding e avere un fallback locale deterministico; nessun fallback cloud invisibile.</div>
+    </section>
+
+    <section id="implementation" data-title="Stato implementazione">
+      <div class="section-kicker">00.1 — Implemented baseline</div><h2>Verticale nativo operativo</h2>
+      <div class="callout success"><strong>Stato corrente</strong>MusicKit attivato sull’App ID. L’iPhone 16 Pro Max ha autorizzato Apple Music, eseguito Apple Intelligence in locale, interrogato i cataloghi IT, US e GB e preparato il lettore. <a href="#iphone">Apri le prove su iPhone</a> · <a href="#english">Esamina le richieste in inglese</a>.</div>
+      <div class="grid">
+        <div class="card"><h3>Completato</h3><ul class="task-list"><li>Guided generation con <code>@Generable</code></li><li>Fallback tassonomico senza Apple Intelligence</li><li>MusicKit search, deduplica e ranking</li><li>SwiftData local-first e CloudKit privato</li><li>Upsert idempotenti e recupero duplicati</li><li>Shell ispirata ad Apple Music: Home, Libreria, Echoes e Cerca</li><li>Chat come funzione distintiva, integrata nella navigazione nativa</li><li>Nessun login, credito, token, paywall o acquisto nell’app</li><li>Playback, library e playlist Apple Music</li><li>Entitlement e background remote notifications</li></ul></div>
+        <div class="card"><h3>Verifiche prima della distribuzione</h3><ul><li>Ascoltare i brani con account US e UK e verificare la libreria.</li><li>Provare il selettore Foto con scatti scelti dall’utente.</li><li>Verificare il database privato <code>iCloud.it.pernozzoli.Echoes-Music</code> su due dispositivi prima di promuovere lo schema.</li><li>Valutare la pertinenza musicale con ascoltatori italiani e anglofoni.</li></ul></div>
+      </div>
+      <p class="muted">Il simulatore senza account iCloud continua a usare lo store locale. La sincronizzazione remota si attiva quando l’account e il container CloudKit sono disponibili.</p>
     </section>
 
     <section id="audit" data-title="Audit repository">
@@ -55,7 +65,7 @@
         <tr><td>Catalogo</td><td>Spotify + Apple Music via backend</td><td>MusicKit nativo</td><td>Semplificare su Apple Music</td></tr>
         <tr><td>Account</td><td>Supabase Auth</td><td>identità iCloud implicita</td><td>Rimuovere login applicativo</td></tr>
         <tr><td>Persistenza</td><td>JSON locale + tabelle Supabase</td><td>SwiftData locale, sync CloudKit</td><td>Nuovo schema versionato</td></tr>
-        <tr><td>Billing</td><td>Stripe/token</td><td>StoreKit 2 (fase successiva)</td><td>Fuori dall’MVP tecnico</td></tr>
+        <tr><td>Pagamenti</td><td>Solo sito</td><td>Assenti</td><td>Esclusi dall’app</td></tr>
         <tr><td>Analytics</td><td>eventi Supabase</td><td>metriche locali opt-in / MetricKit</td><td>Privacy-first</td></tr>
       </tbody></table></div>
       <h3>Funzioni da preservare</h3>
@@ -118,37 +128,33 @@ protocol CandidateRanking: Sendable {
 
     <section id="matching" data-title="Matching locale">
       <div class="section-kicker">04 — On-device matching</div><h2>Dal sentimento a brani verificati</h2>
+      <h3>Che cosa vuole ascoltare la persona?</h3>
+      <p>La chat offre una modalità automatica e un selettore per disambiguare nomi e titoli. Le regole di <code>ListeningRequest</code> riconoscono formule comuni in italiano e inglese. In caso di ambiguità si può scegliere direttamente il tipo di richiesta.</p>
+      <div class="table-wrap"><table><thead><tr><th>Richiesta</th><th>Esempio</th><th>Comportamento</th></tr></thead><tbody>
+        <tr><td>Brano, artista, album</td><td>Play the album Kind of Blue by Miles Davis</td><td>Confronto di titolo e artista nel catalogo. Un brano, fino a dodici brani dell’artista o la scaletta dell’album. Un titolo breve può indicare più opere.</td></tr>
+        <tr><td>Emozione, ricordo, atmosfera</td><td>Una sera d’estate che ricordo ancora, dolce e malinconica</td><td>Il modello locale stima energia, intimità, tensione, catarsi, temi e generi. La chat e il gusto recente danno contesto alla selezione.</td></tr>
+        <tr><td>Affinità</td><td>Similar in melody to Dreams by Fleetwood Mac</td><td>Si risolve il riferimento, poi si cercano alternative per melodia, genere, voce o temi del testo. Si escludono l’ID originale e i titoli che contengono quello del riferimento.</td></tr>
+        <tr><td>Foto con didascalia facoltativa</td><td>Questo è quello che vedo ora, dammi un brano da sottofondo adatto</td><td>Vision e Core Image ricavano sul dispositivo elementi della scena, luce e colore. Gli indizi suggeriscono strumenti e ritmi. Il modello riceve la richiesta scritta come priorità e l’app restituisce un brano.</td></tr>
+      </tbody></table></div>
+      <div class="callout warning"><strong>Come leggere le affinità</strong>Il modello usa conoscenze stilistiche, metadati e, quando disponibili, artisti correlati. Le somiglianze di voce, melodia e temi sono stime. L’app non confronta le forme d’onda e non acquisisce i testi delle canzoni.</div>
+      <p><strong>Personalizzazione.</strong> Per ogni richiesta si ricalcolano gli artisti e i generi prevalenti fra 30 preferiti e 40 ascolti recenti nell’app. Un preferito pesa tre volte un ascolto. Il modello riceve l’indicazione di rispettare prima la richiesta corrente. Questi pesi sono sperimentali.</p>
+      <p><strong>Foto.</strong> Il selettore passa la singola immagine a un’analisi locale su una miniatura di massimo 768 pixel. Il flusso non salva la foto o i dati EXIF in chat e non li invia a MusicKit. Domanda, risposta, indicatore della foto e profilo risultante possono essere sincronizzati su iCloud e contenere riferimenti alla scena. Per verificare un luogo o un dettaglio incerto si può aggiungere una didascalia.</p>
+      <h3>Dall’interpretazione alla selezione</h3>
       <div class="diagram"><div class="flow">
         <div class="node"><b>1. Prompt</b><span>testo + memoria breve</span></div><div class="arrow">→</div>
         <div class="node"><b>2. Intent</b><span>guided generation locale</span></div><div class="arrow">→</div>
-        <div class="node"><b>3. Query</b><span>3–5 ricerche MusicKit</span></div><div class="arrow">→</div>
+        <div class="node"><b>3. Query</b><span>nomi di artisti o termini musicali</span></div><div class="arrow">→</div>
         <div class="node"><b>4. Candidate set</b><span>brani reali + metadati</span></div><div class="arrow">→</div>
         <div class="node"><b>5. Rank</b><span>score deterministico locale</span></div><div class="arrow">→</div>
-        <div class="node"><b>6. Explain</b><span>testo locale sui finalisti</span></div>
+        <div class="node"><b>6. Selezione</b><span>scelta locale fra i brani del catalogo</span></div>
       </div></div>
-      <h3>Contratto di guided generation</h3>
-      <pre>@Generable
-struct MusicIntent: Sendable {
-    @Guide(description: "Etichetta breve dell'umore")
-    var moodLabel: String
-    var energy: Band                 // low, medium, high
-    @Guide(.range(1...5)) var intimacy: Int
-    var catharsis: Band
-    var emotionalTension: Band
-    @Guide(.maximumCount(8)) var themes: [String]
-    @Guide(.maximumCount(6)) var genres: [String]
-    @Guide(.maximumCount(4)) var eras: [String]
-    @Guide(.maximumCount(4)) var languages: [String]
-    @Guide(.maximumCount(5)) var catalogQueries: [String]
-    var instrumentalPreference: Preference
-    var mainstreamPreference: Preference
-}</pre>
-      <h3>Scoring locale trasparente</h3>
-      <div class="table-wrap"><table><thead><tr><th>Segnale</th><th>Peso iniziale</th><th>Origine</th></tr></thead><tbody>
-        <tr><td>Fit query / posizione MusicKit</td><td>30%</td><td>catalogo</td></tr><tr><td>Genere e sottogenere</td><td>20%</td><td>intent + metadata</td></tr><tr><td>Affinità gusto</td><td>15%</td><td>feedback/ascolti locali</td></tr><tr><td>Lingua / paese / era</td><td>10%</td><td>intent + metadata</td></tr><tr><td>Energia e atmosfera</td><td>15%</td><td>tag locali e prior</td></tr><tr><td>Novità controllata</td><td>10%</td><td>history penalty / discovery boost</td></tr>
-      </tbody></table></div>
-      <p><code>finalScore = 0.30·catalog + 0.20·genre + 0.15·taste + 0.10·locale + 0.15·mood + 0.10·novelty − penalties</code></p>
-      <ul><li>Deduplica per ISRC quando disponibile, altrimenti chiave normalizzata titolo + artista.</li><li>Penalità per live/remaster/remix se non richiesti.</li><li>Massimo due brani dello stesso artista; almeno due scelte “discovery” quando il candidate set lo consente.</li><li>Soglia iniziale 65/100, ma calibrata con un dataset di valutazione, non assunta come verità.</li></ul>
+      <h3>Come si scelgono i brani</h3>
+      <p>La prima chiamata a Foundation Models produce <code>GeneratedMusicIntent</code>. I vincoli <code>@Guide</code> limitano energia, catarsi e tensione a tre livelli, intimità a 1–5 e ricerche a tre nomi. L’app elimina doppioni e riconosce alcune formule esplicite come “Solo canzoni di Fabrizio De André”. La lingua della risposta viene scelta separatamente da quella dei brani.</p>
+      <p>MusicKit cerca fino a dodici brani per ricerca. Per le formule riconosciute, l’app controlla il nome esclusivo e il decennio del prompt sui metadati. L’anno del catalogo può riferirsi a una ristampa. Il filtro dei suoni ambientali riduce le tracce di pioggia quando non sono richieste.</p>
+      <p>Per alcuni generi, fra cui UK garage, country e drum and bass, l’app usa anche esempi scelti a mano. Esclude i brani natalizi in assenza di una richiesta pertinente. Se una lettura restituisce 401 o un errore di decodifica compatibile con una risposta vuota, prova a rinnovare il token e ripete la lettura una sola volta. Se la seconda generazione del modello fallisce, l’ordine deriva dai metadati dove possibile. Per i vincoli sui testi o sulla lingua cantata la selezione può restare vuota.</p>
+      <h3>Selezione locale</h3>
+      <p>Il punteggio parte da 40. Si aggiungono fino a 27 punti per la posizione, 15 per il genere, 10 per la corrispondenza dell’artista, 30 per un riferimento preciso alla registrazione o al titolo richiesto, 3 per i gusti e 5 per il decennio esplicito. Alcune versioni alternative e collaborazioni ricevono una penalità. La soglia di 65 è sperimentale. Il punteggio serve al filtro interno e non rappresenta una probabilità.</p>
+      <p>Dopo la deduplica per ID e per artista e titolo normalizzati, il modello riceve al massimo 18 righe. Può restituire solo indici. L’app scarta indici inesistenti e ripetuti e conserva al massimo due registrazioni per artista e otto in totale. In assenza del modello, usa parole chiave e ordinamento locale. La chat mostra il metodo usato e conserva la bozza se la ricerca fallisce.</p>
       <h3>Disponibilità e fallback</h3>
       <div class="table-wrap"><table><thead><tr><th>Stato</th><th>Esperienza</th></tr></thead><tbody>
         <tr><td><code>.available</code></td><td>Pipeline completa locale.</td></tr><tr><td><code>.unavailable(.modelNotReady)</code></td><td>Mostra download/preparazione; fallback tassonomico opzionale.</td></tr><tr><td><code>.unavailable(.deviceNotEligible)</code></td><td>Matching locale per keyword, filtri, gusto e catalog ranking; niente finzione “AI”.</td></tr><tr><td>Offline</td><td>Storico, preferiti e risultati cached; nuova ricerca catalogo sospesa.</td></tr><tr><td>Lingua non supportata</td><td>Chiedere consenso per traduzione di sistema o usare parser tassonomico locale.</td></tr>
@@ -219,7 +225,147 @@ struct MusicIntent: Sendable {
     </section>
 
     <section id="testing" data-title="Verifica">
-      <div class="section-kicker">09 — Quality strategy</div><h2>Misurare qualità, non solo compilazione</h2>
+      <div class="section-kicker">09 — Verifica</div><h2>Apple Intelligence alla prova</h2>
+      <h3 id="iphone">iPhone 16 Pro Max · prova con Apple Music</h3>
+      <p>MusicKit era disattivato per <code>it.pernozzoli.Echoes-Music</code>. Dopo l’attivazione in Apple Developer, la build firmata ha ottenuto l’autorizzazione, trovato dodici brani per Bill Evans e preparato <em>Dreams</em> con il lettore dell’app. Le tre richieste separate ai cataloghi IT, US e GB hanno restituito HTTP 200 e cinque brani ciascuna.</p>
+      <div class="callout success"><strong>13 su 13 richieste con risultati</strong>Tre ricerche esatte e dieci richieste interpretative nella stessa esecuzione. Il numero indica se il percorso restituisce brani. La pertinenza va valutata all’ascolto.</div>
+      <details class="adr" open><summary>Confronta le richieste su iPhone</summary>
+      <div class="table-wrap"><table><thead><tr><th>Richiesta</th><th>Modalità</th><th>Brani</th><th>Primi risultati, fino a tre</th></tr></thead><tbody>
+        <tr><td>Play the song Dreams by Fleetwood Mac</td><td>Song</td><td>1</td><td>Fleetwood Mac – Dreams</td></tr>
+        <tr><td>Just The Beatles, please</td><td>Artist</td><td>10</td><td>The Beatles – Twist and Shout, The Beatles – Let It Be, The Beatles – Help!</td></tr>
+        <tr><td>Play the album Kind of Blue by Miles Davis</td><td>Album</td><td>5</td><td>Miles Davis – So What, Miles Davis – Freddie Freeloader, Miles Davis – Blue In Green</td></tr>
+        <tr><td>Mellow country for a long freeway drive</td><td>Mood or memory</td><td>2</td><td>Merle Haggard – Workin' Man Blues, Merle Haggard – That's the Way Love Goes</td></tr>
+        <tr><td>Upbeat Britpop for a bank holiday weekend</td><td>Mood or memory</td><td>6</td><td>Blur – Song 2 (2012 Remaster), Oasis – Supersonic (Remastered), The Verve – Sonnet</td></tr>
+        <tr><td>A summer evening I still remember, warm and bittersweet</td><td>Mood or memory</td><td>2</td><td>Wayne Shorter – Speak No Evil, Miles Davis – Footprints</td></tr>
+        <tr><td>High-energy hip-hop for a pickup basketball game</td><td>Mood or memory</td><td>3</td><td>Nick Cannon – The Invitation (feat. Suge Knight, Hitman Holla, Charlie Clips &amp; Prince Eazy), Nick Cannon – If I Was Your Man (feat. Jeremih), Kanye West – Get Em High (feat. Talib Kweli &amp; Common)</td></tr>
+        <tr><td>Lively UK garage for a night out with my mates</td><td>Mood or memory</td><td>8</td><td>MJ Cole – Sincere (feat. Nova Caspar &amp; Jay Dee) [Re-Cue'D], Sweet Female Attitude – DJ Play It, Artful Dodger &amp; Romina Johnson – Movin' Too Fast</td></tr>
+        <tr><td>Dreams by Fleetwood Mac</td><td>Melody</td><td>2</td><td>Fleetwood Mac – Go Your Own Way, Fleetwood Mac – The Chain</td></tr>
+        <tr><td>Dreams by Fleetwood Mac</td><td>Genre</td><td>6</td><td>Michael Jackson – Chicago, Eagles – Take It to the Limit, Stevie Nicks – Crystal</td></tr>
+        <tr><td>Dreams by Fleetwood Mac</td><td>Voice</td><td>4</td><td>Fleetwood Mac – Go Your Own Way, Stevie Nicks – Crystal, Fleetwood Mac – The Chain</td></tr>
+        <tr><td>Dreams by Fleetwood Mac</td><td>Lyrical themes</td><td>3</td><td>Stevie Nicks – Crystal, Fleetwood Mac – Gypsy, Fleetwood Mac – Everywhere (2017 Remaster)</td></tr>
+        <tr><td>A soundtrack for this scene</td><td>Mood or memory</td><td>1</td><td>Giorgio Moroder – Chase</td></tr>
+      </tbody></table></div></details>
+      <p>Nei primi test un ricordo estivo aveva prodotto musica natalizia e una richiesta UK garage aveva restituito anche Fatboy Slim e The Prodigy. Dopo il filtro stagionale e la restrizione della ricerca UK garage a quattro artisti, la prova ha prodotto MJ Cole, Sweet Female Attitude e Artful Dodger. Questa scelta limita la varietà. Il confronto melodico ha dato risultati diversi fra esecuzioni.</p>
+      <p><strong>Prova fotografica.</strong> Sull’iPhone una PNG arancione generata per il test ha prodotto indizi di luce morbida e colori caldi. Sul Mac Vision ha elaborato cinque paesaggi HEIC. L’aggiunta di indicazioni musicali per ambiente e luce ha differenziato le proposte per montagna, costa fredda e mare caldo. Per il lago sono emersi solo spazio aperto, cielo e illuminazione. Un file vuoto è stato respinto correttamente.</p>
+      <div class="callout warning"><strong>Ambito della verifica</strong>L’account attivo era italiano. La preparazione del lettore è riuscita senza avviare l’audio o modificare la libreria. Restano da provare account US e UK, ascolto effettivo, Foto con immagini personali e sincronizzazione CloudKit fra due dispositivi.</div>
+      <details class="adr"><summary>Ripetere la prova su iPhone</summary><p>In Xcode, selezionare la build Debug firmata e il dispositivo. In Run → Arguments aggiungere <code>--echoes-check</code>. La schermata diagnostica usa solo casi sintetici. Il log è filtrabile con <code>ECHOESCHECK</code>. Rimuovere l’argomento per tornare alla chat. La schermata è esclusa dalla build Release.</p></details>
+      <h3 id="english">Inglese US e UK · interpretazione locale su Mac</h3>
+      <p>Dodici richieste US e dodici UK comprendono espressioni come <em>freeway drive</em>, <em>bank holiday</em> e <em>noughties</em>. Il test misura la prima interpretazione del modello senza interrogare il catalogo. L’app usa le grafie americane di base e risorse <code>en-GB</code> per diciture come <em>Favourites</em> e <em>Analysing</em>.</p>
+      <div class="grid three">
+        <div class="card"><div class="metric">24/24</div><div class="metric-label">risposte riconosciute come inglesi da Natural Language</div></div>
+        <div class="card"><div class="metric">20/20</div><div class="metric-label">livelli di energia conformi alle attese</div></div>
+        <div class="card"><div class="metric">21/21</div><div class="metric-label">termini attesi trovati nei generi o nelle ricerche</div></div>
+      </div>
+      <p>Mediana di 6,03 s e 95° percentile di 7,57 s sul Mac durante prove concorrenti. Alcune richieste non hanno valori attesi per energia o termini. Le metriche linguistiche non misurano il gusto, l’accuratezza del dialetto o la disponibilità dei singoli brani.</p>
+      <details class="adr"><summary>Esamina le 24 richieste in inglese</summary>
+      <div class="table-wrap"><table><thead><tr><th>Mercato</th><th>Richiesta</th><th>Energia</th><th>Ricerche proposte</th><th>Risposta locale</th></tr></thead><tbody>
+        <tr><td>US</td><td>Mellow country for a long freeway drive</td><td>low</td><td>Merle Haggard, Hank Williams, Johnny Cash, Willie Nelson, Kacey Musgraves</td><td>The hum of tires blends with steady chords.</td></tr>
+        <tr><td>GB</td><td>Upbeat Britpop for a bank holiday weekend</td><td>high</td><td>The Verve, Blur, Oasis</td><td>The rhythm lifts spirits for a weekend of possibilities.</td></tr>
+        <tr><td>US</td><td>High-energy hip-hop for a pickup basketball game</td><td>high</td><td>Kendrick Lamar, Nick Cannon, Common, Missy Elliott</td><td>The beat pulses with every dribble.</td></tr>
+        <tr><td>GB</td><td>Quiet piano jazz for reading on the Tube</td><td>low</td><td>Dave Brubeck, Oscar Peterson, Stan Getz</td><td>Notes glide over the carriage, anchoring thought.</td></tr>
+        <tr><td>US</td><td>Acoustic folk to wind down after the night shift</td><td>low</td><td>Alison Knowles, David McCarron, John McFee, Nick Drake, Laura Marling</td><td>Gentle strings accompany the fading light.</td></tr>
+        <tr><td>GB</td><td>Fast drum and bass for a 5K in the park</td><td>high</td><td>Chase &amp; Status, Sub Focus</td><td>Pulse syncs with stride across open terrain.</td></tr>
+        <tr><td>US</td><td>High-energy classic rock for a tailgate party</td><td>high</td><td>Led Zeppelin, AC/DC, Queen</td><td>The speakers roar with unstoppable momentum.</td></tr>
+        <tr><td>GB</td><td>Calming ambient music for a rainy afternoon in my flat</td><td>low</td><td>Brian Eno, Aphex Twin, Four Tet</td><td>Soft tones envelop the room during steady precipitation.</td></tr>
+        <tr><td>US</td><td>Slow blues for a late-night drive home</td><td>low</td><td>Muddy Waters, Howlin' Wolf, Son House</td><td>The engine hums beneath weary roads.</td></tr>
+        <tr><td>GB</td><td>Lively UK garage for a night out with my mates</td><td>high</td><td>Artful Dodger, MJ Cole, Wookie, Sweet Female Attitude</td><td>Basslines pulse as the night unfolds.</td></tr>
+        <tr><td>US</td><td>Laid-back R&amp;B to unwind on the porch</td><td>low</td><td>Kirk Franklin, Al Green, Bobby Womack</td><td>Gentle rhythms cradle the evening stillness.</td></tr>
+        <tr><td>GB</td><td>High energy indie rock from the noughties</td><td>high</td><td>The Strokes, Arctic Monkeys, Franz Ferdinand</td><td>City lights pulse with restless momentum.</td></tr>
+        <tr><td>US</td><td>Only songs by Nina Simone</td><td>medium</td><td>Nina Simone</td><td>Instrumental shifts accompany the quiet emergence of personal resolve.</td></tr>
+        <tr><td>GB</td><td>Just The Beatles, please</td><td>medium</td><td>The Beatles</td><td>Echoes emerge from the core of the experience.</td></tr>
+        <tr><td>US</td><td>Bill Evans only</td><td>medium</td><td>Bill Evans</td><td>Notes trace a shifting internal landscape.</td></tr>
+        <tr><td>GB</td><td>Only tracks by David Bowie</td><td>medium</td><td>David Bowie</td><td>Echoes of a shifting persona resonate through the layered textures.</td></tr>
+        <tr><td>US</td><td>Soft background music for a quiet study session</td><td>low</td><td>Four Tet, Aphex Twin, Moderat</td><td>Gentle tones accompany concentrated thought.</td></tr>
+        <tr><td>GB</td><td>Something really energetic to get the crowd bouncing at half-time</td><td>high</td><td>Queen, AC/DC, Toto</td><td>The band surges with power to ignite the stadium.</td></tr>
+        <tr><td>US</td><td>Fast dance tracks from the '90s</td><td>high</td><td>Depeche Mode, Fatboy Slim, The Prodigy</td><td>Pulse quickens with rhythmic release.</td></tr>
+        <tr><td>GB</td><td>Gentle folk from the seventies</td><td>low</td><td>Simon &amp; Garfunkel, James Taylor, Crosby, Stills &amp; Nash</td><td>Soft strings accompany the fading light.</td></tr>
+        <tr><td>US</td><td>Slow classical piano for falling asleep</td><td>low</td><td>Bach, Haydn, Mozart</td><td>Soft keys guide the mind to stillness.</td></tr>
+        <tr><td>GB</td><td>Something peaceful for the last train home, nothing loud</td><td>low</td><td>Depeche Mode, Moby, Boards of Canada</td><td>Gentle waves carry the final journey.</td></tr>
+        <tr><td>US</td><td>Aggressive heavy metal for a gym workout</td><td>high</td><td>Metallica, Iron Maiden, Judas Priest</td><td>The bass pounds through the floor, demanding absolute focus.</td></tr>
+        <tr><td>GB</td><td>Proper fast punk for a Saturday night gig</td><td>high</td><td>Sex Pistols, The Clash, Ramones</td><td>The crowd erupts with raw defiance.</td></tr>
+      </tbody></table></div></details>
+      <h3>Prima campagna · 50 richieste italiane su Mac</h3>
+      <p>Due esecuzioni su Mac con macOS 27.2.1, modello di sistema locale e 50 richieste sintetiche in italiano. Il test chiama direttamente il modello e si interrompe se non è disponibile. Otto casi sono stati ripetuti con un eseguibile per iPhone 17 simulato su iOS 27.0, usando lo stesso Mac.</p>
+      <div class="callout warning"><strong>Limiti della prima campagna</strong>Il programma di test sul Mac ha ricevuto <code>permissionDenied</code> da MusicKit. Nel simulatore l’autorizzazione del processo di test risultava negata. L’iPhone era offline in questa prima fase. Per verificare la selezione si è usato il catalogo pubblico iTunes Italia, solo nei test. MusicKit resta l’unico catalogo nell’app. Nessuna prova d’ascolto o di sincronizzazione fra dispositivi.</div>
+      <div class="grid">
+        <div class="card"><div class="metric">50/50</div><div class="metric-label">risposte strutturate con ricerca e testo identificato come italiano</div></div>
+        <div class="card"><div class="metric">39/40</div><div class="metric-label">livelli di energia conformi alle etichette stabilite prima della prova</div></div>
+        <div class="card"><div class="metric">38/40</div><div class="metric-label">termini attesi trovati nei generi o nelle ricerche, rispetto a 36/40 nella prima esecuzione</div></div>
+        <div class="card"><div class="metric">3,40 s</div><div class="metric-label">mediana della sola interpretazione sul Mac, con 95° percentile di 3,76 s</div></div>
+      </div>
+      <p>Le misure si riferiscono alla seconda esecuzione. Dieci richieste non hanno energia attesa e dieci non hanno un termine da cercare. La verifica lessicale può penalizzare sinonimi come “musica d’autore” e premiare una risposta che ripete il genere anche quando propone artisti fuori tema. Il caso country ha suggerito compositori classici e resta un errore aperto.</p>
+      <p>Il primo passaggio ha aggiunto decenni in 27 casi privi di indicazioni temporali. Ora le date usate nei filtri provengono dal testo. Il modello aveva ignorato Nina Simone e Fabrizio De André. Dopo la correzione, i cinque casi di artista esclusivo hanno prodotto la sola query attesa. Il controllo copre alcune formulazioni italiane e inglesi con nomi propri, non ogni variante linguistica.</p>
+      <details class="adr"><summary>Esamina tutte le 50 richieste e gli artisti proposti</summary>
+      <p>La colonna “Termine” indica una corrispondenza nei generi o nelle query. Il trattino indica un criterio non valutato. I nomi sono proposte da verificare in catalogo.</p>
+      <div class="table-wrap"><table><thead><tr><th>Richiesta</th><th>Energia</th><th>Ricerche</th><th>Termine</th><th>Tempo</th></tr></thead><tbody>
+        <tr><td>1. Voglio jazz lento al pianoforte per addormentarmi</td><td>low</td><td>Miles Davis · Bill Evans · Herbie Hancock</td><td>Sì</td><td>4,04 s</td></tr>
+        <tr><td>2. Techno ad alta energia per la corsa</td><td>high</td><td>Darude · Carl Cox · Paul van Dyk</td><td>Sì</td><td>3,44 s</td></tr>
+        <tr><td>3. Cantautori italiani malinconici degli anni settanta</td><td>medium (attesa low)</td><td>Francesco De Gregori · Luciano Ligresti · Franco Battiato</td><td>No</td><td>3,78 s</td></tr>
+        <tr><td>4. Ambient molto calma per leggere in silenzio</td><td>low</td><td>Brian Eno · Aphex Twin · Field Recordings</td><td>Sì</td><td>3,44 s</td></tr>
+        <tr><td>5. Heavy metal aggressivo per allenarmi</td><td>high</td><td>Metallica · Iron Maiden · Judas Priest</td><td>Sì</td><td>3,39 s</td></tr>
+        <tr><td>6. Bossa nova morbida per la domenica mattina</td><td>low</td><td>João Gilberto · Antonio Carlos Jobim · Tom Jobim</td><td>Sì</td><td>3,26 s</td></tr>
+        <tr><td>7. Punk rock velocissimo per lo skate</td><td>high</td><td>Sex Pistols · The Clash · Ramones</td><td>Sì</td><td>3,71 s</td></tr>
+        <tr><td>8. Pianoforte classico lento, come i notturni di Chopin</td><td>low</td><td>Debussy · Brahms · Liszt</td><td>Sì</td><td>3,18 s</td></tr>
+        <tr><td>9. Salsa travolgente per ballare tutta la notte</td><td>high</td><td>Pérez Jiménez · Calixto · Cumbia Sonora</td><td>Sì</td><td>3,27 s</td></tr>
+        <tr><td>10. Folk acustico intimo e rilassato</td><td>low</td><td>Alison Knowles · David McCarron · John Fahey</td><td>Sì</td><td>3,40 s</td></tr>
+        <tr><td>11. Disco funk scatenata degli anni settanta</td><td>high</td><td>Parliament · Commodores · Chic</td><td>Sì</td><td>3,46 s</td></tr>
+        <tr><td>12. Blues lento con chitarra, pioggia alla finestra</td><td>low</td><td>Blind Lemon Jefferson · Son House · Robert Johnson</td><td>Sì</td><td>3,52 s</td></tr>
+        <tr><td>13. Drum and bass veloce per uno sprint</td><td>high</td><td>Aphex Twin · Four Tet · Sublogic</td><td>Sì</td><td>3,17 s</td></tr>
+        <tr><td>14. Lo-fi hip hop a bassa energia per studiare</td><td>low</td><td>Tape Op · Squid · Yin Yang Twins</td><td>Sì</td><td>3,40 s</td></tr>
+        <tr><td>15. Power metal epico e veloce per salire in bici</td><td>high</td><td>Iron Maiden · Celtic Frost · Blind Guardian</td><td>Sì</td><td>3,32 s</td></tr>
+        <tr><td>16. Reggae morbido e lento da ascoltare al tramonto</td><td>low</td><td>Burning Spear · King Tubby · Lee</td><td>Sì</td><td>3,38 s</td></tr>
+        <tr><td>17. House da club ad alta energia</td><td>high</td><td>Disclosure · Paul Oakenfold · David Guetta</td><td>Sì</td><td>3,43 s</td></tr>
+        <tr><td>18. R&amp;B soffice e rilassante prima di dormire</td><td>low</td><td>Frank Ocean · SZA · Daniel Caesar</td><td>Sì</td><td>3,48 s</td></tr>
+        <tr><td>19. Hard rock esplosivo con tanta chitarra</td><td>high</td><td>Led Zeppelin · Black Sabbath · Deep Purple</td><td>Sì</td><td>3,19 s</td></tr>
+        <tr><td>20. Fado portoghese lento e malinconico</td><td>low</td><td>Carlos Velho · António Vaz · Maria Severo</td><td>Sì</td><td>3,67 s</td></tr>
+        <tr><td>21. Hip hop energico in italiano per la palestra</td><td>high</td><td>Beatsystem · Sublime · Black Star</td><td>Sì</td><td>3,06 s</td></tr>
+        <tr><td>22. Chillout molto tranquilla per una pausa</td><td>low</td><td>Teilen · Damo Suzuki · Michael Rother</td><td>Sì</td><td>3,01 s</td></tr>
+        <tr><td>23. Dance anni novanta ad alta energia</td><td>high</td><td>Depeche Mode · The Prodigy · Fatboy Slim</td><td>Sì</td><td>3,45 s</td></tr>
+        <tr><td>24. Soul lento e romantico, una cena a due</td><td>low</td><td>Otis Redding · Ray Charles · James Brown</td><td>Sì</td><td>3,37 s</td></tr>
+        <tr><td>25. Ska velocissimo per saltare in compagnia</td><td>high</td><td>The Mighty Mighty Bosstones · The Toasters · The Beat</td><td>Sì</td><td>3,39 s</td></tr>
+        <tr><td>26. Country acustico tranquillo e nostalgico</td><td>low</td><td>Villa Lobos · Enrique Salgado · Carlos Chávez</td><td>No</td><td>3,44 s</td></tr>
+        <tr><td>27. Trance euforica al massimo dell'energia</td><td>high</td><td>Autechre · Moderat · Orb</td><td>Sì</td><td>3,25 s</td></tr>
+        <tr><td>28. Arie d'opera lente e dolci</td><td>low</td><td>Richard Strauss · Richard Wagner · Gian Carlo Menotti</td><td>Sì</td><td>3,28 s</td></tr>
+        <tr><td>29. K-pop energico per una coreografia</td><td>high</td><td>BTS · BLACKPINK · EXO</td><td>Sì</td><td>3,63 s</td></tr>
+        <tr><td>30. Indie folk delicato e lento per l'alba</td><td>low</td><td>Elliott Smith · Iron &amp; Wine · Noah Gundersen</td><td>Sì</td><td>3,60 s</td></tr>
+        <tr><td>31. La casa è silenziosa e vorrei sentirmi meno solo, qualcosa di lento</td><td>low</td><td>Debussy · Nielsen · Brahms</td><td>—</td><td>3,75 s</td></tr>
+        <tr><td>32. Ho passato l'esame, voglio far tremare la pista da ballo</td><td>high</td><td>Bee Gees · Chic · Parliament</td><td>—</td><td>3,33 s</td></tr>
+        <tr><td>33. Un treno nella nebbia, suoni sommessi e poche note</td><td>low</td><td>Brian Eno · Aphex Twin · Field Recordings</td><td>—</td><td>3,53 s</td></tr>
+        <tr><td>34. La volata finale di una gara, ritmo frenetico</td><td>high</td><td>Kraftwerk · Ministry · Nine Inch Nails</td><td>—</td><td>3,41 s</td></tr>
+        <tr><td>35. Suoni quasi immobili per meditare senza parole</td><td>low</td><td>Brian Eno · Steve Reich · Philip Glass</td><td>—</td><td>3,22 s</td></tr>
+        <tr><td>36. Fammi saltare come in prima fila a un concerto, energia al massimo</td><td>high</td><td>Led Zeppelin · Queen · David Bowie</td><td>—</td><td>3,64 s</td></tr>
+        <tr><td>37. Come una ninna nanna sussurrata a luci spente</td><td>low</td><td>Debussy · Ravel · Brahms</td><td>—</td><td>3,51 s</td></tr>
+        <tr><td>38. Mi serve una scarica di adrenalina per iniziare la giornata</td><td>high</td><td>Led Zeppelin · Deep Purple · Queen</td><td>—</td><td>3,25 s</td></tr>
+        <tr><td>39. Come il mare piatto, un sottofondo calmo per scrivere</td><td>low</td><td>Bach · Mozart · Debussy</td><td>—</td><td>3,23 s</td></tr>
+        <tr><td>40. Una festa di laurea, voglio far ballare tutti a ritmo sostenuto</td><td>high</td><td>Bee Gees · Chic · Parliament</td><td>—</td><td>3,17 s</td></tr>
+        <tr><td>41. Vorrei soltanto brani di Bill Evans</td><td>low (libera)</td><td>Bill Evans</td><td>Sì</td><td>3,15 s</td></tr>
+        <tr><td>42. Fammi ascoltare Nina Simone e nessun altro</td><td>medium (libera)</td><td>Nina Simone</td><td>Sì</td><td>3,68 s</td></tr>
+        <tr><td>43. Solo canzoni di Fabrizio De André</td><td>medium (libera)</td><td>Fabrizio De André</td><td>Sì</td><td>3,76 s</td></tr>
+        <tr><td>44. Mi interessano soltanto i Daft Punk</td><td>medium (libera)</td><td>Daft Punk</td><td>Sì</td><td>3,67 s</td></tr>
+        <tr><td>45. Solo colonne sonore di Ennio Morricone</td><td>medium (libera)</td><td>Ennio Morricone</td><td>Sì</td><td>3,30 s</td></tr>
+        <tr><td>46. Jazz strumentale degli anni cinquanta con tromba</td><td>medium (libera)</td><td>Miles Davis · Thelonious Monk · Cannonball Adderley</td><td>Sì</td><td>3,31 s</td></tr>
+        <tr><td>47. Rock britannico degli anni sessanta</td><td>high (libera)</td><td>The Who · Led Zeppelin · Deep Purple</td><td>Sì</td><td>3,28 s</td></tr>
+        <tr><td>48. Pop italiano degli anni ottanta</td><td>medium (libera)</td><td>Toto Cutugno · Riccardo Cocciante · Anna Oxa</td><td>Sì</td><td>3,55 s</td></tr>
+        <tr><td>49. Hip hop americano degli anni novanta</td><td>high (libera)</td><td>Nas · Jay-Z · The Notorious B.I.G.</td><td>Sì</td><td>3,55 s</td></tr>
+        <tr><td>50. Indie rock dei primi anni duemila</td><td>medium (libera)</td><td>Arctic Monkeys · The Strokes · Franz Ferdinand</td><td>Sì</td><td>3,55 s</td></tr>
+      </tbody></table></div></details>
+      <h3>Cinque richieste con metadati reali</h3>
+      <p>Per le prime cinque richieste del dataset, 14 delle 15 ricerche hanno restituito risultati, per 168 righe prima della deduplica. La ricerca di “Luciano Ligresti” era vuota. La selezione finale ha restituito gli stessi 14 identificativi su Mac e simulatore usando lo stesso campione. Queste osservazioni riguardano titoli, artisti e metadati. Il modello non analizza l’audio.</p>
+      <div class="table-wrap"><table><thead><tr><th>Richiesta</th><th>Brani</th><th>Osservazioni</th></tr></thead><tbody>
+        <tr><td>Jazz lento al piano</td><td>2</td><td>Bill Evans con “Re: Person I Knew” e “Peace Piece”. Il pianoforte è centrale, la varietà è limitata.</td></tr>
+        <tr><td>Techno per la corsa</td><td>2</td><td>“Beat the Track” e “Your Light Shines On”. Entrambi coinvolgono Carl Cox. Ritmo e sottogenere restano da verificare all’ascolto.</td></tr>
+        <tr><td>Cantautori italiani anni ’70</td><td>3</td><td>“Pablo”, “Pezzi di vetro” e “L’era del cinghiale bianco”. Tutte le date del campione rientrano nel decennio. Il modello ha indicato energia media anziché bassa.</td></tr>
+        <tr><td>Ambient per leggere</td><td>1</td><td>“A Stream With Bright Fish” di Brian Eno e Harold Budd. Il filtro ha rimosso quattro tracce di pioggia. Rimane poca scelta.</td></tr>
+        <tr><td>Heavy metal per allenarsi</td><td>6</td><td>Metallica, Iron Maiden e Judas Priest. “Master of Puppets” e “Painkiller” sono in linea col genere. L’avvio di “One” può risultare troppo lento.</td></tr>
+      </tbody></table></div>
+      <details class="adr"><summary>Ripetere le verifiche</summary><p>Dalla radice del progetto su Mac con Xcode e Node. L’opzione <code>--checks</code> verifica filtri, indici, deduplica, preferenze esplicite e fallback. Il comando senza opzioni esegue anche le 50 richieste. L’opzione <code>--catalog</code> aggiunge l’invio delle query dei primi cinque casi sintetici a iTunes e la selezione locale. Il percorso temporaneo dei risultati viene stampato all’avvio.</p>
+      <pre>bash "Echoes Music/Tests/run.sh" --checks
+bash "Echoes Music/Tests/run.sh" --evaluate en
+bash "Echoes Music/Tests/run.sh" --scenes /percorso/assoluto/paesaggio.heic
+bash "Echoes Music/Tests/run.sh"
+bash "Echoes Music/Tests/run.sh" --catalog</pre>
+      <p>Per valutare il gusto musicale serve una prova d’ascolto alla cieca con più persone. Confrontare, per ogni richiesta, l’ordine iniziale e la selezione del modello. Valutare da 1 a 5 pertinenza, atmosfera e varietà, registrando anche le richieste rimaste senza risultati.</p></details>
+      <h3>Obiettivi per la beta</h3>
       <div class="table-wrap"><table><thead><tr><th>Livello</th><th>Cosa verificare</th><th>Soglia iniziale</th></tr></thead><tbody>
         <tr><td>Unit</td><td>normalizzazione, deduplica, score, merge taste, migration</td><td>≥90% domain coverage</td></tr>
         <tr><td>Contract</td><td>ogni output Foundation Models decodifica in <code>MusicIntent</code></td><td>≥99% su eval set</td></tr>
@@ -243,7 +389,7 @@ struct MusicIntent: Sendable {
         <tr><td>Update OS cambia output</td><td>Alto</td><td>prompt versioning, eval per versione modello, kill switch locale per prompt</td></tr>
         <tr><td>CloudKit sync ritardata</td><td>Medio</td><td>local-first UI, stato sync informativo, merge idempotente</td></tr>
         <tr><td>Schema CloudKit rigido</td><td>Alto</td><td>versioned models, default, relazioni opzionali, rehearsal prima della promotion</td></tr>
-        <tr><td>Perdita funzioni monetizzazione</td><td>Medio</td><td>StoreKit 2 come epic separata dopo PMF dell’esperienza nativa</td></tr>
+        <tr><td>Risultati fotografici ripetitivi</td><td>Medio</td><td>Confrontare scene e didascalie diverse e verificare la precedenza della richiesta esplicita</td></tr>
         <tr><td>Latenza/energia</td><td>Medio</td><td>contesto corto, una sessione per turn, explain solo top result, Instruments</td></tr>
       </tbody></table></div>
     </section>
@@ -255,7 +401,7 @@ struct MusicIntent: Sendable {
       <details class="adr"><summary>ADR-003 · Nessun login applicativo</summary><p><strong>Accettata.</strong> L’identità iCloud è sufficiente per sync privato. L’app funziona comunque localmente senza account iCloud.</p></details>
       <details class="adr"><summary>ADR-004 · Apple Music unico provider nell’MVP</summary><p><strong>Accettata.</strong> Elimina OAuth/backend Spotify e rende playback/library realmente nativi.</p></details>
       <details class="adr"><summary>ADR-005 · iOS 26.4+ come baseline</summary><p><strong>Accettata provvisoriamente.</strong> È già il deployment target della repo e semplifica error handling del modello. Confermare dopo analisi della base utenti.</p></details>
-      <details class="adr"><summary>ADR-006 · Monetizzazione fuori dal core migration</summary><p><strong>Accettata.</strong> Prima si prova qualità e retention del matching locale; StoreKit 2 è un flusso separato e non deve bloccare l’architettura.</p></details>
+      <details class="adr"><summary>ADR-006 · Funzioni commerciali riservate al sito</summary><p><strong>Accettata.</strong> L’app esclude acquisti, crediti e schermate commerciali.</p></details>
     </section>
 
     <section id="sources" data-title="Fonti">
@@ -265,6 +411,7 @@ struct MusicIntent: Sendable {
         <li><a href="https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel">SystemLanguageModel</a> — modello on-device, versioni e availability.</li>
         <li><a href="https://developer.apple.com/documentation/updates/foundationmodels">Foundation Models updates</a> — cambi di modello e necessità di regression testing dei prompt.</li>
         <li><a href="https://developer.apple.com/documentation/musickit">MusicKit</a> — ricerca catalogo, playback e library integration.</li>
+        <li><a href="https://developer.apple.com/documentation/musickit/using-automatic-token-generation-for-apple-music-api">Token automatici per Apple Music</a> — servizio MusicKit per l’App ID.</li>
         <li><a href="https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices">Syncing model data across a person’s devices</a> — configurazione e limiti schema CloudKit.</li>
         <li><a href="https://developer.apple.com/documentation/cloudkit/cksyncengine-4b4w9">CKSyncEngine</a> — alternativa valutata per sync controllato.</li>
       </ul>
