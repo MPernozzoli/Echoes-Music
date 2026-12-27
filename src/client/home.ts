@@ -274,6 +274,7 @@ if (!still) {
   const wall = $<HTMLElement>(".wall ul");
   const rows = $$<HTMLElement>("li", wall);
   const unfold = $$<HTMLElement>("[data-unfold]");
+  const covered = $<HTMLElement>("[data-cover]");
   let queued = false;
   const update = () => {
     queued = false;
@@ -292,6 +293,9 @@ if (!still) {
       const p = (vh - b.top) / Math.min(vh, b.height);
       el.style.setProperty("--p", Math.max(0, Math.min(1, (p - 0.3) / 0.65)).toFixed(3));
     }
+    // The words get covered while they cross the middle of the window.
+    const c = covered.getBoundingClientRect();
+    covered.style.setProperty("--p", Math.max(0, Math.min(1, (vh * 0.8 - c.top) / (vh * 0.45))).toFixed(3));
   };
   const queue = () => {
     if (!queued) requestAnimationFrame(update);

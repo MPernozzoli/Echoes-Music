@@ -88,6 +88,13 @@ const rememberLanguageScript = `document.addEventListener("click",function(e){va
   LANG_STORAGE_KEY,
 )},a.getAttribute("data-lang"))}catch(x){}}});`;
 
+/**
+ * Titles start hidden only when the script that reveals them is on its way.
+ * If it fails to load, the page goes back to being complete and still.
+ */
+const homeGate = (src: string) =>
+  `(function(d){d.classList.add("js");addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"&&t.getAttribute("src")===${JSON.stringify(src)})d.classList.remove("js")},true)})(document.documentElement);`;
+
 interface Head {
   locale: Locale;
   page: PageId | "404";
@@ -198,7 +205,7 @@ function Document({ head, assets, children }: { head: Head; assets: Assets; chil
         {head.page === "" && (
           <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(head.locale) }} />
-            <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+            <script dangerouslySetInnerHTML={{ __html: homeGate(assets.homeJs) }} />
             <script type="module" src={assets.homeJs} />
           </>
         )}

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { APP_STORE_URL } from "../config/site";
 import { locales, type Locale } from "../i18n";
 import type { Shot } from "../i18n/types";
@@ -29,6 +29,19 @@ function LongEcho({ line, copies = 8 }: { line: string; copies?: number }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/** Copy whose lines end where the sentences do. */
+function Lines({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("\n").map((line, i) => (
+        <span className="ln" key={i}>
+          {line}{" "}
+        </span>
+      ))}
+    </>
   );
 }
 
@@ -148,7 +161,9 @@ export function Home({ locale }: { locale: Locale }) {
               <article className="beat" key={beat.h} data-i={i}>
                 <div className="beat-text">
                   <h2>{beat.h}</h2>
-                  <p>{beat.p}</p>
+                  <p>
+                    <Lines text={beat.p} />
+                  </p>
                 </div>
                 <div className="phone in-beat">
                   <Phone shot={beat.shot} />
@@ -174,27 +189,55 @@ export function Home({ locale }: { locale: Locale }) {
             <span className="last">{h.price.word}</span>
             <LongEcho line={h.price.word} copies={6} />
           </h2>
-          <p className="rise">{h.price.body}</p>
+          <p className="rise">
+            <Lines text={h.price.body} />
+          </p>
         </div>
       </section>
 
-      <section className="calm">
-        <div className="wrap calm-grid">
-          <div id="privacy">
-            <h2 className="rise">{h.privacy.title}</h2>
-            <p>{h.privacy.body}</p>
-            <a href={pagePath(locale, "privacy")}>{h.privacy.link}</a>
+      <section className="private" id="privacy">
+        <div className="wrap">
+          <h2 className="rise">{h.privacy.title}</h2>
+          <div className="diary">
+            <figure>
+              <figcaption>{h.privacy.yours}</figcaption>
+              <p>{h.privacy.words}</p>
+            </figure>
+            <figure className="covered" data-cover="">
+              <figcaption>{h.privacy.ours}</figcaption>
+              <p aria-hidden="true">
+                {h.privacy.words.split(" ").map((word, i, all) => (
+                  <Fragment key={i}>
+                    <span style={css({ "--at": (i / all.length).toFixed(3) })}>{word}</span>{" "}
+                  </Fragment>
+                ))}
+              </p>
+            </figure>
           </div>
-          <div id="faq">
-            <h2 className="vh">{h.faq.title}</h2>
-            <div className="faq">
-              {h.faq.items.map((item) => (
-                <details key={item.q} name="faq">
-                  <summary>{item.q}</summary>
-                  <p>{rich(item.a, ctx)}</p>
-                </details>
-              ))}
-            </div>
+          <ul className="facts">
+            {h.privacy.facts.map((f) => (
+              <li key={f.h}>
+                <h3>{f.h}</h3>
+                <p>
+                  <Lines text={f.p} />
+                </p>
+              </li>
+            ))}
+          </ul>
+          <a href={pagePath(locale, "privacy")}>{h.privacy.link}</a>
+        </div>
+      </section>
+
+      <section className="calm" id="faq">
+        <div className="wrap calm-grid">
+          <h2 className="rise">{h.faq.title}</h2>
+          <div className="faq">
+            {h.faq.items.map((item) => (
+              <details key={item.q} name="faq">
+                <summary>{item.q}</summary>
+                <p>{rich(item.a, ctx)}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

@@ -482,7 +482,8 @@ a:hover {
 .reading {
   font-size: clamp(1.1rem, 1.6vw, 1.35rem);
   line-height: 1.4;
-  max-width: 32ch;
+  max-width: 40ch;
+  white-space: pre-line;
   text-wrap: balance;
 }
 
@@ -843,7 +844,7 @@ html:not(.js) .orb {
 
 /* The visitor's own words, answered. */
 .hero[data-phase="reply"] .reading {
-  max-width: 26ch;
+  max-width: 34ch;
   font-size: clamp(1.35rem, 2.3vw, 1.9rem);
   font-weight: 600;
   line-height: 1.25;
@@ -855,7 +856,10 @@ html:not(.js) .orb {
 
 .wall h2,
 .beat h2,
-.calm h2:not(.vh),
+.calm h2,
+.private h2,
+.private h3,
+.diary p,
 .wall .after {
   font-family: var(--display);
   font-weight: 700;
@@ -970,10 +974,14 @@ html:not(.js) .orb {
 
 .beat p {
   margin-top: 1.25rem;
-  max-width: 26ch;
   font-size: clamp(1.2rem, 1.9vw, 1.6rem);
   line-height: 1.35;
-  text-wrap: pretty;
+}
+
+/* One sentence, one line: they only break further when there is no room. */
+.ln {
+  display: block;
+  text-wrap: balance;
 }
 
 .beat .phone {
@@ -1146,7 +1154,6 @@ html:not(.js) .orb {
 
 .price p {
   margin-top: 2rem;
-  max-width: 24ch;
   font-size: clamp(1.5rem, 3.2vw, 2.6rem);
   font-weight: 600;
   line-height: 1.18;
@@ -1154,7 +1161,96 @@ html:not(.js) .orb {
   text-wrap: balance;
 }
 
-/* ---------- Privacy and questions ---------- */
+/* ---------- Privacy: the one place where nothing echoes ---------- */
+
+.private {
+  --glow: #ff9a70;
+  padding-block: clamp(6rem, 14vw, 11rem);
+  background: #0e1328;
+  color: #eef0f6;
+}
+
+.private h2 {
+  font-size: clamp(3.1rem, 10.4vw, 10.5rem);
+  max-width: 10ch;
+}
+
+.diary {
+  margin-top: clamp(3.5rem, 8vw, 7rem);
+  display: grid;
+  gap: 3rem clamp(3rem, 7vw, 7rem);
+}
+
+.diary figcaption {
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #b6bdd3;
+}
+
+.diary p {
+  font-size: clamp(1.9rem, 3.7vw, 3.4rem);
+  line-height: 1.18;
+  text-wrap: pretty;
+}
+
+/* Each word disappears under its own bar. Without scripts or motion they are simply all covered. */
+.covered span {
+  position: relative;
+  display: inline-block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.covered span::after {
+  content: "";
+  position: absolute;
+  inset: 0.08em -0.06em 0.02em;
+  border-radius: 0.14em;
+  background: var(--glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .covered span::after {
+    transform: scaleX(clamp(0, calc((var(--p, 0) * 1.3 - var(--at)) * 5), 1));
+    transform-origin: 0 50%;
+  }
+}
+
+.facts {
+  margin-block: clamp(4rem, 9vw, 7.5rem) 3rem;
+  display: grid;
+  gap: 2.5rem clamp(2rem, 4vw, 4rem);
+}
+
+.facts h3 {
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+}
+
+.facts p {
+  margin-top: 0.8rem;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: #b6bdd3;
+}
+
+.private a {
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration-color: var(--glow);
+}
+
+@media (min-width: 56rem) {
+  .diary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Questions ---------- */
 
 .calm {
   --ink2: #474e65;
@@ -1171,52 +1267,13 @@ html:not(.js) .orb {
   gap: 4rem clamp(3rem, 8vw, 7rem);
 }
 
-.calm h2:not(.vh) {
-  font-size: clamp(2.6rem, 5.6vw, 4.6rem);
-}
-
-#privacy p {
-  margin: 1.5rem 0 1.25rem;
-  max-width: 38ch;
-  font-size: 1.2rem;
-  line-height: 1.45;
-  color: var(--ink2);
-}
-
-#privacy a {
-  font-weight: 600;
-}
-
-@media (max-height: 44rem) and (max-width: 55.99rem) {
-  .hero-grid {
-    padding-top: 5rem;
-    grid-template-rows: auto auto minmax(3.5rem, 1fr) auto;
-  }
-
-  .stage {
-    min-height: 0;
-  }
-
-  .hero .orb {
-    width: 7.5rem;
-    margin-bottom: -4rem;
-  }
-}
-
-@media (max-height: 48rem) {
-  .answer {
-    margin-top: 0.6rem;
-  }
-
-  .songs {
-    margin-top: 0.7rem;
-    gap: 0.1rem;
-  }
+.calm h2 {
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
 }
 
 @media (min-width: 56rem) {
   .calm-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
   }
 }

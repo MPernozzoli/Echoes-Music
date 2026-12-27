@@ -48,7 +48,7 @@ export const it: Dictionary = {
           scene: "night",
           lead: "Camminare da solo",
           last: "in città, di notte",
-          reading: "Passo regolare, synth morbidi, strade che si svuotano.",
+          reading: "Passo regolare, synth morbidi,\nstrade che si svuotano.",
           songs: [
             { title: "Midnight City", artist: "M83" },
             { title: "Nightcall", artist: "Kavinsky" },
@@ -59,7 +59,7 @@ export const it: Dictionary = {
           scene: "free",
           lead: "Ho appena",
           last: "mollato il lavoro",
-          reading: "Finestrini giù. Questa la canti forte.",
+          reading: "Finestrini giù.\nQuesta la canti forte.",
           songs: [
             { title: "Go Your Own Way", artist: "Fleetwood Mac" },
             { title: "Freedom! ’90", artist: "George Michael" },
@@ -112,8 +112,8 @@ export const it: Dictionary = {
       blank: "Che momento è?",
       waiting: ["Mi rigiro le tue parole tra le mani.", "Seguo la sensazione, non il genere."],
       reply: {
-        soon: "Bel momento. La sua canzone te la trovo io, appena arrivo su App Store.",
-        live: "Bel momento. La sua canzone ti aspetta nell’app.",
+        soon: "Bel momento.\nLa sua canzone te la trovo io,\nappena arrivo su App Store.",
+        live: "Bel momento.\nLa sua canzone ti aspetta nell’app.",
       },
     },
     wall: {
@@ -135,7 +135,7 @@ export const it: Dictionary = {
     story: [
       {
         h: "Non è lei? Dillo.",
-        p: "«Più lento.» «Senza voce.» «Altri così.» Echoes aggiusta il tiro e non si ripete.",
+        p: "«Più lento.» «Senza voce.» «Altri così.»\nEchoes aggiusta il tiro e non si ripete.",
         shot: {
           file: "iphone-it-light-refinement",
           alt: "Echoes su iPhone: la frase «Camminare da solo in città, di notte», le canzoni proposte e il campo per chiedere «Più lento, senza voce, altri così…».",
@@ -143,7 +143,7 @@ export const it: Dictionary = {
       },
       {
         h: "Basta una foto.",
-        p: "La luce, il posto, i colori. La musica parte da lì.",
+        p: "La luce, il posto, i colori.\nLa musica parte da lì.",
         shot: {
           file: "iphone-it-light-photo",
           alt: "Echoes su iPhone: «Musica per questa foto», con Cherry-coloured Funk dei Cocteau Twins come prima proposta.",
@@ -151,7 +151,7 @@ export const it: Dictionary = {
       },
       {
         h: "Sorprendimi.",
-        p: "Un tocco, zero parole. Arriva quello che non avevi chiesto.",
+        p: "Un tocco, zero parole.\nArriva quello che non avevi chiesto.",
         shot: {
           file: "iphone-it-light-surprise",
           alt: "Echoes su iPhone dopo un tocco su «Sorprendimi»: I’ll Be Seeing You di Billie Holiday e altri brani.",
@@ -159,7 +159,7 @@ export const it: Dictionary = {
       },
       {
         h: "È questa.",
-        p: "Canzoni vere, su Apple Music. E più ascolti, più Echoes ti conosce.",
+        p: "Canzoni vere, su Apple Music.\nE più ascolti, più Echoes ti conosce.",
         shot: {
           file: "iphone-it-light-player",
           alt: "Il player di Echoes su iPhone: Midnight City in ascolto, con i pulsanti «È questo» e «Non è questo».",
@@ -168,15 +168,22 @@ export const it: Dictionary = {
     ],
     price: {
       word: "Gratis.",
-      body: "Dieci richieste al giorno. Un solo acquisto e smetti di contarle. Nessun abbonamento.",
+      body: "Dieci richieste al giorno.\nUn solo acquisto e smetti di contarle.\nNessun abbonamento.",
     },
     privacy: {
       title: "Le tue parole restano tue.",
-      body: "Quello che scrivi lo legge Apple Intelligence, sul tuo dispositivo. Le foto non escono mai da lì. E non c’è nessun account da creare.",
+      yours: "Quello che scrivi tu",
+      ours: "Quello che vediamo noi",
+      words: "Ho rivisto casa dei nonni, vuota. Mi manca il rumore della cucina.",
+      facts: [
+        { h: "Lette sul posto.", p: "Le legge Apple Intelligence,\nsul tuo dispositivo." },
+        { h: "Foto? Mai fuori.", p: "Le guarda il tuo dispositivo.\nNessun altro." },
+        { h: "Nessun account.", p: "Niente pubblicità.\nNiente tracciamento." },
+      ],
       link: "Che cosa esce, e perché",
     },
     faq: {
-      title: "In breve",
+      title: "In breve.",
       items: [
         { q: "Quando esce?", a: "Presto. Appena è su App Store, il link compare qui." },
         {

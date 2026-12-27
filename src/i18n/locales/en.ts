@@ -48,7 +48,7 @@ export const en: Dictionary = {
           scene: "night",
           lead: "Walking alone through the city,",
           last: "at night",
-          reading: "Steady pace, soft synths, streets emptying out.",
+          reading: "Steady pace, soft synths,\nstreets emptying out.",
           songs: [
             { title: "Midnight City", artist: "M83" },
             { title: "Nightcall", artist: "Kavinsky" },
@@ -59,7 +59,7 @@ export const en: Dictionary = {
           scene: "free",
           lead: "I just",
           last: "quit my job",
-          reading: "Windows down. You’ll want to sing this one.",
+          reading: "Windows down.\nYou’ll want to sing this one.",
           songs: [
             { title: "Go Your Own Way", artist: "Fleetwood Mac" },
             { title: "Freedom! ’90", artist: "George Michael" },
@@ -112,8 +112,8 @@ export const en: Dictionary = {
       blank: "What kind of moment is it?",
       waiting: ["Turning your words over.", "Following the feeling, not the genre."],
       reply: {
-        soon: "Good one. I’ll find its song as soon as I’m on the App Store.",
-        live: "Good one. Its song is waiting in the app.",
+        soon: "Good one.\nI’ll find its song as soon as I’m on the App Store.",
+        live: "Good one.\nIts song is waiting in the app.",
       },
     },
     wall: {
@@ -135,7 +135,7 @@ export const en: Dictionary = {
     story: [
       {
         h: "Not the one? Say so.",
-        p: "“Slower.” “No vocals.” “More like these.” Echoes adjusts, and never repeats itself.",
+        p: "“Slower.” “No vocals.” “More like these.”\nEchoes adjusts, and never repeats itself.",
         shot: {
           file: "iphone-en-light-result",
           alt: "Echoes on iPhone: the words “Walking alone through the city, at night”, the suggested songs and a field for “Slower, no vocals, more like these…”.",
@@ -143,7 +143,7 @@ export const en: Dictionary = {
       },
       {
         h: "No words? Surprise me.",
-        p: "One tap and you get what you didn’t ask for. Or add a photo, and the music starts from its light.",
+        p: "One tap and you get what you didn’t ask for.\nOr add a photo, and the music starts from its light.",
         shot: {
           file: "iphone-en-light-blank",
           alt: "The blank page of Echoes on iPhone: “What kind of moment is it?”, three examples, the photo button and “Surprise me”.",
@@ -151,7 +151,7 @@ export const en: Dictionary = {
       },
       {
         h: "This is it.",
-        p: "Real songs, on Apple Music. The more you listen, the better Echoes knows you.",
+        p: "Real songs, on Apple Music.\nThe more you listen, the better Echoes knows you.",
         shot: {
           file: "iphone-en-dark-player",
           alt: "The Echoes player on iPhone: Midnight City playing, with “This is it” and “Not this” buttons.",
@@ -160,15 +160,22 @@ export const en: Dictionary = {
     ],
     price: {
       word: "Free.",
-      body: "Ten requests a day. One purchase and you stop counting. No subscription.",
+      body: "Ten requests a day.\nOne purchase and you stop counting.\nNo subscription.",
     },
     privacy: {
       title: "Your words stay yours.",
-      body: "What you write is read by Apple Intelligence, on your device. Photos never leave it. And there’s no account to create.",
+      yours: "What you write",
+      ours: "What we see",
+      words: "Saw my grandparents’ house again, empty. I miss the noise from the kitchen.",
+      facts: [
+        { h: "Read on the spot.", p: "By Apple Intelligence,\non your device." },
+        { h: "Photos never leave.", p: "Your device looks at them.\nNobody else does." },
+        { h: "No account.", p: "No ads.\nNo tracking." },
+      ],
       link: "What does leave, and why",
     },
     faq: {
-      title: "In short",
+      title: "In short.",
       items: [
         { q: "When is it out?", a: "Soon. The link appears here the moment it’s on the App Store." },
         {

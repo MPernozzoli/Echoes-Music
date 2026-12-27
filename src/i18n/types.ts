@@ -9,6 +9,9 @@
  */
 export type Rich = string;
 
+/** Short copy on the home page: "\n" is where a line may end, so sentences are never cut at random. */
+export type Lines = string;
+
 /** A paragraph, or a bulleted list of paragraphs. */
 export type Block = Rich | Rich[];
 
@@ -95,9 +98,17 @@ export interface Dictionary {
       reply: { soon: string; live: string };
     };
     wall: { title: string; lines: string[]; after: string };
-    story: { h: string; p: string; shot: Shot }[];
-    price: { word: string; body: string };
-    privacy: { title: string; body: string; link: string };
+    story: { h: string; p: Lines; shot: Shot }[];
+    price: { word: string; body: Lines };
+    privacy: {
+      title: string;
+      /** The same private words twice: as written, and as the maker of the app sees them (covered). */
+      yours: string;
+      ours: string;
+      words: string;
+      facts: { h: string; p: string }[];
+      link: string;
+    };
     faq: { title: string; items: { q: string; a: Rich }[] };
     closing: { phrase: string; body: string };
   };
