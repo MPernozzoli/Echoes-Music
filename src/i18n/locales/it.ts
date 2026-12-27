@@ -146,7 +146,11 @@ export const it: Dictionary = {
         p: "La luce, il posto, i colori.\nLa musica parte da lì.",
         shot: {
           file: "iphone-it-light-photo",
-          alt: "Echoes su iPhone: «Musica per questa foto», con Cherry-coloured Funk dei Cocteau Twins come prima proposta.",
+          alt: "Echoes su iPhone: «Musica per questa foto», «Ho scelto musica jazz per l’istante, con colori caldi e acqua tranquilla», e I Know You Know di Esperanza Spalding.",
+          photo: {
+            file: "tramonto-480",
+            alt: "La foto mandata a Echoes: una barca a vela al tramonto, con il sole dietro le colline.",
+          },
         },
       },
       {

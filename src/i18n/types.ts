@@ -34,6 +34,8 @@ export interface Shot {
   /** File name without size and extension, in public/shots/. */
   file: string;
   alt: string;
+  /** The photo this screen answers to, laid on the phone. A 3:4 file in public/shots/, with its size. */
+  photo?: { file: string; alt: string };
 }
 
 /** The colour and the shape a moment takes in the hero. Defined in src/client/sky.ts and site.css. */

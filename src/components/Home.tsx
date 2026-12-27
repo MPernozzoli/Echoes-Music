@@ -61,6 +61,21 @@ function Phone({ shot }: { shot: Shot }) {
   );
 }
 
+/** The photo that was sent, like a print left on the phone. */
+function Print({ photo }: { photo: NonNullable<Shot["photo"]> }) {
+  return (
+    <img
+      className="print"
+      src={`/shots/${photo.file}.webp`}
+      width={480}
+      height={640}
+      alt={photo.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
 export function Home({ locale }: { locale: Locale }) {
   const t = locales[locale];
   const h = t.home;
@@ -167,6 +182,7 @@ export function Home({ locale }: { locale: Locale }) {
                 </div>
                 <div className="phone in-beat">
                   <Phone shot={beat.shot} />
+                  {beat.shot.photo && <Print photo={beat.shot.photo} />}
                 </div>
               </article>
             ))}
@@ -178,6 +194,14 @@ export function Home({ locale }: { locale: Locale }) {
                   <Phone shot={{ ...beat.shot, alt: "" }} />
                 </div>
               ))}
+              {h.story.map(
+                ({ h: title, shot }, i) =>
+                  shot.photo && (
+                    <div className="print-at" key={title} data-i={i}>
+                      <Print photo={{ ...shot.photo, alt: "" }} />
+                    </div>
+                  ),
+              )}
             </div>
           </div>
         </div>

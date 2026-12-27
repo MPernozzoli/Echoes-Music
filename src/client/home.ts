@@ -256,6 +256,7 @@ $$(".rise").forEach((el) => rise.observe(el));
 // The pinned phone shows the screen of the beat being read.
 const story = $<HTMLElement>(".story");
 const screens = $$<HTMLElement>(".screen", story);
+const prints = $$<HTMLElement>(".print-at", story);
 const beats = new IntersectionObserver(
   (entries) =>
     entries.forEach((e) => {
@@ -263,6 +264,7 @@ const beats = new IntersectionObserver(
       const at = Number((e.target as HTMLElement).dataset.i);
       story.dataset.beat = String(at);
       screens.forEach((s, i) => (s.dataset.at = i < at ? "past" : i > at ? "ahead" : "now"));
+      prints.forEach((p) => p.toggleAttribute("data-now", Number(p.dataset.i) === at));
     }),
   { rootMargin: "-50% 0px -50% 0px" },
 );
