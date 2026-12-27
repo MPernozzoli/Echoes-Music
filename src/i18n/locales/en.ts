@@ -138,7 +138,7 @@ export const en: Dictionary = {
         p: "“Slower.” “No vocals.” “More like these.”\nEchoes adjusts, and never repeats itself.",
         shot: {
           file: "iphone-en-light-result",
-          alt: "Echoes on iPhone: the words “Walking alone through the city, at night”, the suggested songs and a field for “Slower, no vocals, more like these…”.",
+          alt: "Echoes on iPhone: the request “Something like Harvest Moon by Neil Young”, with My My, Hey Hey as the first suggestion and a field for “Slower, no vocals, more like these…”.",
         },
       },
       {
@@ -153,8 +153,8 @@ export const en: Dictionary = {
         h: "This is it.",
         p: "Real songs, on Apple Music.\nThe more you listen, the better Echoes knows you.",
         shot: {
-          file: "iphone-en-dark-player",
-          alt: "The Echoes player on iPhone: Midnight City playing, with “This is it” and “Not this” buttons.",
+          file: "iphone-en-light-player",
+          alt: "The Echoes player on iPhone: My My, Hey Hey by Neil Young & Crazy Horse playing, with “This is it” and “Not this” buttons.",
         },
       },
     ],

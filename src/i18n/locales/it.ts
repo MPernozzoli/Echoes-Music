@@ -138,7 +138,7 @@ export const it: Dictionary = {
         p: "«Più lento.» «Senza voce.» «Altri così.»\nEchoes aggiusta il tiro e non si ripete.",
         shot: {
           file: "iphone-it-light-refinement",
-          alt: "Echoes su iPhone: la frase «Camminare da solo in città, di notte», le canzoni proposte e il campo per chiedere «Più lento, senza voce, altri così…».",
+          alt: "Echoes su iPhone: la richiesta «Qualcosa come Dreams dei Fleetwood Mac, ma più lento», con Close To You dei Carpenters come prima proposta e il campo per chiedere «Più lento, senza voce, altri così…».",
         },
       },
       {
@@ -162,7 +162,7 @@ export const it: Dictionary = {
         p: "Canzoni vere, su Apple Music.\nE più ascolti, più Echoes ti conosce.",
         shot: {
           file: "iphone-it-light-player",
-          alt: "Il player di Echoes su iPhone: Midnight City in ascolto, con i pulsanti «È questo» e «Non è questo».",
+          alt: "Il player di Echoes su iPhone: Close To You dei Carpenters in ascolto, con i pulsanti «È questo» e «Non è questo».",
         },
       },
     ],
