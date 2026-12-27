@@ -106,7 +106,9 @@ export interface Dictionary {
       yours: string;
       ours: string;
       words: string;
-      facts: { h: string; p: string }[];
+      facts: { h: string; p: Lines }[];
+      /** What does go out, said plainly right before the link to the policy. */
+      leaves: string;
       link: string;
     };
     faq: { title: string; items: { q: string; a: Rich }[] };

@@ -168,11 +168,21 @@ export const en: Dictionary = {
       ours: "What we see",
       words: "Saw my grandparents’ house again, empty. I miss the noise from the kitchen.",
       facts: [
-        { h: "Read on the spot.", p: "By Apple Intelligence,\non your device." },
-        { h: "Photos never leave.", p: "Your device looks at them.\nNobody else does." },
-        { h: "No account.", p: "No ads.\nNo tracking." },
+        {
+          h: "Your requests are processed on your device.",
+          p: "Apple Intelligence does the work.\nThe text you write never reaches us, or any other AI company.",
+        },
+        {
+          h: "Your photos are never sent anywhere.",
+          p: "Echoes analyses them on your device.\nIt doesn’t upload them to any server.",
+        },
+        {
+          h: "We don’t ask for any personal data.",
+          p: "No account, name or email.\nNo ads, no tracking.",
+        },
       ],
-      link: "What does leave, and why",
+      leaves: "To find songs, only titles, artists, keywords and the theme go out.",
+      link: "See where they go, and why",
     },
     faq: {
       title: "In short.",

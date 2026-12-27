@@ -224,7 +224,9 @@ export function Home({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-          <a href={pagePath(locale, "privacy")}>{h.privacy.link}</a>
+          <p className="leaves">
+            {h.privacy.leaves} <a href={pagePath(locale, "privacy")}>{h.privacy.link}</a>
+          </p>
         </div>
       </section>
 

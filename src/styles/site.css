@@ -1224,7 +1224,8 @@ html:not(.js) .orb {
 }
 
 .facts h3 {
-  font-size: clamp(1.9rem, 3vw, 2.7rem);
+  font-size: clamp(1.7rem, 2.5vw, 2.3rem);
+  line-height: 1.08;
 }
 
 .facts p {
@@ -1234,8 +1235,15 @@ html:not(.js) .orb {
   color: #b6bdd3;
 }
 
-.private a {
+.leaves {
   font-size: 1.15rem;
+  line-height: 1.5;
+  color: #b6bdd3;
+}
+
+.private a {
+  color: #eef0f6;
+  white-space: nowrap;
   font-weight: 600;
   text-decoration-color: var(--glow);
 }

@@ -176,11 +176,21 @@ export const it: Dictionary = {
       ours: "Quello che vediamo noi",
       words: "Ho rivisto casa dei nonni, vuota. Mi manca il rumore della cucina.",
       facts: [
-        { h: "Lette sul posto.", p: "Le legge Apple Intelligence,\nsul tuo dispositivo." },
-        { h: "Foto? Mai fuori.", p: "Le guarda il tuo dispositivo.\nNessun altro." },
-        { h: "Nessun account.", p: "Niente pubblicità.\nNiente tracciamento." },
+        {
+          h: "Le tue richieste vengono elaborate sul tuo dispositivo.",
+          p: "Se ne occupa Apple Intelligence.\nIl testo che scrivi non arriva a noi, né ad altre aziende di IA.",
+        },
+        {
+          h: "Le tue foto non vengono mai inviate.",
+          p: "Echoes le analizza sul tuo dispositivo.\nNon le carica su nessun server.",
+        },
+        {
+          h: "Non ti chiediamo nessun dato personale.",
+          p: "Niente account, nome o email.\nNiente pubblicità, niente tracciamento.",
+        },
       ],
-      link: "Che cosa esce, e perché",
+      leaves: "Per trovare le canzoni escono solo titoli, artisti, parole chiave e tema.",
+      link: "Vedi dove vanno, e perché",
     },
     faq: {
       title: "In breve.",
