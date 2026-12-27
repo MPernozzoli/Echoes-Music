@@ -6,15 +6,13 @@
 import Foundation
 
 enum EchoesStorageKeys {
-    static let session = "echoes.session"
     static let favorites = "echoes.favorites"
     static let conversations = "echoes.conversations"
     static let listens = "echoes.listens"
     static let tasteProfile = "echoes.taste-profile"
     static let settings = "echoes.settings"
     static let activeConversationID = "echoes.active-conversation-id"
-    static let anonymousSessionID = "echoes.anonymous-session-id"
-    static let pkceVerifier = "echoes.pkce.verifier"
+    static let drafts = "echoes.drafts"
 }
 
 enum EchoesStorage {
@@ -48,5 +46,12 @@ enum EchoesStorage {
 
     static func remove(_ key: String) {
         defaults.removeObject(forKey: key)
+    }
+
+    /// Earlier versions had an account: its sign-in token and identifiers are removed for good.
+    static func removeAccountLeftovers() {
+        for key in ["echoes.session", "echoes.pkce.verifier", "echoes.anonymous-session-id", "echoes.apple.echoes-playlist-id"] where defaults.object(forKey: key) != nil {
+            defaults.removeObject(forKey: key)
+        }
     }
 }

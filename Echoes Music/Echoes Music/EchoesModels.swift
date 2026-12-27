@@ -6,29 +6,12 @@
 import Foundation
 import SwiftUI
 
+/// What the detail column shows. The moment page is the default; the rest sits behind it in the Collection.
 enum AppSection: String, CaseIterable, Hashable {
-    case discover
-    case favorites
-    case history
-    case profile
-
-    var title: String {
-        switch self {
-        case .discover: "Home"
-        case .favorites: "Library"
-        case .history: "Echoes"
-        case .profile: "Search"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .discover: "house.fill"
-        case .favorites: "square.stack.fill"
-        case .history: "bubble.left.and.bubble.right.fill"
-        case .profile: "magnifyingglass"
-        }
-    }
+    case moment
+    case kept
+    case recent
+    case catalogue
 }
 
 enum EchoesTheme: String, CaseIterable, Codable, Identifiable {
@@ -86,156 +69,41 @@ enum MusicSearchMode: String, Codable {
 }
 
 enum SongProvider: String, Codable {
-    case spotify
     case appleMusic = "apple_music"
     case mock
-}
 
-struct SupabaseSession: Codable {
-    let accessToken: String
-    let refreshToken: String
-    let tokenType: String
-    let expiresIn: Int?
-    let expiresAt: Int?
-    let user: SupabaseUser
-
-    enum CodingKeys: String, CodingKey {
-        case accessToken = "access_token"
-        case refreshToken = "refresh_token"
-        case tokenType = "token_type"
-        case expiresIn = "expires_in"
-        case expiresAt = "expires_at"
-        case user
-    }
-
-    var expirationDate: Date? {
-        guard let expiresAt else { return nil }
-        return Date(timeIntervalSince1970: TimeInterval(expiresAt))
-    }
-
-    var isNearExpiry: Bool {
-        guard let expirationDate else { return false }
-        return expirationDate.timeIntervalSinceNow < 180
+    /// A provider this version does not know (songs saved by much earlier versions) must not make
+    /// the moment that holds it undecodable.
+    init(from decoder: Decoder) throws {
+        self = SongProvider(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .mock
     }
 }
 
-struct SupabaseUser: Codable {
-    let id: String
-    let email: String?
-    let appMetadata: AppMetadata?
-    let userMetadata: UserMetadata?
+struct UserSettingsRecord: Codable, Hashable {
+    var id: String
+    var allowAnonymizedImprovementData: Bool
+    var descriptionLanguage: String?
+    var syncFavoritesEchoesPlaylist: Bool
+    var theme: String?
+    var uiLanguage: String?
+    /// "Use my Apple Music listening history". Missing means on.
+    var useAppleMusicHistory: Bool? = nil
+    /// When the person last changed a setting on any device. The newest record wins in a merge.
+    var updatedAt: Date? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
-        case email
-        case appMetadata = "app_metadata"
-        case userMetadata = "user_metadata"
-    }
-
-    struct AppMetadata: Codable {
-        let provider: String?
-        let providers: [String]?
-    }
-
-    struct UserMetadata: Codable {
-        let fullName: String?
-        let name: String?
-        let picture: String?
-        let avatarURL: String?
-        let email: String?
-
-        enum CodingKeys: String, CodingKey {
-            case fullName = "full_name"
-            case name
-            case picture
-            case avatarURL = "avatar_url"
-            case email
-        }
-    }
-
-    var displayName: String {
-        userMetadata?.fullName ??
-        userMetadata?.name ??
-        email ??
-        "Echoes Listener"
-    }
-
-    var avatarURL: URL? {
-        if let url = userMetadata?.avatarURL, let resolved = URL(string: url) {
-            return resolved
-        }
-        if let url = userMetadata?.picture, let resolved = URL(string: url) {
-            return resolved
-        }
-        return nil
-    }
-}
-
-struct UserProfileRecord: Codable {
-    let id: String
-    let displayName: String?
-    let avatarURL: String?
-    let email: String?
-    let referralCode: String?
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case displayName = "display_name"
-        case avatarURL = "avatar_url"
-        case email
-        case referralCode = "referral_code"
-    }
-}
-
-struct UserTokensRecord: Codable {
-    let balance: Int
-    let lifetimeEarned: Int
-    let lifetimeSpent: Int
-
-    enum CodingKeys: String, CodingKey {
-        case balance
-        case lifetimeEarned = "lifetime_earned"
-        case lifetimeSpent = "lifetime_spent"
-    }
-}
-
-struct SubscriptionRecord: Codable {
-    let plan: String
-    let status: String
-    let currentPeriodEnd: Date?
-
-    enum CodingKeys: String, CodingKey {
-        case plan
-        case status
-        case currentPeriodEnd = "current_period_end"
-    }
-}
-
-struct UserSettingsRecord: Codable {
-    let id: String
-    let userID: String?
-    let anonymousSessionID: String?
-    let allowAnonymizedImprovementData: Bool
-    let descriptionLanguage: String?
-    let syncFavoritesEchoesPlaylist: Bool
-    let theme: String?
-    let uiLanguage: String?
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case userID = "user_id"
-        case anonymousSessionID = "anonymous_session_id"
         case allowAnonymizedImprovementData = "allow_anonymized_improvement_data"
         case descriptionLanguage = "description_language"
         case syncFavoritesEchoesPlaylist = "sync_favorites_echoes_playlist"
         case theme
         case uiLanguage = "ui_language"
+        case useAppleMusicHistory = "use_apple_music_history"
+        case updatedAt = "local_updated_at"
     }
 
     static let fallback = UserSettingsRecord(
         id: "local-settings",
-        userID: nil,
-        anonymousSessionID: nil,
         allowAnonymizedImprovementData: true,
         descriptionLanguage: DescriptionLanguage.auto.rawValue,
         syncFavoritesEchoesPlaylist: false,
@@ -250,57 +118,6 @@ struct UserSettingsRecord: Codable {
     var descriptionPreference: DescriptionLanguage {
         DescriptionLanguage(rawValue: descriptionLanguage ?? DescriptionLanguage.auto.rawValue) ?? .auto
     }
-}
-
-struct UserSettingsPatch: Encodable {
-    var userID: String?
-    var anonymousSessionID: String?
-    var allowAnonymizedImprovementData: Bool?
-    var descriptionLanguage: String?
-    var syncFavoritesEchoesPlaylist: Bool?
-    var theme: String?
-    var uiLanguage: String?
-
-    enum CodingKeys: String, CodingKey {
-        case userID = "user_id"
-        case anonymousSessionID = "anonymous_session_id"
-        case allowAnonymizedImprovementData = "allow_anonymized_improvement_data"
-        case descriptionLanguage = "description_language"
-        case syncFavoritesEchoesPlaylist = "sync_favorites_echoes_playlist"
-        case theme
-        case uiLanguage = "ui_language"
-    }
-}
-
-struct SpotifyConnectionRecord: Codable, Hashable {
-    let spotifyUserID: String
-    let displayName: String?
-    let product: String?
-
-    enum CodingKeys: String, CodingKey {
-        case spotifyUserID = "spotify_user_id"
-        case displayName = "display_name"
-        case product
-    }
-
-    var isPremium: Bool {
-        product?.lowercased() == "premium"
-    }
-}
-
-struct SpotifyPlaybackToken: Codable, Hashable {
-    let accessToken: String
-    let product: String?
-
-    enum CodingKeys: String, CodingKey {
-        case accessToken = "access_token"
-        case product
-    }
-}
-
-struct StreamingPlaylist: Codable, Hashable, Identifiable {
-    let id: String
-    let name: String
 }
 
 struct EmotionalProfile: Codable, Hashable {
@@ -340,16 +157,28 @@ struct StandardAxes: Codable, Hashable {
 }
 
 struct ConversationMemory: Codable, Hashable {
-    let threadSummary: String
-    let standardAxes: StandardAxes
+    /// Rolling written summary of the chat. Bounded, see `ChatMemoryLimits`.
+    var threadSummary: String
+    var standardAxes: StandardAxes
+    // Added later: all optional so chats saved earlier still decode.
+    /// Every recording already proposed in this chat, with the listener's verdict.
+    var proposed: [ProposedTrack]? = nil
+    /// Refinements still in force ("slower", "in Italian").
+    var constraints: [String]? = nil
+    /// The last standalone requests, oldest first.
+    var recentRequests: [String]? = nil
+    var turns: Int? = nil
+    /// Turns covered by the model-written summary.
+    var summarizedTurns: Int? = nil
 }
 
 struct UserTasteProfile: Codable, Hashable {
     // Recomputed for each request. Never send listening events to the catalog.
-    func personalised(favorites: [Song], history: [ListenEntry]) -> UserTasteProfile {
+    func personalised(favorites: [Song], history: [ListenEntry], now: Date = Date()) -> UserTasteProfile {
         let saved = favorites.prefix(30)
         let recent = history.prefix(40).map(\.song)
-        guard !saved.isEmpty || !recent.isEmpty else { return self }
+        let learned = memory ?? UserMemory()
+        guard !saved.isEmpty || !recent.isEmpty || !learned.entries.isEmpty else { return self }
         var genres: [String: Int] = [:]
         var artists: [String: Int] = [:]
         for (tracks, weight) in [(Array(saved), 3), (recent, 1)] {
@@ -360,15 +189,28 @@ struct UserTasteProfile: Codable, Hashable {
                 }
             }
         }
+        // What landed or not across all chats, the library and listening: a bounded nudge.
+        for item in learned.ranked(.genre, now: now) + learned.ranked(.genre, positive: false, now: now) {
+            genres[item.name, default: 0] += Int((item.weight * 2).rounded())
+        }
+        for name in artists.keys {
+            let value = learned.weight(.artist, name, now: now)
+            if value != 0 { artists[name, default: 0] += Int((value * 2).rounded()) }
+        }
         func top(_ weights: [String: Int]) -> [String] {
-            weights.keys.sorted {
+            weights.keys.filter { weights[$0, default: 0] > 0 }.sorted {
                 weights[$0] == weights[$1] ? $0 < $1 : weights[$0, default: 0] > weights[$1, default: 0]
             }.prefix(4).map { String($0.prefix(60)) }
         }
         var context = self
         let preferred = top(genres)
         context.genreAffinityTags = preferred + genreAffinityTags.filter { !preferred.contains($0) }.prefix(4)
-        context.globalSummary = "Recent and saved artists: " + top(artists).joined(separator: ", ")
+        let names = top(artists)
+        var parts: [String] = []
+        let digest = learned.promptSummary(now: now)
+        if !digest.isEmpty { parts.append(digest) }
+        if !names.isEmpty { parts.append("Recent and saved artists: " + names.joined(separator: ", ")) }
+        context.globalSummary = parts.joined(separator: " ")
         return context
     }
 
@@ -376,6 +218,10 @@ struct UserTasteProfile: Codable, Hashable {
     var userStandardAxes: StandardAxes
     var genreAffinityTags: [String]
     var preferredLanguages: [String]
+    /// Shared memory of all chats, the Apple Music library and listening. Optional for older data.
+    var memory: UserMemory? = nil
+    /// When the fields above `memory` last changed. The memory merges entry by entry on its own.
+    var updatedAt: Date? = nil
 
     static let empty = UserTasteProfile(
         globalSummary: "",
@@ -404,7 +250,6 @@ struct Song: Codable, Identifiable, Hashable {
     var alternateVersions: [Song]? = nil
     let relevanceScore: Int
     let provider: SongProvider?
-    let spotifyURI: String?
     let appleMusicID: String?
     let previewURL: String?
     var catalogURL: String? = nil
@@ -420,7 +265,6 @@ struct Song: Codable, Identifiable, Hashable {
         case explanation
         case alternateVersions, relevanceScore
         case provider
-        case spotifyURI = "spotifyUri"
         case appleMusicID = "appleMusicId"
         case previewURL = "previewUrl"
         case catalogURL
@@ -431,7 +275,6 @@ struct Song: Codable, Identifiable, Hashable {
 
     var providerLabel: String {
         switch provider {
-        case .spotify: "Spotify"
         case .appleMusic: "Apple Music"
         case .mock, .none: "Echoes"
         }
@@ -439,13 +282,6 @@ struct Song: Codable, Identifiable, Hashable {
 
     var deepLinkURL: URL? {
         if let catalogURL, let url = URL(string: catalogURL), url.host == "music.apple.com" { return url }
-        if let spotifyURI {
-            let trackID = spotifyURI.replacingOccurrences(of: "spotify:track:", with: "")
-            if !trackID.isEmpty {
-                return URL(string: "https://open.spotify.com/track/\(trackID)")
-            }
-        }
-
         if let appleMusicID {
             let term = "\(title) \(artist)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? appleMusicID
             return URL(string: "https://music.apple.com/search?term=\(term)")
@@ -455,53 +291,36 @@ struct Song: Codable, Identifiable, Hashable {
     }
 }
 
-struct MusicSearchRequest: Encodable {
-    let conversationID: String
-    let prompt: String?
-    let descriptionLanguage: String?
-    let mode: MusicSearchMode?
-    let conversationMemory: ConversationMemory?
-    let userTasteProfile: UserTasteProfile?
-    let anonymousSessionID: String?
-
-    enum CodingKeys: String, CodingKey {
-        case conversationID = "conversationId"
-        case prompt
-        case descriptionLanguage
-        case mode
-        case conversationMemory
-        case userTasteProfile
-        case anonymousSessionID = "anonymousSessionId"
-    }
-}
-
-struct MusicSearchResponse: Codable {
-    let emotionalProfile: EmotionalProfile?
-    let songs: [Song]?
-    let narrativeReply: String?
-    let adjacentInterpretations: [String]
-    let conversationMemoryUpdate: ConversationMemory?
-    let userTasteProfileUpdate: UserTasteProfileUpdate?
-    let error: String?
-    let code: String?
-
-    enum CodingKeys: String, CodingKey {
-        case emotionalProfile
-        case songs
-        case narrativeReply
-        case adjacentInterpretations
-        case conversationMemoryUpdate
-        case userTasteProfileUpdate
-        case error
-        case code
-    }
-}
-
 struct SearchRecord: Codable, Identifiable, Hashable {
+    // Added later: optional so saved chats still decode.
+    /// The listener's verdict per song id. A missing id means no answer.
+    var feedback: [String: SongVerdict]? = nil
+    /// When each answer was given or cleared, per song id, so two devices merge answer by answer.
+    var feedbackDates: [String: Date]? = nil
+    /// What playing each song showed, per song id: heard through or skipped early. A weak signal.
+    var listening: [String: ListeningSignal]? = nil
+    /// Who chose the order of `songs`.
+    var ordering: ResultOrdering? = nil
+    /// Similarity estimated from style and metadata, without audio or lyric analysis.
+    var styleEstimate: Bool? = nil
+    /// Lyrics were actually read to verify language or subject.
+    var lyricsChecked: Bool? = nil
+    /// Qualifying recordings left out because they were already proposed in this chat.
+    var withheldCount: Int? = nil
+    /// The list is shorter than usual because of those exclusions.
+    var limitedByExclusion: Bool? = nil
+    var surprise: Bool? = nil
     var listeningMode: ListeningMode? = nil
     var reference: String? = nil
     var hadPhoto: Bool? = nil
     var usedIntelligence: Bool? = nil
+    /// Stored by earlier versions, when a way of starting could be chosen. No longer written or read;
+    /// kept so that saved moments decode and sync unchanged.
+    var opener: ListeningMode? = nil
+    /// The edition picked for a row, by the row's song id. The row shows and plays that one.
+    var chosenVersions: [String: String]? = nil
+    /// When each edition was picked or put back, per row, so two devices merge row by row.
+    var chosenVersionDates: [String: Date]? = nil
     let id: String
     let prompt: String
     let timestamp: Date
@@ -517,6 +336,8 @@ struct ConversationThread: Codable, Identifiable, Hashable {
     var updatedAt: Date
     var searches: [SearchRecord]
     var conversationMemory: ConversationMemory?
+    /// When the person renamed the chat. Kept apart from `updatedAt`, which orders chats by activity.
+    var titleUpdatedAt: Date? = nil
 
     static func blank(id: String = UUID().uuidString) -> ConversationThread {
         ConversationThread(
@@ -538,52 +359,10 @@ struct ListenEntry: Codable, Identifiable, Hashable {
     let song: Song
 }
 
-enum HistoryTab: String, CaseIterable, Identifiable {
-    case chats
-    case plays
-
-    var id: String { rawValue }
-}
-
-enum EchoesPalette {
-    static let charcoal = Color(red: 0.06, green: 0.06, blue: 0.08)
-    static let warmBlack = Color(red: 0.12, green: 0.10, blue: 0.08)
-    static let parchment = Color(red: 0.96, green: 0.94, blue: 0.91)
-    static let mutedSand = Color(red: 0.77, green: 0.71, blue: 0.64)
-    static let sunset = Color(red: 0.91, green: 0.57, blue: 0.18)
-    static let ember = Color(red: 0.81, green: 0.38, blue: 0.17)
-    static let rose = Color(red: 0.63, green: 0.35, blue: 0.34)
-    static let mist = Color(red: 0.61, green: 0.60, blue: 0.67)
-
-    static var appBackground: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color.black, warmBlack, charcoal],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            RadialGradient(
-                colors: [sunset.opacity(0.24), .clear],
-                center: .topTrailing,
-                startRadius: 10,
-                endRadius: 420
-            )
-
-            RadialGradient(
-                colors: [rose.opacity(0.16), .clear],
-                center: .bottomLeading,
-                startRadius: 20,
-                endRadius: 360
-            )
-        }
-    }
-}
-
 extension Song {
     // Only strip edition metadata at the end. "Live Forever" is a title.
     static func workTitle(_ title: String) -> String {
-        let marker = #"(?i)(?:\s*[(\[]|\s+[-–—]\s+)(?:[^()\[\]]*?\b(?:live|remaster(?:ed)?|remix|demo|acoustic|unplugged|instrumental|radio edit|extended mix|club mix|stereo|mono|alternate take|in concerto|dal vivo|rimasterizzat[ao])\b[^()\[\]]*)[)\]]?\s*$"#
+        let marker = #"(?i)(?:\s*[(\[]|\s+[-–—]\s+)(?:[^()\[\]]*?\b(?:live|remaster(?:ed)?|remix|demo|acoustic|unplugged|instrumental|radio edit|extended mix|club mix|stereo|mono|alternate take|in concerto|dal vivo|rimasterizzat[ao]|version|versione|edit|mix|bonus track)\b[^()\[\]]*)[)\]]?\s*$"#
         var base = title
         while let range = base.range(of: marker, options: .regularExpression), range.lowerBound != base.startIndex {
             base.removeSubrange(range)
@@ -609,11 +388,5 @@ extension Song {
             }
         }
         return rows
-    }
-
-    // Ranking bonuses can exceed 100. Compress the upper range without clipping ties.
-    var matchPercent: Int {
-        guard relevanceScore > 80 else { return max(0, relevanceScore) }
-        return Int((100 - 20 * exp(-Double(relevanceScore - 80) / 30)).rounded())
     }
 }

@@ -1,0 +1,39 @@
+{
+  "identifier" : "6E0C5A11",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6E0C5A12",
+      "localizations" : [
+        {
+          "description" : "No daily limit on requests. One purchase, no subscription.",
+          "displayName" : "Unlimited requests",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Nessun limite giornaliero. Un solo acquisto, nessun abbonamento.",
+          "displayName" : "Richieste illimitate",
+          "locale" : "it"
+        }
+      ],
+      "productID" : "it.pernozzoli.Echoes-Music.unlimited",
+      "referenceName" : "Unlimited requests",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_storefront" : "ITA",
+    "_locale" : "it"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

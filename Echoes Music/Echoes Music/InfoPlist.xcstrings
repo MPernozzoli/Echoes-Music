@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleMusicUsageDescription" : {
+      "comment" : "Privacy - Media Library Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Echoes uses Apple Music to find and play songs, save them and your favorites playlist to your library, and read your library and listening history to suggest music that suits you."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes usa Apple Music per trovare e riprodurre i brani, salvarli nella tua libreria insieme alla playlist dei brani tenuti, e leggere libreria e cronologia di ascolto per proporti musica adatta a te."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

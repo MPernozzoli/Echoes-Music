@@ -90,25 +90,31 @@ struct DeviceCheck: View {
             } catch { report("\(market) catalog · \(issue(error))") }
         }
         guard model.isAvailable, available else { return }
-        let cases: [(String, ListeningMode)] = [
-            ("Play the song Dreams by Fleetwood Mac", .automatic),
-            ("Just The Beatles, please", .automatic),
-            ("Play the album Kind of Blue by Miles Davis", .automatic),
-            ("Mellow country for a long freeway drive", .automatic),
-            ("Upbeat Britpop for a bank holiday weekend", .automatic),
-            ("A summer evening I still remember, warm and bittersweet", .automatic),
-            ("High-energy hip-hop for a pickup basketball game", .automatic),
-            ("Lively UK garage for a night out with my mates", .automatic),
-            ("Dreams by Fleetwood Mac", .melody), ("Dreams by Fleetwood Mac", .genre),
-            ("Dreams by Fleetwood Mac", .voice), ("Dreams by Fleetwood Mac", .lyrics),
-            ("A soundtrack for this scene", .mood)
+        // The engine works out the kind of each request by itself.
+        let cases: [(String, photo: Bool)] = [
+            ("Play the song Dreams by Fleetwood Mac", false),
+            ("Just The Beatles, please", false),
+            ("Play the album Kind of Blue by Miles Davis", false),
+            ("Mellow country for a long freeway drive", false),
+            ("Upbeat Britpop for a bank holiday weekend", false),
+            ("A summer evening I still remember, warm and bittersweet", false),
+            ("High-energy hip-hop for a pickup basketball game", false),
+            ("Lively UK garage for a night out with my mates", false),
+            ("Something like Dreams by Fleetwood Mac, but slower", false),
+            ("A voice like Billie Holiday in Strange Fruit", false),
+            ("Qualcosa di simile a Dreams dei Fleetwood Mac ma più lento", false),
+            ("Radiohead", false),
+            ("The album Kind of Blue", false),
+            ("Una sera d’estate che ricordo ancora, calda e un po’ amara", false),
+            ("Smells Like Teen Spirit", false),
+            ("A soundtrack for this scene", true)
         ]
-        for (prompt, mode) in cases {
+        for (prompt, photo) in cases {
             if CommandLine.arguments.contains("--retry") && !prompt.contains("garage") { continue }
             do {
                 var scene: String?
 #if canImport(UIKit)
-                if mode == .mood {
+                if photo {
                     let image = UIGraphicsImageRenderer(size: CGSize(width: 350, height: 350)).image { _ in
                         UIColor.orange.setFill()
                         UIRectFill(CGRect(x: 0, y: 0, width: 350, height: 350))
@@ -118,7 +124,7 @@ struct DeviceCheck: View {
                 }
 #endif
                 let result = try await engine.discover(prompt: prompt, mode: .search, language: .auto,
-                    memory: nil, taste: .empty, preference: mode, scene: scene)
+                    memory: nil, taste: .empty, scene: scene)
                 report("\(prompt) · \(result.listeningMode.rawValue) · AI \(result.usedIntelligence) · \(result.songs.count) songs · \(result.songs.prefix(3).map { $0.artist + " – " + $0.title }.joined(separator: ", "))")
                 report("Reply · \(result.narrativeReply)")
                 if result.listeningMode == .song, let id = result.songs.first?.appleMusicID {
@@ -130,7 +136,56 @@ struct DeviceCheck: View {
                         report("Playback prepared · \(player.isPreparedToPlay)")
                     }
                 }
-            } catch { report("Matching · \(prompt) · \(mode.rawValue) · \(issue(error))") }
+            } catch { report("Matching · \(prompt) · \(issue(error))") }
+        }
+        if CommandLine.arguments.contains("--retry") { return }
+
+        // "Something like X" asked in Italian by someone whose listening is Italian: the scene of X must decide.
+        // The taste is invented here, not read from the person's memory.
+        var learned = UserMemory()
+        let listening = [("Fabrizio De André", "Cantautori"), ("Lucio Battisti", "Pop italiano"), ("Vasco Rossi", "Rock italiano"),
+                         ("Lucio Dalla", "Cantautori"), ("Franco Battiato", "Pop italiano"), ("Mina", "Pop italiano")]
+            .map { ListeningSample(artist: $0.0, genres: [$0.1, "Music"], year: 1980, plays: 30) }
+        learned.foldLibrary(listening)
+        learned.foldHistory(listening)
+        learned.noteRequest(kind: "Mood or memory", genres: ["Cantautori", "Pop italiano"], eras: [], languages: ["Italian"])
+        var italian = UserTasteProfile.empty
+        italian.memory = learned
+        italian.preferredLanguages = ["Italian"]
+        italian = italian.personalised(favorites: [], history: [])
+        for prompt in ["Qualcosa di simile a Dreams dei Fleetwood Mac ma più lento", "Musica come Teardrop dei Massive Attack",
+                       "Qualcosa di simile ai Radiohead", "Qualcosa che somigli ai Radiohead", "Qualcosa di simile a Creep"] {
+            do {
+                let result = try await engine.discover(prompt: prompt, mode: .search, language: .auto, memory: nil, taste: italian)
+                report("Italian listener · \(prompt) · \(result.listeningMode.rawValue) · \(result.songs.map { $0.artist + " – " + $0.title }.joined(separator: ", "))")
+                report("Reply · \(result.narrativeReply)")
+            } catch { report("Italian listener · \(prompt) · \(issue(error))") }
+        }
+
+        // A chat, as the app keeps it: the first list asked for again without the word "again".
+        for turns in [["Piano jazz for working late at night", "slower", "which were the first ones?"],
+                      ["Jazz al pianoforte per lavorare di notte", "più lento", "quali erano i primi?"]] {
+            var memory: ConversationMemory?
+            var searches: [SearchRecord] = []
+            for (number, prompt) in turns.enumerated() {
+                do {
+                    let result = try await engine.discover(prompt: prompt, mode: .search, language: .auto, memory: memory, history: searches, taste: .empty)
+                    let again = number == 2 ? " · same as the first list: \(result.songs.map(\.id) == searches.first?.songs.map(\.id))" : ""
+                    report("Chat \(number + 1) · \(prompt) · \(result.songs.count) songs · \(result.songs.prefix(3).map { $0.artist + " – " + $0.title }.joined(separator: ", "))\(again)")
+                    report("Reply · \(result.narrativeReply)")
+                    searches.append(SearchRecord(id: "check-\(number)", prompt: prompt, timestamp: Date(), emotionalProfile: result.emotionalProfile,
+                                                 songs: result.songs, adjacentInterpretations: [], narrativeReply: result.narrativeReply))
+                    memory = result.conversationMemory.reconciled(with: searches)
+                } catch { report("Chat \(number + 1) · \(prompt) · \(issue(error))") }
+            }
+        }
+        // A surprise with nothing known about the person.
+        for _ in 0..<2 {
+            do {
+                let result = try await engine.discover(prompt: "", mode: .lucky, language: .auto, memory: nil, taste: .empty)
+                report("Surprise · \(result.songs.prefix(3).map { $0.artist + " – " + $0.title }.joined(separator: ", "))")
+                report("Reply · \(result.narrativeReply)")
+            } catch { report("Surprise · \(issue(error))") }
         }
     }
 }

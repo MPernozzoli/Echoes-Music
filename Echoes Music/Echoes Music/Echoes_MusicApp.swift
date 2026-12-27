@@ -13,8 +13,11 @@ struct Echoes_MusicApp: App {
     private let modelContainer: ModelContainer
     @StateObject private var store: EchoesStore
     @StateObject private var previewPlayer: PreviewPlayerStore
+    @State private var signals = PageSignals()
+    @State private var prompter = FeedbackPrompter()
 
     init() {
+        _ = DisplayType.family
         let container = NativeModelContainer.make()
         modelContainer = container
         var preview = false
@@ -31,8 +34,6 @@ struct Echoes_MusicApp: App {
 #if DEBUG
                 if CommandLine.arguments.contains("--echoes-check") {
                     DeviceCheck()
-                } else if CommandLine.arguments.contains("--ui-results") {
-                    EchoesRootView().tint(.pink)
                 } else {
                     ContentView()
                 }
@@ -42,10 +43,24 @@ struct Echoes_MusicApp: App {
             }
             .environmentObject(store)
             .environmentObject(previewPlayer)
+            .environment(signals)
+            .environment(prompter)
         }
         .modelContainer(modelContainer)
+        .commands { EchoesCommands(store: store, player: previewPlayer, signals: signals, prompter: prompter) }
 #if os(macOS)
         .defaultSize(width: 1060, height: 820)
+#endif
+
+#if os(macOS)
+        Settings {
+            SettingsRoot { EmptyView() }
+                .frame(width: 520, height: 640)
+                .environmentObject(store)
+                .environmentObject(previewPlayer)
+                .environment(signals)
+                .preferredColorScheme(store.preferredColorScheme)
+        }
 #endif
     }
 }

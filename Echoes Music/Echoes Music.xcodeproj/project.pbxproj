@@ -13,6 +13,7 @@
 
 /* Begin PBXFileReference section */
 		78098F9C2F87CBB100472228 /* Echoes Music.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Echoes Music.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC0E50000000000000000001 /* Echoes.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Echoes.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -52,6 +53,7 @@
 		78098F932F87CBB100472228 = {
 			isa = PBXGroup;
 			children = (
+				EC0E50000000000000000001 /* Echoes.storekit */,
 				78098F9E2F87CBB100472228 /* Echoes Music */,
 				78098F9D2F87CBB100472228 /* Products */,
 			);
@@ -114,6 +116,7 @@
 			knownRegions = (
 				en,
 				Base,
+				it,
 			);
 			mainGroup = 78098F932F87CBB100472228;
 			minimizedProjectReferenceProxies = 1;
@@ -201,7 +204,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Echoes Music/Info.plist";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Echoes uses Apple Music to authorize playback, save songs, and sync your favorites playlist across devices.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Echoes uses Apple Music to find and play songs, save them and your favorites playlist to your library, and read your library and listening history to suggest music that suits you.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -265,7 +268,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Echoes Music/Info.plist";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Echoes uses Apple Music to authorize playback, save songs, and sync your favorites playlist across devices.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Echoes uses Apple Music to find and play songs, save them and your favorites playlist to your library, and read your library and listening history to suggest music that suits you.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;

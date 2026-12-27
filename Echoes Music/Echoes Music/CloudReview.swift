@@ -8,6 +8,8 @@ final class ModelTrace {
     var cloud = false
     var accepted = false
     var metadata = false
+    /// Counts of each step of a request, for the command-line measurements. Never sent anywhere.
+    var steps: [String] = []
     var category: String {
         if cloud && !accepted { return "Cloud fallback" }
         if accepted { return local ? "Local + Cloud" : "Cloud" }
@@ -62,7 +64,7 @@ final class CloudReview {
 
     private static func retryDate(_ error: Error) -> Date {
         let now = Date()
-        if #available(iOS 27, macOS 27, *) {
+        if #available(iOS 27, macOS 27, visionOS 27, *) {
             if let failure = error as? PrivateCloudComputeLanguageModel.Error,
                case .quotaLimitReached(let limit) = failure {
                 return max(limit.resetDate ?? now.addingTimeInterval(900), now.addingTimeInterval(60))
@@ -74,7 +76,7 @@ final class CloudReview {
         return now.addingTimeInterval(60)
     }
 
-    @available(iOS 27, macOS 27, *)
+    @available(iOS 27, macOS 27, visionOS 27, *)
     static func access(_ model: PrivateCloudComputeLanguageModel) -> Access {
         guard model.isAvailable else { return .unavailable }
         switch model.quotaUsage.status {

@@ -25,7 +25,7 @@ struct ImprovementMetrics {
     }
 
     enum Action: String {
-        case launch, listen, favoriteAdded, favoriteRemoved, playbackError, rank1, rank2to3, rank4plus
+        case launch, listen, listenCompleted, skip, favoriteAdded, favoriteRemoved, playbackError, rank1, rank2to3, rank4plus
     }
 
     mutating func record(_ action: Action) {
@@ -34,10 +34,11 @@ struct ImprovementMetrics {
         increment([action.rawValue])
     }
 
-    mutating func search(generation start: Int, model: String, requested: ListeningMode, lucky: Bool,
+    mutating func search(generation start: Int, model: String, lucky: Bool,
                          photo: Bool, elapsed: Duration, result: Result<NativeDiscoveryResult, Error>) {
         guard enabled, generation == start else { return }
-        let mode = lucky ? "Surprise" : requested.rawValue
+        // Nobody chooses a kind of request any more: what the engine understood is under "Resolved".
+        let mode = lucky ? "Surprise" : ListeningMode.automatic.rawValue
         let time = elapsed < .seconds(2) ? "<2s" : elapsed < .seconds(10) ? "2–10s" : "10s+"
         var keys = ["Requests", "Latency / " + time]
         if photo { keys.append("Photo requests") }
@@ -53,9 +54,9 @@ struct ImprovementMetrics {
             keys.append("Tracks / " + (size == 0 ? "0" : size < 5 ? "1–4" : "5+"))
         case .failure(let error):
             switch error {
-            case NativeDiscoveryError.noCatalogResults: outcome = "Empty"
+            case NativeDiscoveryError.noCatalogResults, NativeDiscoveryError.nothingNew: outcome = "Empty"
             case NativeDiscoveryError.musicAuthorizationDenied: outcome = "Access denied"
-            case NativeDiscoveryError.intelligenceUnavailable: outcome = "AI unavailable"
+            case NativeDiscoveryError.intelligenceUnavailable, NativeDiscoveryError.lyricsNeedIntelligence: outcome = "AI unavailable"
             case is CancellationError: outcome = "Cancelled"
             case is URLError: outcome = "Network error"
             default: outcome = "Other error"
@@ -68,6 +69,24 @@ struct ImprovementMetrics {
                                  "latency": elapsed < .seconds(2) ? "fast" : elapsed < .seconds(10) ? "medium" : "slow",
                                  "tracks": tracks])
         increment(keys)
+    }
+
+    /// An answer to "is this what you were looking for?". Only fixed categories are
+    /// counted or sent: never the request, the song, the artist or any identifier.
+    mutating func feedback(_ verdict: SongVerdict?, rank: Int, mode: ListeningMode?, surprise: Bool,
+                           ordering: ResultOrdering?, energy: String) {
+        guard enabled else { return }
+        let answer = verdict == .fits ? "fits" : verdict == .doesNotFit ? "does not fit" : "cleared"
+        let position = rank == 0 ? "1" : rank < 3 ? "2–3" : "4+"
+        let request = surprise ? "Surprise" : (mode ?? .mood).rawValue
+        let engine = ordering?.rawValue ?? "unknown"
+        let band = ["low", "medium", "high"].contains(energy.lowercased()) ? energy.lowercased() : "unknown"
+        Diagnostics.shared.send(["action": "feedback", "verdict": answer, "rank": position, "mode": request,
+                                 "engine": engine, "energy": band])
+        guard verdict != nil else { return increment(["Feedback / cleared"]) }
+        increment(["Feedback / " + answer, "Feedback / " + answer + " / rank " + position,
+                   "Feedback / " + answer + " / " + request, "Feedback / " + answer + " / " + engine,
+                   "Feedback / " + answer + " / energy " + band])
     }
 
     private mutating func increment(_ keys: [String]) {

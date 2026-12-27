@@ -14,7 +14,6 @@ extension Song {
             explanation: "",
             relevanceScore: 100,
             provider: .appleMusic,
-            spotifyURI: nil,
             appleMusicID: item.id.rawValue,
             previewURL: item.previewAssets?.first?.url?.absoluteString,
             catalogURL: item.url?.absoluteString
@@ -22,7 +21,10 @@ extension Song {
     }
 }
 
-enum ListeningMode: String, CaseIterable, Identifiable, Codable {
+/// The kind of a request, as the engine works it out. Stored in moments: the raw values never change.
+/// Nobody chooses one: `ListeningRequest.parse` and `NativeDiscoveryEngine.classify` read it from the words.
+enum ListeningMode: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// A name that may be a song, an artist or an album: the catalogue says which.
     case automatic = "Automatic"
     case song = "Song"
     case artist = "Artist"
@@ -37,113 +39,285 @@ enum ListeningMode: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
     var exact: Bool { [.song, .artist, .album].contains(self) }
     var comparison: Bool { [.melody, .genre, .voice, .lyrics, .similar].contains(self) }
-    var hint: String {
-        if comparison { return "Reference song by artist" }
-        switch self {
-        case .song: return "Song by artist"
-        case .artist: return "Artist name"
-        case .album: return "Album by artist"
-        default: return "A song, feeling or memory"
-        }
-    }
 }
 
-struct ListeningRequest {
+/// What the catalogue has for a name the request gave: the song, album or artist itself.
+struct CatalogReference: Sendable {
+    /// `.song`, `.album` or `.artist`.
+    let kind: ListeningMode
+    /// The recordings: the song in its editions, the album's tracks, the artist's most played songs.
+    let songs: [Song]
+    let title: String
+    let artist: String
+    let album: String
+    let genres: [String]
+    /// Catalogue id of the first recording.
+    let id: String
+    /// Artists the catalogue lists as similar, when it was asked for them.
+    var neighbours: [String] = []
+    var catalogSong: MusicKit.Song? = nil
+    var catalogArtist: MusicKit.Artist? = nil
+}
+
+struct ListeningRequest: Equatable, Sendable {
     let mode: ListeningMode
+    /// The title; for `.artist`, the artist's name.
     let name: String
     let artist: String
+    /// The reference before it was split into title and artist, for a title that contains "by" or "de".
+    var whole = ""
 
-    static func parse(_ text: String, mode: ListeningMode = .automatic) -> Self {
+    static let mood = Self(mode: .mood, name: "", artist: "")
+
+    private static let edges = CharacterSet(charactersIn: " \"“”«»?!.,;:")
+
+    private static func match(_ pattern: String, in source: String, caseSensitive: Bool = false) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: caseSensitive ? [] : [.caseInsensitive]),
+              let result = regex.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) else { return nil }
+        return (1..<result.numberOfRanges).map { i in
+            guard let range = Range(result.range(at: i), in: source) else { return "" }
+            return String(source[range]).trimmingCharacters(in: edges)
+        }
+    }
+
+    /// A reference starts like a name: a capital, a digit or a quotation mark.
+    private static func named(_ text: String) -> Bool {
+        guard let first = text.trimmingCharacters(in: .whitespaces).first else { return false }
+        return first.isUppercase || first.isNumber || "\"“«'‘".contains(first)
+    }
+
+    /// "the Beatles", "i Radiohead": an article in small letters is not part of the name.
+    private static func withoutArticle(_ text: String) -> String {
+        text.replacingOccurrences(of: #"^(?:the|i|gli|le|la|il|lo|los|las|les|el|die|der|das|os|as)\s+(?=[\p{Lu}\d])"#,
+                                  with: "", options: .regularExpression)
+    }
+
+    private static let attribution = "by|di|dei|degli|delle|della|dello|del|de los|de las|de la|des|du|de|von|vom|dos|das|do|da"
+
+    /// "Dreams by Fleetwood Mac", "Garota de Ipanema de Tom Jobim": the last attribution followed by a name.
+    private static func pair(_ subject: String) -> (title: String, artist: String)? {
+        guard let parts = match(#"^(.+)\s(?:\#(attribution)|[-–—])\s+((?:(?:the|i|gli|le|los|las|les|die|os|as)\s+)?[\p{Lu}\d].*)$"#,
+                                in: subject, caseSensitive: true), !parts[0].isEmpty else {
+            // English is often typed without capitals.
+            guard let parts = match(#"^(.+?)\s+by\s+(.+)$"#, in: subject), !parts[0].isEmpty, !parts[1].isEmpty else { return nil }
+            return (parts[0], parts[1])
+        }
+        return (parts[0], withoutArticle(parts[1]))
+    }
+
+    private static func reference(_ kind: ListeningMode, _ subject: String) -> Self {
+        let clean = subject.trimmingCharacters(in: edges)
+        if kind != .artist, let pair = pair(clean) {
+            return Self(mode: kind == .automatic ? .song : kind, name: pair.title, artist: pair.artist, whole: clean)
+        }
+        return Self(mode: kind, name: withoutArticle(clean), artist: "")
+    }
+
+    /// What a comparison is about, when the message says so before the reference ("a voice like…",
+    /// "the same genre as…") or right at the end ("…per la melodia"). Words after the reference are
+    /// wishes about the result: "like Dreams, but with a woman's voice" stays a general comparison.
+    static func axis(of prompt: String, reference: String) -> ListeningMode? {
+        let lead = prompt.range(of: reference, options: [.caseInsensitive, .diacriticInsensitive]).map { String(prompt[..<$0.lowerBound]) } ?? prompt
+        let tail = match(#"(?:per (?:la |il )?|in |por (?:la |el |a |o )?|pour (?:la |le )?)(\p{L}+)[.!]?$"#, in: prompt)?.first ?? ""
+        let axes: [(ListeningMode, String)] = [
+            (.melody, #"\b(?:melod\p{L}*|tune)\b"#),
+            (.voice, #"\b(?:voices?|vocals?|voce|voci|voz|voix|stimme)\b"#),
+            (.lyrics, #"\b(?:lyrics?|testo|testi|letras?|paroles|songtexte?)\b"#),
+            (.genre, #"\b(?:genres?|genere|g[eéê]nero)\b"#)
+        ]
+        return axes.first { match($0.1, in: lead) != nil || match($0.1, in: tail) != nil }?.0
+    }
+
+    private static let strongMarker = #"similar (?:in (?:melody|genre|voice|lyrics) )?to|similar (?:melody|genre|voice|lyrics) to|sounds? like|in the style of|simil[ei] a(?:ll['’]|llo|lla|lle|gli|l|i)?|(?:as)?somigli(?:ano|no|a)? a(?:ll['’]|llo|lla|lle|gli|l|i)?|(?:nello|sullo) stile d(?:ell['’]|ello|ella|elle|egli|el|ei|i)|parecid[oa]s? al?|similar(?:es)? al?|al estilo del?|(?:similaires?|semblables?) (?:à|aux?)|qui ressemblent? (?:à|aux?)|dans le style d(?:es|e|u)|ähnlich(?:e[sn]?)?(?: wie)?|im stil von|parecid[oa]s? com(?: os| as| o| a)?|semelhantes? a(?:os|o|s)?|no estilo d(?:os|as|e|o|a)|(?:the )?same \p{L}+ as|(?:l[oa] )?stess[oa] \p{L}+ d(?:ell['’]|ello|ella|elle|egli|el|ei|i)|(?:el |la )?mism[oa] \p{L}+ que|(?:le |la )?même \p{L}+ que|(?:der|die|das)(?:selbe| gleiche) \p{L}+ wie|(?:o |a )?mesm[oa] \p{L}+ que"#
+    private static let weakMarker = "like|come|tipo|como|comme|wie"
+
+    /// The message has wording that compares with something.
+    static func compares(_ prompt: String) -> Bool {
+        match(#"(?:^|[^\p{L}])(?:\#(strongMarker)|\#(weakMarker))(?:$|[^\p{L}])"#, in: prompt) != nil
+    }
+
+    /// "Something like Dreams by Fleetwood Mac, but slower": other music that resembles a named one.
+    private static func comparison(_ prompt: String) -> Self? {
+        var subject: String
+        if let parts = match(#"^.*?(?:^|[^\p{L}])(?:\#(strongMarker))\s+(.+)$"#, in: prompt) {
+            subject = parts[0]
+        } else if let parts = match(#"^(.*?)(?:^|[^\p{L}])(\#(weakMarker))\s+(.+)$"#, in: prompt),
+                  match(#"(?:^|[^\p{L}])(?:feels?|would|['’]d|i|we|you|looks?|seems?|sento|siento|sinto|fühle mich|sens)\s*$"#, in: parts[0]) == nil,
+                  // "Come Together", "Like a Prayer": a title can start with the word. A comparison says more.
+                  !parts[0].isEmpty || match(#",|\s(?:but|ma|però|pero|mais|aber|mas)\s"#, in: parts[2]) != nil,
+                  // "Smells Like Teen Spirit": written with a capital in the middle of a phrase, the word belongs to a title.
+                  parts[0].isEmpty || parts[1].first?.isUppercase != true {
+            subject = parts[2]
+        } else { return nil }
+        // "A voice like that of Mina", "une voix comme celle de Barbara".
+        subject = subject.replacingOccurrences(
+            of: #"^(?:that of|quell[oa] d(?:ell['’]|ello|ella|elle|egli|el|ei|i)|cel(?:le|ui) d(?:es|e|u|['’])|(?:la|el) de(?:l)?|[ao] d[eoa]s?|d(?:er|ie|as) von)\s*"#,
+            with: "", options: [.regularExpression, .caseInsensitive])
+        subject = withoutArticle(subject)
+        guard named(subject) else { return nil }
+        // What follows the reference is a wish about the result, not part of the name.
+        subject = subject.replacingOccurrences(
+            of: #"(?i)\s*,?\s+(?:but|ma|però|pero|mais|aber|mas)\s.+$"#, with: "", options: .regularExpression)
+        subject = subject.replacingOccurrences(
+            of: #"(?i),?\s+(?:per (?:la |il )?(?:melodia|voce|genere|testo)|in (?:melody|voice|genre|lyrics)|por (?:la |el |a |o )?(?:melod[ií]a|voz|género|gênero|letra))$"#,
+            with: "", options: .regularExpression).trimmingCharacters(in: edges)
+        guard !subject.isEmpty else { return nil }
+        let kind = axis(of: prompt, reference: subject) ?? .similar
+        // "A voice like Billie Holiday in Strange Fruit".
+        if kind == .voice, let parts = match(#"^([\p{Lu}].*?)\s(?:in|en|dans|em|na|no)\s+([\p{Lu}\d].*)$"#, in: subject, caseSensitive: true) {
+            return Self(mode: kind, name: parts[1], artist: parts[0], whole: subject)
+        }
+        return reference(kind, subject)
+    }
+
+    /// "The album Kind of Blue by Miles Davis", "La canzone Azzurro", "Music by Nina Simone".
+    private static func labelled(_ prompt: String) -> Self? {
+        let ask = "(?:please |can you |could you |i['’]d like (?:to )?|i want (?:to )?|voglio |vorrei |quiero |quisiera |je veux |je voudrais |ich möchte |ich will |quero |queria )?"
+            + "(?:play |find |put on |show me |hear |listen to |cerca |metti |mettimi |ascoltare |sentire |fammi sentire |fammi ascoltare |pon |ponme |busca |escuchar |mets |joue |écouter |spiel |spiele |toca |ouvir |põe )?"
+        let article = "(?:the |l['’]|il |la |lo |el |le |das |der |die |den |o |a |un |una |uno |une |ein |eine |um |uma )?"
+        let artists = "songs by|music by|tracks by|brani d(?:ei|egli|elle|ella|el|i)|canzoni d(?:ei|egli|elle|ella|el|i)|musica d(?:ei|egli|elle|ella|el|i)|pezzi d(?:ei|egli|elle|ella|el|i)|canciones del?|música d(?:el|e|os|as|o|a)|temas del?|chansons d(?:es|e|u)|musique d(?:es|e|u)|morceaux d(?:es|e|u)|lieder von|musik von|songs von|músicas d(?:os|as|e|o|a)|artist|artista|artiste|band|gruppo|grupo|groupe|künstler(?:in)?"
+        let albums = "album|álbum|record|disco|disque|platte"
+        let songs = "song|track|brano|canzone|pezzo|canción|cancion|chanson|morceau|lied|stück|faixa|música"
+        guard let parts = match("^\(ask)\(article)(\(artists)|\(albums)|\(songs))[: ]+\\s*(.+)$", in: prompt) else { return nil }
+        let label = parts[0].lowercased()
+        let subject = withoutArticle(parts[1])
+        // "A song about friendship", "música tranquila", "music by the lake": a description, not a name.
+        guard named(subject) else { return .mood }
+        if match("^(?:\(albums))$", in: label) != nil { return reference(.album, subject) }
+        if match("^(?:\(songs))$", in: label) != nil { return reference(.song, subject) }
+        return Self(mode: .artist, name: subject.trimmingCharacters(in: edges), artist: "")
+    }
+
+    /// "Play Heroes by David Bowie", "Fammi ascoltare i Subsonica", "Something by Leonard Cohen".
+    private static func asked(_ prompt: String) -> Self? {
+        let by = "something by|anything by|qualcosa d(?:ei|egli|elle|ella|el|i)|un po['’] d(?:ei|egli|elle|ella|el|i)|algo d(?:el|e|os|as|o|a)|quelque chose d(?:es|e|u)|etwas von|was von"
+        func artist(_ text: String, lead: String) -> Self? {
+            guard let name = match("^(?:\(lead))\\s+(.+)$", in: text)?.first.map(withoutArticle), named(name),
+                  name.split(separator: " ").count <= 5 else { return nil }
+            return Self(mode: .artist, name: name, artist: "")
+        }
+        if let found = artist(prompt, lead: by) { return found }
+        let verbs = "play|find|put on|listen to|metti|mettimi|cerca|fammi sentire|fammi ascoltare|voglio ascoltare|vorrei ascoltare|pon|ponme|busca|quiero escuchar|mets|joue|je veux écouter|spiel|spiele|toca|põe|quero ouvir"
+        guard let parts = match("^(?:please |can you |could you )?(?:\(verbs))\\s+(.+)$", in: prompt) else { return nil }
+        if let found = artist(parts[0], lead: "some|" + by) { return found }
+        let subject = withoutArticle(parts[0])
+        guard named(subject) || subject.range(of: " by ", options: .caseInsensitive) != nil else { return nil }
+        return reference(.automatic, subject)
+    }
+
+    /// The kind of a request from its wording alone. The engine asks the model first when there is one
+    /// (`NativeDiscoveryEngine.classify`); these rules are what it falls back on and checks against.
+    static func parse(_ text: String) -> Self {
         let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        func match(_ pattern: String, in source: String) -> [String]? {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-                  let result = regex.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) else { return nil }
-            return (1..<result.numberOfRanges).map { i in
-                guard let range = Range(result.range(at: i), in: source) else { return "" }
-                return String(source[range]).trimmingCharacters(in: CharacterSet(charactersIn: " \"“”?!"))
-            }
+        guard !prompt.isEmpty else { return .mood }
+        if let artist = CandidateRanker.exclusiveArtist(prompt) { return Self(mode: .artist, name: artist, artist: "") }
+        if let found = comparison(prompt) ?? labelled(prompt) ?? asked(prompt) { return found }
+        let words = prompt.split(separator: " ")
+        if match(#"\b(?:vibes?|moods?|memor(?:y|ies)|ricord[io]|sottofondo|atmosfera|nostalgi[ac]|by (?:the|my|a) (?:lake|river|sea|window|beach|fire))\b"#, in: prompt) != nil {
+            return .mood
         }
-        var kind = mode
-        var subject = prompt
-        if mode == .automatic {
-            if let artist = CandidateRanker.exclusiveArtist(prompt) { return Self(mode: .artist, name: artist, artist: "") }
-            if let parts = match(#"^.*?\b(similar to|similar (?:in )?(?:melody|genre|voice|lyrics) to|sounds? like|like|simil[ei] a|come|same .{1,20} as)\s+(.+)$"#, in: prompt),
-               parts[0].lowercased() != "come" || prompt.contains(" di ") || prompt.contains("\""),
-               !prompt.localizedStandardContains("feel like"), !prompt.localizedStandardContains("feels like"),
-               !prompt.localizedStandardContains("would like"), !prompt.localizedStandardContains("i'd like"),
-               parts[0].lowercased() != "like" || prompt.contains(" by ") || prompt.contains("\"") || prompt.lowercased().hasPrefix("songs like ") {
-                let lower = prompt.lowercased()
-                let axes: [(ListeningMode, [String])] = [(.melody, ["melod", "tune"]), (.voice, ["voice","vocal","voce"]),
-                                                      (.lyrics, ["lyric","testo","testi"]), (.genre, ["genre","genere"])]
-                kind = axes.first { $0.1.contains(where: lower.contains) }?.0 ?? .similar
-                subject = parts[1].replacingOccurrences(
-                    of: #"(?i),?\s+(?:per (?:la |il )?(?:melodia|voce|genere|testo)|in (?:melody|voice|genre|lyrics))$"#,
-                    with: "", options: .regularExpression)
-            } else if let parts = match(#"^(?:(?:please |can you |i'd like |voglio |vorrei )?(?:play |find |put on |show me |cerca |metti |ascoltare )?)?(?:the |l['’]|il |la )?(album|record|artist|artista|song|track|brano|canzone|songs by|music by|brani di|canzoni di)[: ]+\s*(.+)$"#, in: prompt) {
-                let label = parts[0].lowercased()
-                kind = ["album","record"].contains(label) ? .album : ["song","track","brano","canzone"].contains(label) ? .song : .artist
-                subject = parts[1]
-                if kind == .song && match(#"^(?:(?:per|for|da|about|that|to|su|sul|sulla|sugli|sulle)\s+|sull[’'])"#, in: subject) != nil { kind = .mood }
-                if label == "music by" && match(#"^(?:the|my|a) (?:lake|river|sea|window|beach|fire)\b"#, in: subject) != nil { kind = .mood }
-            } else if let parts = match(#"^(?:(?:please |can you )?(?:play|find|put on|metti|cerca)\s+)(.+)$"#, in: prompt),
-                      parts[0].contains(" by ") || parts[0].contains(" di ") || parts[0].first?.isUppercase == true {
-                kind = .automatic
-                subject = parts[0]
-            } else if match(#"\b(?:vibes?|moods?|memor(?:y|ies)|ricord[io]|sottofondo|atmosfera|nostalgi[ac]|by (?:the|my|a) (?:lake|river|sea|window|beach|fire))\b"#, in: prompt) != nil {
-                kind = .mood
-            } else if prompt.contains(" by ") && prompt.split(separator: " ").count <= 10 &&
-                        match(#"\b(?:remember|sitting|walking|standing|driving|passing|memories|vibe|mood|night|sunset)\b"#, in: prompt) == nil {
-                kind = .song
-            } else if !prompt.isEmpty && prompt.split(separator: " ").count <= 5 && prompt.split(separator: " ").allSatisfy({ $0.first?.isUppercase == true || ["of", "the", "and", "in"].contains($0) }) {
-                kind = .automatic
-            } else {
-                kind = .mood
-            }
+        let narrative = match(#"\b(?:remember|sitting|walking|standing|driving|passing|memories|vibe|mood|night|sunset)\b"#, in: prompt) != nil
+        if words.count <= 10, !narrative, let pair = pair(prompt.trimmingCharacters(in: edges)),
+           prompt.range(of: " by ", options: .caseInsensitive) != nil
+            || (named(prompt) && pair.artist.split(separator: " ").count <= 5 && pair.artist.split(separator: " ").allSatisfy {
+                $0.first?.isUppercase == true || ["de", "da", "di", "del", "van", "von", "and", "the", "e", "y", "&"].contains($0.lowercased())
+            }) {
+            return Self(mode: .song, name: pair.title, artist: pair.artist, whole: prompt.trimmingCharacters(in: edges))
         }
-        if kind == .mood { return Self(mode: kind, name: "", artist: "") }
-        if kind != .artist, let pair = match(#"^(.+?)\s+(?:by|di|[-–—])\s+(.+?)$"#, in: subject) {
-            return Self(mode: kind == .automatic ? .song : kind, name: pair[0], artist: pair[1])
+        if words.count <= 5, words.allSatisfy({ $0.first?.isUppercase == true || $0.first?.isNumber == true || ["of", "the", "and", "in"].contains($0) }) {
+            return Self(mode: .automatic, name: prompt.trimmingCharacters(in: edges), artist: "")
         }
-        return Self(mode: kind, name: subject.trimmingCharacters(in: CharacterSet(charactersIn: " \"“”?!")), artist: "")
+        return .mood
     }
 
     var term: String { [name, artist].filter { !$0.isEmpty }.joined(separator: " ") }
 
-    func resolve() async throws -> (ListeningMode, [MusicKit.Song]) {
-        guard !name.isEmpty, term.count <= 100, !term.contains("@"), !term.contains("://") else {
+    private static func equal(_ value: String, _ expected: String) -> Bool {
+        value.compare(expected, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+    }
+
+    /// The kinds of catalogue item to try for this request, the claimed one first.
+    var lookups: [ListeningMode] {
+        if name.isEmpty { return [.artist] }
+        switch mode {
+        case .artist: return [.artist]
+        case .album: return [.album, .song]
+        case .song: return artist.isEmpty ? [.song, .album, .artist] : [.song, .album]
+        case .automatic: return [.artist, .song, .album]
+        default: return artist.isEmpty ? [.song, .artist, .album] : [.song, .album]
+        }
+    }
+
+    /// Looks the name up in the catalogue. A claimed song, album or artist counts only when the
+    /// catalogue has one of that name; otherwise `noCatalogResults`, and the caller reads the words as a mood.
+    func resolve() async throws -> CatalogReference {
+        let wanted = name.isEmpty ? artist : name
+        guard !wanted.isEmpty, term.count <= 100, !term.contains("@"), !term.contains("://") else {
             throw NativeDiscoveryError.noCatalogResults
         }
         guard await MusicAuthorization.request() == .authorized else { throw NativeDiscoveryError.musicAuthorizationDenied }
-        var search = MusicCatalogSearchRequest(term: term, types: [MusicKit.Song.self, MusicKit.Artist.self, MusicKit.Album.self])
-        search.limit = 15
-        let result = try await CatalogAccess.read { try await search.response() }
-        func matches(_ value: String, _ expected: String) -> Bool {
-            let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
-            return value.compare(expected, options: options) == .orderedSame
-        }
-        if mode == .artist || mode == .automatic,
-           let item = result.artists.first(where: { matches($0.name, name) }) {
-            let detailed = try await item.with([.topSongs])
-            return (.artist, Array((detailed.topSongs?.prefix(12) ?? []).filter { matches($0.artistName, item.name) }))
-        }
-        if mode != .album && mode != .artist {
-            let title = Song.workTitle(name)
-            let recordings = result.songs.filter {
-                Song.workTitle($0.title) == title && (artist.isEmpty || matches($0.artistName, artist))
+        var attempts = [(title: wanted, by: name.isEmpty ? "" : artist)]
+        if !name.isEmpty, !artist.isEmpty, !whole.isEmpty { attempts.append((whole, "")) }
+        for attempt in attempts {
+            let term = [attempt.title, attempt.by].filter { !$0.isEmpty }.joined(separator: " ")
+            var search = MusicCatalogSearchRequest(term: term, types: [MusicKit.Song.self, MusicKit.Artist.self, MusicKit.Album.self])
+            search.limit = 15
+            search.includeTopResults = true
+            let result = try await CatalogAccess.read { try await search.response() }
+            var order = lookups
+            // A bare name can be a band and also somebody's song title ("Radiohead"). The catalogue's own
+            // ranking says which one people mean: an artist of exactly that name placed above any song of that title.
+            if attempt.by.isEmpty, order.first == .song, order.contains(.artist) {
+                let title = Song.workTitle(attempt.title)
+                let leading = result.topResults.first { top in
+                    switch top {
+                    case .artist(let artist): return CandidateRanker.artistKey(artist.name) == CandidateRanker.artistKey(attempt.title)
+                    case .song(let song): return Song.workTitle(song.title) == title
+                    default: return false
+                    }
+                }
+                if case .artist = leading { order = [.artist] + order.filter { $0 != .artist } }
             }
-            let exact = recordings.filter { matches($0.title, name) }
-            if !exact.isEmpty || (matches(name, title) && !recordings.isEmpty) {
-                return (.song, exact + recordings.filter { !matches($0.title, name) })
+            for kind in order {
+                switch kind {
+                case .artist:
+                    guard attempt.by.isEmpty,
+                          let item = result.artists.first(where: { CandidateRanker.artistKey($0.name) == CandidateRanker.artistKey(attempt.title) })
+                            ?? result.artists.first(where: { CandidateRanker.sameArtist($0.name, attempt.title) }) else { continue }
+                    let detailed = try await item.with([.topSongs])
+                    let songs = (detailed.topSongs?.prefix(12) ?? []).filter { CandidateRanker.sameArtist($0.artistName, item.name) }
+                    guard let first = songs.first else { continue }
+                    return CatalogReference(kind: .artist, songs: Song.grouped(songs.map(Song.init(musicKitSong:))),
+                                            title: first.title, artist: item.name, album: first.albumTitle ?? "",
+                                            genres: first.genreNames, id: first.id.rawValue, catalogSong: first, catalogArtist: item)
+                case .album:
+                    let title = Song.workTitle(attempt.title)
+                    let albums = result.albums.filter { attempt.by.isEmpty || CandidateRanker.sameArtist($0.artistName, attempt.by) }
+                    guard let item = albums.first(where: { Self.equal($0.title, attempt.title) })
+                            ?? albums.first(where: { Song.workTitle($0.title) == title }) else { continue }
+                    let detailed = try await item.with([.tracks])
+                    let songs = detailed.tracks?.compactMap { track -> MusicKit.Song? in
+                        if case .song(let song) = track { return song }
+                        return nil
+                    } ?? []
+                    guard let first = songs.first else { continue }
+                    // An album is returned as the catalogue has it, in track order.
+                    return CatalogReference(kind: .album, songs: songs.map(Song.init(musicKitSong:)),
+                                            title: first.title, artist: item.artistName, album: item.title,
+                                            genres: first.genreNames, id: first.id.rawValue, catalogSong: first)
+                default:
+                    let title = Song.workTitle(attempt.title)
+                    let recordings = result.songs.filter {
+                        Song.workTitle($0.title) == title && (attempt.by.isEmpty || CandidateRanker.sameArtist($0.artistName, attempt.by))
+                    }
+                    let exact = recordings.filter { Self.equal($0.title, attempt.title) }
+                    guard let first = exact.first ?? recordings.first else { continue }
+                    let ordered = exact + recordings.filter { !Self.equal($0.title, attempt.title) }
+                    return CatalogReference(kind: .song, songs: Song.grouped(ordered.map(Song.init(musicKitSong:))),
+                                            title: first.title, artist: first.artistName, album: first.albumTitle ?? "",
+                                            genres: first.genreNames, id: first.id.rawValue, catalogSong: first)
+                }
             }
-        }
-        if mode == .album || mode == .automatic,
-           let item = result.albums.first(where: { matches($0.title, name) && (artist.isEmpty || matches($0.artistName, artist)) }) {
-            let detailed = try await item.with([.tracks])
-            let songs = detailed.tracks?.compactMap { track -> MusicKit.Song? in
-                if case .song(let song) = track { return song }
-                return nil
-            } ?? []
-            return (.album, songs)
         }
         throw NativeDiscoveryError.noCatalogResults
     }

@@ -1,0 +1,4554 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, once" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, una volta sola"
+          }
+        }
+      }
+    },
+    "%lld left today" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld left today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld left today"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ancora %lld oggi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ancora %lld oggi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld di %2$lld."
+          }
+        }
+      }
+    },
+    "%lld other versions" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld other version"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld other versions"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld altra versione"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Altre %lld versioni"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld songs" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld song"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld songs"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld brano"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld brani"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld songs found" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld song found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld songs found"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld brano trovato"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld brani trovati"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "30-second preview" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima di 30 secondi"
+          }
+        }
+      }
+    },
+    "A good title can lie. Checking the words." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A good title can lie. Checking the words."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bel titolo può ingannare. Controllo le parole."
+          }
+        }
+      }
+    },
+    "A lot of songs in there. Narrowing down." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lot of songs in there. Narrowing down."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lì dentro ci sono tantissimi brani. Restringo."
+          }
+        }
+      }
+    },
+    "A moment more." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moment more."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora un attimo."
+          }
+        }
+      }
+    },
+    "A real challenge. I’m not giving up." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A real challenge. I’m not giving up."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bella sfida. Non mollo."
+          }
+        }
+      }
+    },
+    "A summer evening I still remember, warm and a little bitter" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sera d’estate che ricordo ancora, calda e un po’ amara"
+          }
+        }
+      }
+    },
+    "A voice like that is not easy to match. Trying." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A voice like that is not easy to match. Trying."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una voce così non si eguaglia facilmente. Ci provo."
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni"
+          }
+        }
+      }
+    },
+    "Acknowledgements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgements"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconoscimenti"
+          }
+        }
+      }
+    },
+    "Add to Apple Music library" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi alla libreria di Apple Music"
+          }
+        }
+      }
+    },
+    "Adding to the Apple Music library works on iPhone and iPad." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aggiunta alla libreria di Apple Music funziona su iPhone e iPad."
+          }
+        }
+      }
+    },
+    "Adjusting from what was already here." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjusting from what was already here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiusto il tiro partendo da quello che c’era."
+          }
+        }
+      }
+    },
+    "AirPlay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPlay"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirPlay"
+          }
+        }
+      }
+    },
+    "Albums" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albums"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album"
+          }
+        }
+      }
+    },
+    "Allow access" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti accesso"
+          }
+        }
+      }
+    },
+    "Allow access to Apple Music first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to Apple Music first."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima consenti l’accesso ad Apple Music."
+          }
+        }
+      }
+    },
+    "Almost there. Choosing." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there. Choosing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci siamo quasi. Scelgo."
+          }
+        }
+      }
+    },
+    "Analyse again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse again"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizza di nuovo"
+          }
+        }
+      }
+    },
+    "Analysed %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysed %@ · %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizzata %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Analysing…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysing…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi in corso…"
+          }
+        }
+      }
+    },
+    "Appearance and language" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance and language"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetto e lingua"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is off, so for now I can only follow your words roughly." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence è disattivata: per ora riesco a seguire le tue parole solo a grandi linee."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. Until then I can only follow your words roughly." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence si sta ancora preparando. Nel frattempo riesco a seguire le tue parole solo a grandi linee."
+          }
+        }
+      }
+    },
+    "Apple Intelligence isn’t available on this device, so the purchase wouldn’t change results here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence isn’t available on this device, so the purchase wouldn’t change results here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo dispositivo Apple Intelligence non è disponibile: qui l’acquisto non cambierebbe i risultati."
+          }
+        }
+      }
+    },
+    "Apple Music access is restricted on this device." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso ad Apple Music è limitato su questo dispositivo."
+          }
+        }
+      }
+    },
+    "Apple Music catalogue" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogo Apple Music"
+          }
+        }
+      }
+    },
+    "Apple Music couldn’t play this song right now." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questo momento Apple Music non riesce a riprodurre questo brano."
+          }
+        }
+      }
+    },
+    "Apple Music isn’t connected, so the library isn’t read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music isn’t connected, so the library isn’t read."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music non è collegato, quindi la libreria non viene letta."
+          }
+        }
+      }
+    },
+    "Apple Music isn’t responding right now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music isn’t responding right now."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music non risponde in questo momento."
+          }
+        }
+      }
+    },
+    "Apple Music library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music library"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libreria di Apple Music"
+          }
+        }
+      }
+    },
+    "Artist" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artist"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artista"
+          }
+        }
+      }
+    },
+    "Artists" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artists"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artisti"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatica"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "Check again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla di nuovo"
+          }
+        }
+      }
+    },
+    "Checking I have the right one." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking I have the right one."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo di aver preso quello giusto."
+          }
+        }
+      }
+    },
+    "Checking what the songs actually say." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking what the songs actually say."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo cosa dicono davvero le canzoni."
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una foto"
+          }
+        }
+      }
+    },
+    "Choosing a direction." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a direction."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scelgo una direzione."
+          }
+        }
+      }
+    },
+    "Clear history" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear history"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella cronologia"
+          }
+        }
+      }
+    },
+    "Clear memory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear memory"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella la memoria"
+          }
+        }
+      }
+    },
+    "Clear the list of played songs?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the list of played songs?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancellare l’elenco dei brani ascoltati?"
+          }
+        }
+      }
+    },
+    "Clear what Echoes has learned?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear what Echoes has learned?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancellare quello che Echoes ha imparato?"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
+          }
+        }
+      }
+    },
+    "Close player" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close player"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi il player"
+          }
+        }
+      }
+    },
+    "Close, but not the same thing." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close, but not the same thing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vicini, ma non la stessa cosa."
+          }
+        }
+      }
+    },
+    "Closed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiuso"
+          }
+        }
+      }
+    },
+    "Collection" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccolta"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegato"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        }
+      }
+    },
+    "Controls" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controls"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        }
+      }
+    },
+    "Copy kept songs to an “Echoes” playlist" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia i brani tenuti in una playlist “Echoes”"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scuro"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina"
+          }
+        }
+      }
+    },
+    "Delete this moment?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare questo momento?"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
+          }
+        }
+      }
+    },
+    "Done. No limit." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatto. Nessun limite."
+          }
+        }
+      }
+    },
+    "Echoes" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes"
+          }
+        }
+      }
+    },
+    "Echoes couldn’t open its saved data. Close Echoes and open it again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes non è riuscita ad aprire i dati salvati. Chiudi Echoes e riaprila."
+          }
+        }
+      }
+    },
+    "Echoes couldn’t save the latest change. It will try again with the next one." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes non è riuscita a salvare l’ultima modifica. Riproverà con la prossima."
+          }
+        }
+      }
+    },
+    "Echoes couldn’t update the “Echoes” playlist on Apple Music." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes non è riuscita ad aggiornare la playlist “Echoes” su Apple Music."
+          }
+        }
+      }
+    },
+    "Echoes finds and plays songs on Apple Music. It needs your permission to do so." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes cerca e riproduce i brani su Apple Music. Per farlo ha bisogno del tuo permesso."
+          }
+        }
+      }
+    },
+    "Echoes includes %lld requests a day. One purchase removes the limit." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes include %lld richieste al giorno. Con un solo acquisto non hanno più limite."
+          }
+        }
+      }
+    },
+    "Echoes · Device test" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes · Device test"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes · Prova sul dispositivo"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riscrivi"
+          }
+        }
+      }
+    },
+    "Edit and resend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit and resend"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riscrivi"
+          }
+        }
+      }
+    },
+    "Eras" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eras"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Epoche"
+          }
+        }
+      }
+    },
+    "Following the feeling, not the genre." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following the feeling, not the genre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguo la sensazione, non il genere."
+          }
+        }
+      }
+    },
+    "For a feeling, write a moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a feeling, write a moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per una sensazione, scrivi un momento."
+          }
+        }
+      }
+    },
+    "For example" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per esempio"
+          }
+        }
+      }
+    },
+    "From this moment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From this moment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da questo momento"
+          }
+        }
+      }
+    },
+    "Genres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generi"
+          }
+        }
+      }
+    },
+    "Go to the moment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the moment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vai al momento"
+          }
+        }
+      }
+    },
+    "Goes back to that moment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes back to that moment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a quel momento"
+          }
+        }
+      }
+    },
+    "Goes back to that request" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes back to that request"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a quella richiesta"
+          }
+        }
+      }
+    },
+    "Going by your words, just as they are." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vado dietro alle tue parole, così come sono."
+          }
+        }
+      }
+    },
+    "Going through the neighbours of that genre." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Going through the neighbours of that genre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faccio il giro dei vicini di quel genere."
+          }
+        }
+      }
+    },
+    "Going through who sings like that." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Going through who sings like that."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo in rassegna chi canta così."
+          }
+        }
+      }
+    },
+    "Good things, slowly." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good things, slowly."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cose buone, con calma."
+          }
+        }
+      }
+    },
+    "Hide player" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide player"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi il player"
+          }
+        }
+      }
+    },
+    "How to turn it on" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come attivarla"
+          }
+        }
+      }
+    },
+    "I can’t make this photo out. Try another, or tell me what’s in it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa foto non riesco a leggerla. Provane un’altra, o dimmi tu cosa c’è."
+          }
+        }
+      }
+    },
+    "I couldn’t find anything that fits these words. Try leaving out a detail." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ho trovato niente che stia bene con queste parole. Prova a togliere un dettaglio."
+          }
+        }
+      }
+    },
+    "I didn’t quite get this one. Try saying it another way." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non l’ho capita bene. Prova a dirmela in un altro modo."
+          }
+        }
+      }
+    },
+    "I have a code" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho un codice"
+          }
+        }
+      }
+    },
+    "I think I know the one. Getting it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credo di aver capito quale. Lo prendo."
+          }
+        }
+      }
+    },
+    "Improvement report" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resoconto di miglioramento"
+          }
+        }
+      }
+    },
+    "In words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In words"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A parole"
+          }
+        }
+      }
+    },
+    "In your private iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your private iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nel tuo iCloud privato"
+          }
+        }
+      }
+    },
+    "Interpreting what you write and reading photos. Photos never leave the device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interpreting what you write and reading photos. Photos never leave the device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’interpretazione di quello che scrivi e la lettura delle foto. Le foto non lasciano il dispositivo."
+          }
+        }
+      }
+    },
+    "Is this what you were looking for?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È quello che cercavi?"
+          }
+        }
+      }
+    },
+    "It is forgotten on all your devices. Moments and kept songs stay." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is forgotten on all your devices. Moments and kept songs stay."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene dimenticato su tutti i tuoi dispositivi. Momenti e brani tenuti restano."
+          }
+        }
+      }
+    },
+    "It is forgotten on all your devices. What comes from your Apple Music library and listening history is rebuilt at the next analysis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is forgotten on all your devices. What comes from your Apple Music library and listening history is rebuilt at the next analysis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene dimenticato su tutti i tuoi dispositivi. Quello che arriva dalla libreria di Apple Music e dalla cronologia di ascolto viene ricostruito alla prossima analisi."
+          }
+        }
+      }
+    },
+    "It is forgotten on all your devices. What comes from your Apple Music library is rebuilt at the next analysis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is forgotten on all your devices. What comes from your Apple Music library is rebuilt at the next analysis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene dimenticato su tutti i tuoi dispositivi. Quello che arriva dalla libreria di Apple Music viene ricostruito alla prossima analisi."
+          }
+        }
+      }
+    },
+    "It will be cleared on all your devices. Moments and kept songs stay." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be cleared on all your devices. Moments and kept songs stay."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparirà da tutti i tuoi dispositivi. Momenti e brani tenuti restano."
+          }
+        }
+      }
+    },
+    "It will count from your next request in this moment." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conterà dalla prossima richiesta in questo momento."
+          }
+        }
+      }
+    },
+    "It will disappear from all your devices. Kept songs stay." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparirà da tutti i tuoi dispositivi. I brani tenuti restano."
+          }
+        }
+      }
+    },
+    "It’s taking a little longer. Still working." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s taking a little longer. Still working."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci vuole un po’ di più. Sto ancora lavorando."
+          }
+        }
+      }
+    },
+    "I’ve run out of songs this close. Change a word and I’ll look somewhere else." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di così vicini non me ne vengono altri. Cambia una parola e guardo altrove."
+          }
+        }
+      }
+    },
+    "Keep" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni"
+          }
+        }
+      }
+    },
+    "Keep a song and find it here, along with the moment it came from." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni un brano e lo ritrovi qui, insieme al momento da cui è arrivato."
+          }
+        }
+      }
+    },
+    "Keeping it simple this time: your words and what I can find." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stavolta la faccio semplice: le tue parole e quello che trovo."
+          }
+        }
+      }
+    },
+    "Keeping the moment, changing the angle." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeping the moment, changing the angle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo il momento, cambio angolazione."
+          }
+        }
+      }
+    },
+    "Kept" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenuto"
+          }
+        }
+      }
+    },
+    "Kept songs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brani tenuti"
+          }
+        }
+      }
+    },
+    "Last 30 days" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimi 30 giorni"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimi 7 giorni"
+          }
+        }
+      }
+    },
+    "Last one today" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima di oggi"
+          }
+        }
+      }
+    },
+    "Leaving out the ones that only half fit." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaving out the ones that only half fit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolgo quelli che c’entrano solo a metà."
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiaro"
+          }
+        }
+      }
+    },
+    "Light, place, colours. Now the music." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light, place, colours. Now the music."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce, luogo, colori. Adesso la musica."
+          }
+        }
+      }
+    },
+    "Longer than usual, I know. Still working." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longer than usual, I know. Still working."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più del solito, lo so. Sto ancora lavorando."
+          }
+        }
+      }
+    },
+    "Look up an exact title." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look up an exact title."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca un titolo preciso."
+          }
+        }
+      }
+    },
+    "Looking a little off your usual path." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking a little off your usual path."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardo un po’ fuori dal tuo solito giro."
+          }
+        }
+      }
+    },
+    "Looking around on Apple Music." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto cercando su Apple Music."
+          }
+        }
+      }
+    },
+    "Looking at your photo…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardo la tua foto…"
+          }
+        }
+      }
+    },
+    "Looking for a soundtrack for this shot." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for a soundtrack for this shot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco una colonna sonora per questo scatto."
+          }
+        }
+      }
+    },
+    "Looking for a voice of that kind." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for a voice of that kind."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco una voce di quel tipo."
+          }
+        }
+      }
+    },
+    "Looking for its close relatives." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for its close relatives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco i suoi parenti stretti."
+          }
+        }
+      }
+    },
+    "Looking for songs that move like that one." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for songs that move like that one."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco brani che si muovono come quello."
+          }
+        }
+      }
+    },
+    "Looking for songs that talk about this." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for songs that talk about this."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco canzoni che parlano di questo."
+          }
+        }
+      }
+    },
+    "Looking for the same kind of tune." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for the same kind of tune."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco lo stesso tipo di melodia."
+          }
+        }
+      }
+    },
+    "Looking for the song that fits this moment." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for the song that fits this moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco il brano giusto per questo momento."
+          }
+        }
+      }
+    },
+    "Looking for what sits on the same shelf." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for what sits on the same shelf."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco quello che sta sullo stesso scaffale."
+          }
+        }
+      }
+    },
+    "Looking for whatever answers to these words." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco quello che risponde a queste parole."
+          }
+        }
+      }
+    },
+    "Looking for words that resemble yours." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for words that resemble yours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco parole che somigliano alle tue."
+          }
+        }
+      }
+    },
+    "Lyrics are checked against LRCLIB, a free and open lyrics archive." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics are checked against LRCLIB, a free and open lyrics archive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I testi vengono controllati su LRCLIB, un archivio di testi libero e aperto."
+          }
+        }
+      }
+    },
+    "Memory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memoria"
+          }
+        }
+      }
+    },
+    "Moments stay on this device." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I momenti restano su questo dispositivo."
+          }
+        }
+      }
+    },
+    "Moments, kept songs and plays sync in your private iCloud. No sign-up needed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moments, kept songs and plays sync in your private iCloud. No sign-up needed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momenti, brani tenuti e ascolti si sincronizzano nel tuo iCloud privato. Non serve registrarsi."
+          }
+        }
+      }
+    },
+    "Moments, kept songs, plays and what Echoes has learned about your taste, library and listening history included. They sync between your devices and are never sent to analytics." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moments, kept songs, plays and what Echoes has learned about your taste, library and listening history included. They sync between your devices and are never sent to analytics."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momenti, brani tenuti, ascolti e quello che Echoes ha imparato sui tuoi gusti, compreso ciò che arriva dalla libreria e dalla cronologia di ascolto. Si sincronizzano fra i tuoi dispositivi e non vengono mai inviati alle statistiche."
+          }
+        }
+      }
+    },
+    "Moods that landed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moods that landed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmosfere che hanno funzionato"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        }
+      }
+    },
+    "More like these" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri così"
+          }
+        }
+      }
+    },
+    "Music for this photo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musica per questa foto"
+          }
+        }
+      }
+    },
+    "Musical preferences only: what you ask for, what you answer, keep and play. It stays on this device and in your private iCloud." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musical preferences only: what you ask for, what you answer, keep and play. It stays on this device and in your private iCloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo preferenze musicali: quello che chiedi, le tue risposte, i brani che tieni e che ascolti. Resta su questo dispositivo e nel tuo iCloud privato."
+          }
+        }
+      }
+    },
+    "New moment" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo momento"
+          }
+        }
+      }
+    },
+    "New songs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovi brani"
+          }
+        }
+      }
+    },
+    "Newest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newest"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più recenti"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Successivo"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "No activity yet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna attività."
+          }
+        }
+      }
+    },
+    "No hints this time. I like that." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hints this time. I like that."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stavolta nessun indizio. Mi piace."
+          }
+        }
+      }
+    },
+    "No purchase to restore with this Apple Account." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun acquisto da ripristinare con questo account Apple."
+          }
+        }
+      }
+    },
+    "No subscription. Works on iPhone, iPad and Mac with the same Apple Account." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun abbonamento. Vale su iPhone, iPad e Mac con lo stesso account Apple."
+          }
+        }
+      }
+    },
+    "None left today" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finite per oggi"
+          }
+        }
+      }
+    },
+    "Not analysed yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not analysed yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora analizzata"
+          }
+        }
+      }
+    },
+    "Not available in your country or with your subscription" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile nel tuo Paese o con il tuo abbonamento"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        }
+      }
+    },
+    "Not settling for the first thing that comes up." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not settling for the first thing that comes up."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non mi accontento del primo che capita."
+          }
+        }
+      }
+    },
+    "Not this" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è questo"
+          }
+        }
+      }
+    },
+    "Nothing is stuck. I’m just being thorough." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is stuck. I’m just being thorough."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si è bloccato niente. Sto facendo le cose per bene."
+          }
+        }
+      }
+    },
+    "Nothing yet. It grows as you write moments, answer, keep and play songs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing yet. It grows as you write moments, answer, keep and play songs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora niente. Cresce mentre scrivi momenti, rispondi, tieni e ascolti brani."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this device"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo dispositivo"
+          }
+        }
+      }
+    },
+    "Only if you choose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only if you choose"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se lo scegli"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperto"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        }
+      }
+    },
+    "Open in Apple Music" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri in Apple Music"
+          }
+        }
+      }
+    },
+    "Opens Apple’s subscription offer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Apple’s subscription offer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre l’offerta di abbonamento di Apple"
+          }
+        }
+      }
+    },
+    "Opens the player" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the player"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il player"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni"
+          }
+        }
+      }
+    },
+    "Other versions" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre versioni"
+          }
+        }
+      }
+    },
+    "Others, further from these" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri, più lontani da questi"
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        }
+      }
+    },
+    "Pick up again" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi"
+          }
+        }
+      }
+    },
+    "Picking something you didn’t ask for." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picking something you didn’t ask for."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scelgo qualcosa che non hai chiesto."
+          }
+        }
+      }
+    },
+    "Play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riproduci"
+          }
+        }
+      }
+    },
+    "Playing" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In riproduzione"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posizione"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precedente"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informativa sulla privacy"
+          }
+        }
+      }
+    },
+    "Pulling a few out for a closer look." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne tiro fuori qualcuno per guardarlo meglio."
+          }
+        }
+      }
+    },
+    "Purchased %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchased %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquistate il %@"
+          }
+        }
+      }
+    },
+    "Purchasing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchasing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquisto in corso"
+          }
+        }
+      }
+    },
+    "Putting the closest ones first." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putting the closest ones first."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metto davanti i più vicini."
+          }
+        }
+      }
+    },
+    "Queue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coda"
+          }
+        }
+      }
+    },
+    "Rarely fits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rarely fits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di rado è questo"
+          }
+        }
+      }
+    },
+    "Reading the lyrics, to be sure." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the lyrics, to be sure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggo i testi, per sicurezza."
+          }
+        }
+      }
+    },
+    "Recently played" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascoltati di recente"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togli"
+          }
+        }
+      }
+    },
+    "Remove from kept" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togli dai tenuti"
+          }
+        }
+      }
+    },
+    "Remove photo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togli foto"
+          }
+        }
+      }
+    },
+    "Removed from kept" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed from kept"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolto dai tenuti"
+          }
+        }
+      }
+    },
+    "Removes your answer" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toglie la tua risposta"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rinomina"
+          }
+        }
+      }
+    },
+    "Rename moment" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rinomina momento"
+          }
+        }
+      }
+    },
+    "Reply language" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua delle risposte"
+          }
+        }
+      }
+    },
+    "Request" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiesta"
+          }
+        }
+      }
+    },
+    "Requests" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richieste"
+          }
+        }
+      }
+    },
+    "Restore purchases" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina acquisti"
+          }
+        }
+      }
+    },
+    "Restoring…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristino…"
+          }
+        }
+      }
+    },
+    "Same grain, other singers." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same grain, other singers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stessa grana, altri interpreti."
+          }
+        }
+      }
+    },
+    "Same pace, other songs." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same pace, other songs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stesso passo, altri brani."
+          }
+        }
+      }
+    },
+    "Same scene, other names." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same scene, other names."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stessa scena, altri nomi."
+          }
+        }
+      }
+    },
+    "Same thread, next step." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same thread, next step."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stesso filo, passo successivo."
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva"
+          }
+        }
+      }
+    },
+    "Search moments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search moments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca nei momenti"
+          }
+        }
+      }
+    },
+    "Search your moments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search your moments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca nei tuoi momenti"
+          }
+        }
+      }
+    },
+    "Searching Apple Music" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca su Apple Music"
+          }
+        }
+      }
+    },
+    "See Apple Music" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Apple Music"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scopri Apple Music"
+          }
+        }
+      }
+    },
+    "Seeing who shares its world." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seeing who shares its world."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardo chi abita lo stesso mondo."
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia"
+          }
+        }
+      }
+    },
+    "Send the request" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia la richiesta"
+          }
+        }
+      }
+    },
+    "Sends counts by category to Echoes’ server at Supabase: kinds of request, whether Apple Intelligence was used, timing, plays, kept songs and answers. Crash reports with technical identifiers go to Firebase Crashlytics. Never your words, photos, songs or artists. Turning it off stops new uploads and clears the counters on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends counts by category to Echoes’ server at Supabase: kinds of request, whether Apple Intelligence was used, timing, plays, kept songs and answers. Crash reports with technical identifiers go to Firebase Crashlytics. Never your words, photos, songs or artists. Turning it off stops new uploads and clears the counters on this device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia conteggi per categoria al server di Echoes su Supabase: tipi di richiesta, uso di Apple Intelligence, tempi, ascolti, brani tenuti e risposte. I rapporti sugli arresti anomali, con identificativi tecnici, vanno a Firebase Crashlytics. Mai le tue parole, le foto, i brani o gli artisti. Disattivandolo si fermano i nuovi invii e si azzerano i contatori su questo dispositivo."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "Settings › Apple Intelligence & Siri" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni › Apple Intelligence e Siri"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni…"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
+          }
+        }
+      }
+    },
+    "Share usage and crash reports" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi dati di utilizzo e segnalazioni di errore"
+          }
+        }
+      }
+    },
+    "Show player" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show player"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il player"
+          }
+        }
+      }
+    },
+    "Shows how to remove the limit" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra come togliere il limite"
+          }
+        }
+      }
+    },
+    "Slower, no vocals, more like these…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più lento, senza voce, altri così…"
+          }
+        }
+      }
+    },
+    "Some moments already have a song. I’m looking for yours." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some moments already have a song. I’m looking for yours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certi momenti hanno già una canzone. Cerco la tua."
+          }
+        }
+      }
+    },
+    "Someone has already put this in a song. Finding them." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone has already put this in a song. Finding them."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcuno l’ha già messo in una canzone. Lo cerco."
+          }
+        }
+      }
+    },
+    "Something like Dreams by Fleetwood Mac, but slower" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa come Dreams dei Fleetwood Mac, ma più lento"
+          }
+        }
+      }
+    },
+    "Something similar to %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa di simile a %@"
+          }
+        }
+      }
+    },
+    "Something similar to %@ by %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa di simile a %1$@ di %2$@"
+          }
+        }
+      }
+    },
+    "Something you could hum just as easily." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something you could hum just as easily."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa che si canticchia con la stessa facilità."
+          }
+        }
+      }
+    },
+    "Song" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brano"
+          }
+        }
+      }
+    },
+    "Songs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brani"
+          }
+        }
+      }
+    },
+    "Songs, artists and albums" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs, artists and albums"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brani, artisti e album"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordina"
+          }
+        }
+      }
+    },
+    "Start from this song" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start from this song"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti da questo brano"
+          }
+        }
+      }
+    },
+    "Starting from that song and widening the circle." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting from that song and widening the circle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parto da quel brano e allargo il giro."
+          }
+        }
+      }
+    },
+    "Starting from what the photo shows." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting from what the photo shows."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parto da quello che si vede nella foto."
+          }
+        }
+      }
+    },
+    "Staying in that territory." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staying in that territory."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resto in quel territorio."
+          }
+        }
+      }
+    },
+    "Still here, still searching." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still here, still searching."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono ancora qui, e cerco ancora."
+          }
+        }
+      }
+    },
+    "Still looking. You can stop me below if you’d rather not wait." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still looking. You can stop me below if you’d rather not wait."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerco ancora. Se non vuoi aspettare, puoi interrompermi qui sotto."
+          }
+        }
+      }
+    },
+    "Still on it." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still on it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sto lavorando."
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi"
+          }
+        }
+      }
+    },
+    "Stop counting." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza contare."
+          }
+        }
+      }
+    },
+    "Sung languages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sung languages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingue cantate"
+          }
+        }
+      }
+    },
+    "Support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistenza"
+          }
+        }
+      }
+    },
+    "Surprise me" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorprendimi"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        }
+      }
+    },
+    "System Settings › Apple Intelligence & Siri" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni di Sistema › Apple Intelligence e Siri"
+          }
+        }
+      }
+    },
+    "Taking your correction on board." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taking your correction on board."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendo nota della correzione."
+          }
+        }
+      }
+    },
+    "Taking your words one by one." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taking your words one by one."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendo le tue parole una per una."
+          }
+        }
+      }
+    },
+    "Terms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condizioni"
+          }
+        }
+      }
+    },
+    "The album %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’album %@"
+          }
+        }
+      }
+    },
+    "The album %@ by %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’album %1$@ di %2$@"
+          }
+        }
+      }
+    },
+    "The album Kind of Blue by Miles Davis" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’album Kind of Blue di Miles Davis"
+          }
+        }
+      }
+    },
+    "The code didn’t go through. Try again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice non è andato a buon fine. Riprova."
+          }
+        }
+      }
+    },
+    "The counts this device has shared since usage reports were turned on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The counts this device has shared since usage reports were turned on."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I conteggi che questo dispositivo ha condiviso da quando i rapporti di utilizzo sono attivi."
+          }
+        }
+      }
+    },
+    "The last analysis didn’t finish." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last analysis didn’t finish."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultima analisi non è arrivata in fondo."
+          }
+        }
+      }
+    },
+    "The moments you write stay here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I momenti che scrivi restano qui."
+          }
+        }
+      }
+    },
+    "The price isn’t available right now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The price isn’t available right now."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il prezzo non è disponibile al momento."
+          }
+        }
+      }
+    },
+    "The purchase didn’t go through. Try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The purchase didn’t go through. Try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’acquisto non è andato a buon fine. Riprova."
+          }
+        }
+      }
+    },
+    "The songs you kept in Echoes." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I brani che hai tenuto in Echoes."
+          }
+        }
+      }
+    },
+    "The songs you play appear here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I brani che ascolti compaiono qui."
+          }
+        }
+      }
+    },
+    "The theme first, the sound after." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The theme first, the sound after."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima il tema, poi il suono."
+          }
+        }
+      }
+    },
+    "The typeface of your words, used under the SIL Open Font License 1.1." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The typeface of your words, used under the SIL Open Font License 1.1."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il carattere delle tue parole, usato secondo la SIL Open Font License 1.1."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema"
+          }
+        }
+      }
+    },
+    "They renew at midnight." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They renew at midnight."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si rinnovano a mezzanotte."
+          }
+        }
+      }
+    },
+    "This Apple Music account can’t change its library." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Apple Music account can’t change its library."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo account Apple Music non può modificare la libreria."
+          }
+        }
+      }
+    },
+    "This device doesn’t have Apple Intelligence, so I can only follow your words roughly." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non ha Apple Intelligence: riesco a seguire le tue parole solo a grandi linee."
+          }
+        }
+      }
+    },
+    "This device is out of space, so Echoes can’t save. Free some space and it will catch up." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo dispositivo non c’è più spazio, quindi Echoes non riesce a salvare. Libera un po’ di spazio e recupererà da sola."
+          }
+        }
+      }
+    },
+    "This is a tough one." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a tough one."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è tosta."
+          }
+        }
+      }
+    },
+    "This is it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È questo"
+          }
+        }
+      }
+    },
+    "This one deserves some care." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This one deserves some care."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa merita un po’ di cura."
+          }
+        }
+      }
+    },
+    "This should be quick." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This should be quick."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui dovrei fare presto."
+          }
+        }
+      }
+    },
+    "This song can’t be played here. Open it in Apple Music." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song can’t be played here. Open it in Apple Music."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo brano non si può riprodurre qui. Aprilo in Apple Music."
+          }
+        }
+      }
+    },
+    "This song couldn’t be added to your Apple Music library." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aggiungere questo brano alla tua libreria di Apple Music."
+          }
+        }
+      }
+    },
+    "This song has no Apple Music identifier." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song has no Apple Music identifier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo brano non ha un identificativo Apple Music."
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo"
+          }
+        }
+      }
+    },
+    "Title, artist, version. Sorting them out." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title, artist, version. Sorting them out."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo, artista, versione. Metto ordine."
+          }
+        }
+      }
+    },
+    "To Apple Music: artist names, titles and keywords drawn from your request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Apple Music: artist names, titles and keywords drawn from your request."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad Apple Music: nomi di artisti, titoli e parole chiave ricavati dalla richiesta."
+          }
+        }
+      }
+    },
+    "To LRCLIB, a lyrics archive: titles, artists and keywords, when lyrics need checking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To LRCLIB, a lyrics archive: titles, artists and keywords, when lyrics need checking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A LRCLIB, un archivio di testi: titoli, artisti e parole chiave, quando serve controllare un testo."
+          }
+        }
+      }
+    },
+    "To go by what the songs say, I need Apple Intelligence." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per seguire quello che dicono le canzoni mi serve Apple Intelligence."
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
+          }
+        }
+      }
+    },
+    "Today: %lld of %lld left" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi: %1$lld di %2$lld rimaste"
+          }
+        }
+      }
+    },
+    "Today’s %lld requests are used up. You’ll have %lld more tomorrow." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s %lld requests are used up. You’ll have %lld more tomorrow."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le %1$lld richieste di oggi sono finite. Domani ne avrai altre %2$lld."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
+          }
+        }
+      }
+    },
+    "Turning your words over." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning your words over."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi rigiro le tue parole tra le mani."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "Unlimited requests" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richieste illimitate"
+          }
+        }
+      }
+    },
+    "Unlimited requests, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited requests, %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richieste illimitate, %@"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca"
+          }
+        }
+      }
+    },
+    "Unlock for %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca a %@"
+          }
+        }
+      }
+    },
+    "Up next" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up next"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A seguire"
+          }
+        }
+      }
+    },
+    "Up to date at %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornato alle %@"
+          }
+        }
+      }
+    },
+    "Updating…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornamento in corso…"
+          }
+        }
+      }
+    },
+    "Use my Apple Music listening history" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my Apple Music listening history"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la mia cronologia di ascolto di Apple Music"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione"
+          }
+        }
+      }
+    },
+    "Waiting for a connection. Nothing is lost." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di connessione. Nulla va perso."
+          }
+        }
+      }
+    },
+    "Waiting for approval. It will unlock by itself." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di approvazione. Si sbloccherà da solo."
+          }
+        }
+      }
+    },
+    "Waiting for the first update" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa del primo aggiornamento"
+          }
+        }
+      }
+    },
+    "What Echoes has learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Echoes has learned"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ha imparato Echoes"
+          }
+        }
+      }
+    },
+    "What is sent to find music" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is sent to find music"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa viene inviato per trovare la musica"
+          }
+        }
+      }
+    },
+    "What kind of moment is it?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che momento è?"
+          }
+        }
+      }
+    },
+    "What music fits? (optional)" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che musica ci sta? (facoltativo)"
+          }
+        }
+      }
+    },
+    "When a song’s subject stays uncertain, the theme, any setting and short song summaries may go through Apple Private Cloud Compute." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a song’s subject stays uncertain, the theme, any setting and short song summaries may go through Apple Private Cloud Compute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando il tema di un testo resta incerto, il tema, l’eventuale ambientazione e brevi riassunti dei brani possono passare da Apple Private Cloud Compute."
+          }
+        }
+      }
+    },
+    "With Apple Music connected, Echoes reads which songs, albums and artists are in your library. With this switch on it also reads what you play, also outside Echoes: recent listening, play counts and what Apple Music recommends to you. It keeps artists, genres, years and play counts, on this device and in your private iCloud; they are never sent to analytics. Turning the switch off removes what came from your listening and stops reading it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Apple Music collegato, Echoes legge quali brani, album e artisti hai in libreria. Con questo interruttore attivo legge anche quello che ascolti, anche fuori da Echoes: gli ascolti recenti, il numero di ascolti e quello che Apple Music ti consiglia. Conserva artisti, generi, anni e numero di ascolti, su questo dispositivo e nel tuo iCloud privato; non vengono mai inviati alle statistiche. Disattivando l’interruttore si toglie ciò che veniva dai tuoi ascolti e si smette di leggerlo."
+          }
+        }
+      }
+    },
+    "With a photo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una foto"
+          }
+        }
+      }
+    },
+    "Working out what this picture would sound like." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working out what this picture would sound like."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provo a capire che suono avrebbe questa immagine."
+          }
+        }
+      }
+    },
+    "Worth the wait, I hope." : {
+      "comment" : "Waiting line (WaitingLines.swift). Warm, first person allowed, no exclamation marks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worth the wait, I hope."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spero che l’attesa ne valga la pena."
+          }
+        }
+      }
+    },
+    "Write" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi"
+          }
+        }
+      }
+    },
+    "Writes it in the field" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scrive nel campo"
+          }
+        }
+      }
+    },
+    "Writes it on a new page" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scrive su una pagina nuova"
+          }
+        }
+      }
+    },
+    "Written by the model on this device, in English, because that is how requests read it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written by the model on this device, in English, because that is how requests read it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scritto dal modello su questo dispositivo, in inglese, perché è così che le richieste lo leggono."
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sì"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ieri"
+          }
+        }
+      }
+    },
+    "Yesterday, %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ieri, %@"
+          }
+        }
+      }
+    },
+    "Your Apple Music library is read here too and, unless you turn it off in Memory, what you play and what Apple Music recommends to you. It is reduced to artists, genres, years and play counts." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche la libreria di Apple Music viene letta qui e, se non lo disattivi in Memoria, anche quello che ascolti e quello che Apple Music ti consiglia. Tutto viene ridotto ad artisti, generi, anni e numero di ascolti."
+          }
+        }
+      }
+    },
+    "Your request: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua richiesta: %@"
+          }
+        }
+      }
+    },
+    "Your taste so far" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your taste so far"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi gusti finora"
+          }
+        }
+      }
+    },
+    "Your taste, as your moments, answers and listening show it. You can read it and clear it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your taste, as your moments, answers and listening show it. You can read it and clear it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi gusti, come li mostrano i momenti, le risposte e gli ascolti. Puoi leggerli e cancellarli."
+          }
+        }
+      }
+    },
+    "Your words stay yours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your words stay yours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue parole restano tue."
+          }
+        }
+      }
+    },
+    "You’re hearing a preview. With an Apple Music subscription, songs play in full." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re hearing a preview. With an Apple Music subscription, songs play in full."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stai ascoltando un’anteprima. Con un abbonamento ad Apple Music i brani si ascoltano interi."
+          }
+        }
+      }
+    },
+    "You’re offline, and I need a connection to reach Apple Music." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei offline: senza connessione non arrivo ad Apple Music."
+          }
+        }
+      }
+    },
+    "from: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "da: %@"
+          }
+        }
+      }
+    },
+    "iCloud is off. Moments stay on this device." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud non è attivo. I momenti restano su questo dispositivo."
+          }
+        }
+      }
+    },
+    "iCloud is restricted on this device." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud è limitato su questo dispositivo."
+          }
+        }
+      }
+    },
+    "iCloud storage is full. New changes stay on this device." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazio iCloud è esaurito. Le novità restano su questo dispositivo."
+          }
+        }
+      }
+    },
+    "the %@s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@s"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anni %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -33,6 +33,62 @@ import Foundation
             precondition(parsed.mode == mode, text)
             if mode.comparison { precondition(parsed.name == "Dreams" && parsed.artist == "Fleetwood Mac", text) }
         }
+        // Nobody chooses a kind of request: the words alone say it, in the languages the app speaks.
+        for (text, mode, name, artist) in [
+            ("Qualcosa di simile a Dreams dei Fleetwood Mac ma più lento", ListeningMode.similar, "Dreams", "Fleetwood Mac"),
+            ("Algo parecido a Dreams de Fleetwood Mac pero más lento", .similar, "Dreams", "Fleetwood Mac"),
+            ("Qualcosa che somigli a Dreams dei Fleetwood Mac", .similar, "Dreams", "Fleetwood Mac"),
+            ("Quelque chose comme Dreams de Fleetwood Mac", .similar, "Dreams", "Fleetwood Mac"),
+            ("Etwas Ähnliches wie Dreams von Fleetwood Mac", .similar, "Dreams", "Fleetwood Mac"),
+            ("Algo parecido com Dreams dos Fleetwood Mac", .similar, "Dreams", "Fleetwood Mac"),
+            ("A voice like Billie Holiday in Strange Fruit", .voice, "Strange Fruit", "Billie Holiday"),
+            ("L’album Kind of Blue di Miles Davis", .album, "Kind of Blue", "Miles Davis"),
+            ("La canzone Dreams dei Fleetwood Mac", .song, "Dreams", "Fleetwood Mac"),
+            ("Qualcosa dei Radiohead", .artist, "Radiohead", "")
+        ] {
+            let parsed = ListeningRequest.parse(text)
+            precondition(parsed.mode == mode && parsed.name == name && parsed.artist == artist,
+                         "\(text) → \(parsed.mode.rawValue) · \(parsed.name) · \(parsed.artist)")
+        }
+        // A comparing word inside a title, or a description that only looks like a name, is not a comparison.
+        for text in ["Smells Like Teen Spirit", "Come Together", "Like a Prayer", "Musica come quando piove",
+                     "Something for a slow Sunday", "Qualcosa per una domenica lenta", "Artisti emergenti italiani"] {
+            precondition(!ListeningRequest.parse(text).mode.comparison, text)
+        }
+        // What the model read is used only as far as the message itself bears it out.
+        func read(_ kind: String, _ title: String, _ artist: String, axis: String = "overall", _ prompt: String) -> ListeningRequest {
+            NativeDiscoveryEngine.checked(RequestReading(kind: kind, title: title, artist: artist, axis: axis),
+                                          prompt: prompt, rules: ListeningRequest.parse(prompt))
+        }
+        precondition(read("album", "Kind of Blue", "", "Kind of Blue") == ListeningRequest(mode: .album, name: "Kind of Blue", artist: ""))
+        precondition(read("artist", "", "Radiohead", "Radiohead").mode == .artist)
+        // Music the message never named is not looked up.
+        precondition(read("song", "Clair de Lune", "Debussy", "Something calm for the evening").mode == .mood)
+        precondition(read("similar", "Dreams", "Fleetwood Mac", "Dreams by Fleetwood Mac").mode == .song)
+        precondition(read("similar", "Smells Like Teen Spirit", "", "Smells Like Teen Spirit").mode == .song)
+        let slower = read("similar", "Dreams", "Fleetwood Mac", "Qualcosa di simile a Dreams dei Fleetwood Mac ma più lento")
+        precondition(slower.mode == .similar && slower.name == "Dreams" && slower.artist == "Fleetwood Mac")
+        precondition(read("similar", "Strange Fruit", "Billie Holiday", axis: "voice", "A voice like Billie Holiday in Strange Fruit").mode == .voice)
+        precondition(read("mood", "", "", "Qualcosa di simile a Dreams dei Fleetwood Mac").mode == .mood, "the model's reading of a description wins")
+        precondition(read("song", "Un brano sull'amicizia in francese", "", "Un brano sull'amicizia in francese").mode == .mood)
+        // The friend's voice: no exclamation marks, no emoji, in the person's language.
+        precondition(FriendVoice.clean("Perfetto! Ecco qui 🎶 qualcosa di caldo!!") == "Perfetto. Ecco qui qualcosa di caldo.", FriendVoice.clean("Perfetto! Ecco qui 🎶 qualcosa di caldo!!"))
+        precondition(FriendVoice.clean("¡Claro! Algo lento.") == "Claro. Algo lento.")
+        for code in ["it", "en", "es", "fr", "de", "pt"] {
+            for aside in FriendVoice.Aside.allCases {
+                let line = FriendVoice.line(aside, code: code)
+                precondition(!line.isEmpty && !line.contains("!"), line)
+                for word in ["keyword", "metadata", "catalog", "parole chiave", "metadati", "interpret"] {
+                    precondition(!line.lowercased().contains(word), "machinery in the friend's voice: \(line)")
+                }
+            }
+        }
+        // A name alone says nothing about the person's language: only the words around it do.
+        precondition(NativeDiscoveryEngine.handoverLanguage(prompt: "L’album Kind of Blue di Miles Davis", names: ["Kind of Blue", "Miles Davis"], language: .auto) == "it")
+        precondition(NativeDiscoveryEngine.handoverLanguage(prompt: "Play the album Kind of Blue by Miles Davis", names: ["Kind of Blue", "Miles Davis"], language: .auto) == "en")
+        precondition(NativeDiscoveryEngine.handoverLanguage(prompt: "Radiohead", names: ["Radiohead"], language: .auto)
+                     == (Locale.current.language.languageCode?.identifier ?? "en"))
+        precondition(NativeDiscoveryEngine.handoverLanguage(prompt: "Radiohead", names: ["Radiohead"], language: .fr) == "fr")
         precondition(engine.normalizedQueries(["Blur"], prompt: "Britpop, no UK garage please") == ["Blur"])
         let garage = engine.normalizedQueries(["The Prodigy"], prompt: "Lively UK garage!")
         precondition(garage.contains("MJ Cole") && !garage.contains("The Prodigy"))

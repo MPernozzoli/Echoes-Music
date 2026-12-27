@@ -8,10 +8,6 @@ import Combine
 import Foundation
 import MusicKit
 
-#if canImport(StoreKit)
-import StoreKit
-#endif
-
 enum PlaybackEngine: String {
     case idle
     case preview
@@ -47,11 +43,6 @@ final class PreviewPlayerStore: ObservableObject {
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var engine: PlaybackEngine = .idle
 
-    @Published private(set) var spotifyConnection: SpotifyConnectionRecord?
-    @Published private(set) var spotifyPlaylists: [StreamingPlaylist] = []
-    @Published private(set) var isSpotifyLoading = false
-    @Published private(set) var isSpotifyConnecting = false
-
     @Published private(set) var appleAuthorizationStatus = MusicAuthorization.currentStatus
     @Published private(set) var appleCanPlayCatalog = false
     @Published private(set) var appleHasCloudLibrary = false
@@ -60,10 +51,9 @@ final class PreviewPlayerStore: ObservableObject {
     @Published private(set) var isSyncingFavorites = false
     @Published var lastError: String?
 
-    var onPlaybackStarted: ((PlaybackQueueItem) -> Void)?
+    /// What the current play has shown: started, settled, listened, skipped. See `ListeningMeter`.
+    var onListening: ((PlaybackQueueItem, ListeningEvent) -> Void)?
 
-    private lazy var service = SupabaseService()
-    private var config: EchoesConfig { .shared }
     private let applePlayer = ApplicationMusicPlayer.shared
 
     private var previewPlayer: AVPlayer?
@@ -78,29 +68,27 @@ final class PreviewPlayerStore: ObservableObject {
     private var appleCatalogCache: [String: MusicKit.Song] = [:]
     private var previousApplePlaybackStatus: MusicKit.MusicPlayer.PlaybackStatus = .stopped
     private var isTransitioningBetweenTracks = false
-    private var lastStartedQueueItemID: String?
-
-    private var accessToken: String?
-    private var userID: String?
-    private var anonymousSessionID = ""
+    /// The newest load. An older one that is still waiting must not touch the player.
+    private var loadToken = 0
+    /// The play being followed, with the item it belongs to.
+    private var currentPlay: (item: PlaybackQueueItem, meter: ListeningMeter)?
 
     private var favoritesSyncTask: Task<Void, Never>?
 
-    private let spotifyPlaylistKey = "echoes.spotify.echoes-playlist-id"
-
 #if !os(macOS)
-    private let applePlaylistKey = "echoes.apple.echoes-playlist-id"
+    /// The playlist Echoes itself created. Only that one is ever edited: a playlist of the person's
+    /// own that happens to be called "Echoes" is never touched.
+    private let applePlaylistKey = "echoes.apple.created-playlist-id"
+    private var sessionObservers: [NSObjectProtocol] = []
+    /// A call or another app's sound stopped a preview that was playing: it goes on when the system says so.
+    private var resumesPreviewAfterInterruption = false
 #endif
 
     init() {
         bindApplePlayer()
-        Task {
-            await refreshAppleMusicStatus()
-        }
-    }
-
-    init(service: SupabaseService, config: EchoesConfig) {
-        bindApplePlayer()
+#if !os(macOS)
+        observeAudioSession()
+#endif
         Task {
             await refreshAppleMusicStatus()
         }
@@ -123,151 +111,8 @@ final class PreviewPlayerStore: ObservableObject {
         currentIndex > 0 || currentTime > 3
     }
 
-    var spotifyIsConnected: Bool {
-        spotifyConnection != nil
-    }
-
-    var spotifyDisplayName: String? {
-        spotifyConnection?.displayName
-    }
-
-    var spotifyIsPremium: Bool {
-        spotifyConnection?.isPremium == true
-    }
-
     var appleIsAuthorized: Bool {
         appleAuthorizationStatus == .authorized
-    }
-
-    var spotifyRedirectURL: URL {
-        URL(string: "\(config.redirectScheme)://spotify/callback")!
-    }
-
-    func bootstrap(session: SupabaseSession?, anonymousSessionID: String) async {
-        self.accessToken = session?.accessToken
-        self.userID = session?.user.id
-        self.anonymousSessionID = anonymousSessionID
-
-        await refreshAppleMusicStatus()
-    }
-
-    func handleIncomingURL(_ url: URL, session: SupabaseSession?, anonymousSessionID: String) async -> Bool {
-        accessToken = session?.accessToken
-        userID = session?.user.id
-        self.anonymousSessionID = anonymousSessionID
-
-        guard url.scheme == config.redirectScheme, url.host == "spotify" else {
-            return false
-        }
-
-        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        if let errorDescription = components?.queryItems?.first(where: { $0.name == "error_description" })?.value ??
-            components?.queryItems?.first(where: { $0.name == "error" })?.value {
-            lastError = errorDescription
-            return true
-        }
-
-        guard let accessToken else {
-            lastError = "Sign in to Echoes before connecting Spotify."
-            return true
-        }
-
-        guard let code = components?.queryItems?.first(where: { $0.name == "code" })?.value else {
-            lastError = "Spotify did not return an authorization code."
-            return true
-        }
-
-        isSpotifyConnecting = true
-        defer { isSpotifyConnecting = false }
-
-        do {
-            let connection = try await service.exchangeSpotifyCode(
-                code: code,
-                redirectURI: spotifyRedirectURL.absoluteString,
-                accessToken: accessToken,
-                sessionID: anonymousSessionID
-            )
-            spotifyConnection = connection
-            spotifyPlaylists = []
-        } catch {
-            lastError = error.localizedDescription
-        }
-
-        return true
-    }
-
-    func beginSpotifyConnection(session: SupabaseSession?, anonymousSessionID: String) async -> URL? {
-        accessToken = session?.accessToken
-        userID = session?.user.id
-        self.anonymousSessionID = anonymousSessionID
-
-        guard let accessToken else {
-            lastError = "Sign in to Echoes before connecting Spotify."
-            return nil
-        }
-
-        isSpotifyConnecting = true
-        defer { isSpotifyConnecting = false }
-
-        do {
-            return try await service.spotifyAuthorizationURL(
-                accessToken: accessToken,
-                redirectURI: spotifyRedirectURL.absoluteString,
-                sessionID: anonymousSessionID
-            )
-        } catch {
-            lastError = error.localizedDescription
-            return nil
-        }
-    }
-
-    func disconnectSpotify() async {
-        guard !anonymousSessionID.isEmpty else { return }
-        do {
-            try await service.disconnectSpotify(accessToken: accessToken, sessionID: anonymousSessionID)
-            spotifyConnection = nil
-            spotifyPlaylists = []
-            EchoesStorage.remove(spotifyPlaylistKey)
-        } catch {
-            lastError = error.localizedDescription
-        }
-    }
-
-    func refreshSpotifyConnection() async {
-        guard !anonymousSessionID.isEmpty else { return }
-
-        isSpotifyLoading = true
-        defer { isSpotifyLoading = false }
-
-        do {
-            spotifyConnection = try await service.fetchSpotifyConnection(
-                accessToken: accessToken,
-                userID: userID,
-                anonymousSessionID: anonymousSessionID
-            )
-            if spotifyConnection == nil {
-                spotifyPlaylists = []
-            }
-        } catch {
-            lastError = error.localizedDescription
-        }
-    }
-
-    func loadSpotifyPlaylists() async {
-        guard spotifyIsConnected else { return }
-        guard !anonymousSessionID.isEmpty else { return }
-
-        isSpotifyLoading = true
-        defer { isSpotifyLoading = false }
-
-        do {
-            spotifyPlaylists = try await service.spotifyListPlaylists(
-                accessToken: accessToken,
-                sessionID: anonymousSessionID
-            )
-        } catch {
-            lastError = error.localizedDescription
-        }
     }
 
     func authorizeAppleMusic() async {
@@ -294,11 +139,39 @@ final class PreviewPlayerStore: ObservableObject {
             appleCanPlayCatalog = subscription.canPlayCatalogContent
             appleHasCloudLibrary = subscription.hasCloudLibraryEnabled
         } catch {
+            // A status check is not something the person asked for: no alert. Without a
+            // readable subscription the app plays previews and says so in the player.
             appleCanPlayCatalog = false
             appleHasCloudLibrary = false
-            lastError = error.localizedDescription
         }
     }
+
+    /// Whether the song can be heard here: in full with an Apple Music subscription, or as a preview.
+    func canPlay(_ song: Song) -> Bool {
+#if DEBUG
+        if sampleMode { return song.catalogURL != "unavailable" }
+#endif
+        return shouldUseAppleMusic(for: song) || song.previewURLValue != nil
+    }
+
+#if DEBUG
+    /// Sample data (`--ui-results`): the player shows a song without loading audio.
+    private(set) var sampleMode = false
+
+    func loadSample(_ songs: [Song], playing song: Song, context: PlaybackQueueContext?, at time: TimeInterval) {
+        sampleMode = true
+        queue = songs.map { PlaybackQueueItem(song: $0, context: context) }
+        currentIndex = songs.firstIndex { $0.id == song.id } ?? 0
+        currentSong = song
+        currentSongID = song.id
+        engine = .preview
+        duration = 30
+        currentTime = time
+        isPlaying = true
+    }
+
+    func useSampleMode() { sampleMode = true }
+#endif
 
     func toggle(song: Song, queue songs: [Song]? = nil, context: PlaybackQueueContext? = nil) {
         if currentSongID == song.id {
@@ -312,7 +185,17 @@ final class PreviewPlayerStore: ObservableObject {
     func play(songs: [Song], startingAt startingSong: Song, context: PlaybackQueueContext? = nil) {
         let builtQueue = songs.map { PlaybackQueueItem(song: $0, context: context) }
         guard let index = builtQueue.firstIndex(where: { $0.song.id == startingSong.id }) else { return }
+#if DEBUG
+        if sampleMode {
+            loadSample(songs, playing: startingSong, context: context, at: 0)
+            return
+        }
+#endif
 
+        // A replay or another edition of the same recording is not a skip.
+        let same = currentSong.map { $0.id == startingSong.id || Song.workKey(artist: $0.artist, title: $0.title)
+            == Song.workKey(artist: startingSong.artist, title: startingSong.title) } ?? false
+        closePlay(same ? .replaced : .left)
         queue = builtQueue
         currentIndex = index
 
@@ -323,25 +206,44 @@ final class PreviewPlayerStore: ObservableObject {
 
     func toggleCurrentPlayback() async {
         guard currentItem != nil else { return }
+#if DEBUG
+        if sampleMode {
+            isPlaying.toggle()
+            return
+        }
+#endif
+
+        // The queue reached its end: play the last track again from the start.
+        if currentPlay == nil, !isPlaying, !isTransitioningBetweenTracks, duration > 0, currentTime >= duration - 0.5 {
+            await loadCurrentItem(autoplay: true)
+            return
+        }
 
         switch engine {
         case .preview:
             if isPlaying {
+                measurePlay()
+                currentPlay?.meter.pausedByPerson(now: Date())
                 previewPlayer?.pause()
             } else {
+                currentPlay?.meter.resumed(now: Date())
+                activatePreviewSession()
                 previewPlayer?.play()
-                markPlaybackStartedIfNeeded()
+                if !isTransitioningBetweenTracks { beginPlayIfNeeded() }
             }
         case .appleMusic:
             do {
                 if isPlaying {
+                    measurePlay()
+                    currentPlay?.meter.pausedByPerson(now: Date())
                     applePlayer.pause()
                 } else {
+                    currentPlay?.meter.resumed(now: Date())
                     try await applePlayer.play()
-                    markPlaybackStartedIfNeeded()
+                    if !isTransitioningBetweenTracks { beginPlayIfNeeded() }
                 }
             } catch {
-                lastError = error.localizedDescription
+                lastError = String(localized: "Apple Music couldn’t play this song right now.")
             }
         case .idle:
             await loadCurrentItem(autoplay: true)
@@ -350,6 +252,13 @@ final class PreviewPlayerStore: ObservableObject {
 
     func next() async {
         guard canGoNext else { return }
+#if DEBUG
+        if sampleMode {
+            loadSample(queue.map(\.song), playing: queue[currentIndex + 1].song, context: queue[currentIndex + 1].context, at: 0)
+            return
+        }
+#endif
+        closePlay(.left)
         currentIndex += 1
         await loadCurrentItem(autoplay: true)
     }
@@ -365,11 +274,14 @@ final class PreviewPlayerStore: ObservableObject {
             return
         }
 
+        closePlay(.left)
         currentIndex -= 1
         await loadCurrentItem(autoplay: true)
     }
 
     func seek(to time: TimeInterval) {
+        measurePlay()
+        currentPlay?.meter.seek(to: time, now: Date())
         switch engine {
         case .preview:
             previewPlayer?.seek(to: CMTime(seconds: time, preferredTimescale: 600))
@@ -385,58 +297,20 @@ final class PreviewPlayerStore: ObservableObject {
         currentSongID == song.id && isPlaying
     }
 
-    func saveToSpotifyLibrary(song: Song) async {
-        guard let trackID = spotifyTrackID(for: song) else {
-            lastError = "This track does not expose a Spotify identifier."
-            return
-        }
-        guard spotifyIsConnected else {
-            lastError = "Connect Spotify first."
-            return
-        }
-
-        do {
-            try await service.spotifySaveTracks(
-                trackIDs: [trackID],
-                accessToken: accessToken,
-                sessionID: anonymousSessionID
-            )
-        } catch {
-            lastError = error.localizedDescription
-        }
-    }
-
-    func addToSpotifyPlaylist(song: Song, playlistID: String) async {
-        guard let trackID = spotifyTrackID(for: song) else {
-            lastError = "This track does not expose a Spotify identifier."
-            return
-        }
-        do {
-            try await service.spotifyAddTrackToPlaylist(
-                playlistID: playlistID,
-                trackID: trackID,
-                accessToken: accessToken,
-                sessionID: anonymousSessionID
-            )
-        } catch {
-            lastError = error.localizedDescription
-        }
-    }
-
     func saveToAppleLibrary(song: Song) async {
 #if os(macOS)
-        lastError = "Apple Music library editing is currently available on iPhone and iPad."
+        lastError = String(localized: "Adding to the Apple Music library works on iPhone and iPad.")
 #else
         guard appleIsAuthorized else {
-            lastError = "Authorize Apple Music first."
+            lastError = String(localized: "Allow access to Apple Music first.")
             return
         }
         guard appleCanPlayCatalog else {
-            lastError = "This Apple Music account cannot edit the library."
+            lastError = String(localized: "This Apple Music account can’t change its library.")
             return
         }
         guard let appleMusicID = song.appleMusicID else {
-            lastError = "This track does not expose an Apple Music identifier."
+            lastError = String(localized: "This song has no Apple Music identifier.")
             return
         }
 
@@ -444,7 +318,7 @@ final class PreviewPlayerStore: ObservableObject {
             let catalogSong = try await catalogSong(for: appleMusicID)
             try await MusicLibrary.shared.add(catalogSong)
         } catch {
-            lastError = error.localizedDescription
+            lastError = String(localized: "This song couldn’t be added to your Apple Music library.")
         }
 #endif
     }
@@ -452,6 +326,10 @@ final class PreviewPlayerStore: ObservableObject {
     func scheduleFavoritesSync(favorites: [Song], enabled: Bool) {
         favoritesSyncTask?.cancel()
 
+#if DEBUG
+        // Sample songs are not in the catalogue: nothing to copy to a playlist.
+        if SampleScene.isActive { return }
+#endif
         guard enabled else { return }
         guard appleIsAuthorized else { return }
 
@@ -473,7 +351,10 @@ final class PreviewPlayerStore: ObservableObject {
             }
 #endif
         } catch {
-            lastError = error.localizedDescription
+            // The copy runs by itself after a song is kept: stopped on purpose or offline, it says nothing
+            // and is made again at the next change.
+            if Task.isCancelled || error is CancellationError || (error as NSError).domain == NSURLErrorDomain { return }
+            lastError = String(localized: "Echoes couldn’t update the “Echoes” playlist on Apple Music.")
         }
     }
 
@@ -483,20 +364,23 @@ final class PreviewPlayerStore: ObservableObject {
             return
         }
 
+        closePlay(.replaced)
+        loadToken += 1
+        let token = loadToken
         isTransitioningBetweenTracks = true
-        defer { isTransitioningBetweenTracks = false }
+        defer { if token == loadToken { isTransitioningBetweenTracks = false } }
 
         currentSongID = item.song.id
         currentSong = item.song
         currentTime = 0
         duration = 0
-        lastStartedQueueItemID = nil
 
         clearPreviewPlayer()
         applePlayer.stop()
 
-        if shouldUseAppleMusic(for: item.song), await startAppleMusicPlayback(for: item, autoplay: autoplay) {
-            return
+        if shouldUseAppleMusic(for: item.song) {
+            let started = await startAppleMusicPlayback(for: item, autoplay: autoplay, token: token)
+            guard token == loadToken, !started else { return }
         }
 
         if let url = item.song.previewURLValue {
@@ -506,7 +390,7 @@ final class PreviewPlayerStore: ObservableObject {
 
         engine = .idle
         isPlaying = false
-        lastError = "No in-app playback is available for this track. Use the provider button."
+        lastError = String(localized: "This song can’t be played here. Open it in Apple Music.")
     }
 
     private func shouldUseAppleMusic(for song: Song) -> Bool {
@@ -522,7 +406,10 @@ final class PreviewPlayerStore: ObservableObject {
 
         previewRateObservation = player.observe(\.rate, options: [.initial, .new]) { [weak self] observedPlayer, _ in
             Task { @MainActor [weak self] in
-                self?.isPlaying = observedPlayer.rate != 0
+                guard let self, self.previewPlayer === observedPlayer else { return }
+                let playing = observedPlayer.rate != 0
+                if playing, !self.isPlaying { self.currentPlay?.meter.resumed(now: Date()) }
+                self.isPlaying = playing
             }
         }
 
@@ -530,38 +417,101 @@ final class PreviewPlayerStore: ObservableObject {
             let seconds = observedItem.duration.seconds
             guard seconds.isFinite, !seconds.isNaN else { return }
             Task { @MainActor [weak self] in
-                self?.duration = seconds
+                guard let self, self.previewPlayer?.currentItem === observedItem else { return }
+                self.duration = seconds
+                self.currentPlay?.meter.duration = seconds
             }
         }
 
         previewTimeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.4, preferredTimescale: 600),
             queue: .main
-        ) { [weak self] time in
-            Task { @MainActor [weak self] in
-                self?.currentTime = time.seconds.isFinite ? time.seconds : 0
+        ) { [weak self, weak player] time in
+            Task { @MainActor [weak self, weak player] in
+                guard let self, let player, self.previewPlayer === player else { return }
+                self.currentTime = time.seconds.isFinite ? time.seconds : 0
+                self.measurePlay()
             }
         }
 
+        let token = loadToken
         previewEndObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime,
             object: playerItem,
             queue: .main
         ) { [weak self] _ in
-            Task { await self?.handleTrackCompletion() }
+            Task { await self?.handleTrackCompletion(token: token) }
         }
 
         if autoplay {
+            activatePreviewSession()
             player.play()
-            markPlaybackStartedIfNeeded()
+            beginPlayIfNeeded()
         }
     }
 
-    private func startAppleMusicPlayback(for item: PlaybackQueueItem, autoplay: Bool) async -> Bool {
+    /// A preview is the app's own sound: it plays with the silent switch on and with the screen locked,
+    /// as a song does. Apple Music's player looks after its own playback, so this is only called for previews.
+    private func activatePreviewSession() {
+#if !os(macOS)
+        let session = AVAudioSession.sharedInstance()
+        do {
+            if session.category != .playback { try session.setCategory(.playback, mode: .default) }
+            try session.setActive(true)
+        } catch {
+            // The preview still plays with whatever session the system gives.
+        }
+#endif
+    }
+
+#if !os(macOS)
+    private func observeAudioSession() {
+        let center = NotificationCenter.default
+        sessionObservers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+            let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map(AVAudioSession.InterruptionOptions.init) ?? []
+            MainActor.assumeIsolated { self?.previewInterrupted(type, shouldResume: options.contains(.shouldResume)) }
+        })
+        sessionObservers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
+            let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap(AVAudioSession.RouteChangeReason.init)
+            MainActor.assumeIsolated { self?.previewRouteChanged(reason) }
+        })
+    }
+
+    /// A call, an alarm, another app: the preview stops with it and goes on only if the system says it may.
+    private func previewInterrupted(_ type: AVAudioSession.InterruptionType?, shouldResume: Bool) {
+        guard engine == .preview, let player = previewPlayer else { return }
+        switch type {
+        case .began:
+            resumesPreviewAfterInterruption = isPlaying || player.rate != 0
+            measurePlay()
+            player.pause()
+        case .ended:
+            let resumes = resumesPreviewAfterInterruption && shouldResume
+            resumesPreviewAfterInterruption = false
+            guard resumes else { return }
+            currentPlay?.meter.resumed(now: Date())
+            activatePreviewSession()
+            player.play()
+        default:
+            break
+        }
+    }
+
+    /// Headphones unplugged or a speaker gone: the preview does not go on out loud.
+    private func previewRouteChanged(_ reason: AVAudioSession.RouteChangeReason?) {
+        guard reason == .oldDeviceUnavailable, engine == .preview, let player = previewPlayer, player.rate != 0 else { return }
+        measurePlay()
+        player.pause()
+    }
+#endif
+
+    private func startAppleMusicPlayback(for item: PlaybackQueueItem, autoplay: Bool, token: Int) async -> Bool {
         guard let appleMusicID = item.song.appleMusicID else { return false }
 
         do {
             let catalogSong = try await catalogSong(for: appleMusicID)
+            guard token == loadToken else { return false }
             let queue = ApplicationMusicPlayer.Queue(for: [catalogSong], startingAt: catalogSong)
             if #available(iOS 26.4, macOS 26.4, *) {
                 queue.affectsListeningHistory = true
@@ -573,20 +523,29 @@ final class PreviewPlayerStore: ObservableObject {
 
             if autoplay {
                 try await applePlayer.play()
-                markPlaybackStartedIfNeeded()
             } else {
                 try await applePlayer.prepareToPlay()
             }
+            guard token == loadToken else {
+                // The person moved on while this was starting.
+                if engine == .preview { applePlayer.stop() }
+                return false
+            }
+            if autoplay { beginPlayIfNeeded() }
 
             syncApplePlaybackState()
             return true
         } catch {
-            lastError = error.localizedDescription
+            // No alert here: the preview plays instead, and a song with no preview says so itself.
+            if token == loadToken { engine = .idle }
             return false
         }
     }
 
-    private func handleTrackCompletion() async {
+    /// The track finished, or the system stopped it. Never a skip.
+    private func handleTrackCompletion(token: Int) async {
+        guard token == loadToken else { return }
+        closePlay(.ended)
         if canGoNext {
             currentIndex += 1
             await loadCurrentItem(autoplay: true)
@@ -616,6 +575,7 @@ final class PreviewPlayerStore: ObservableObject {
                 await MainActor.run {
                     guard let self, self.engine == .appleMusic else { return }
                     self.currentTime = max(0, self.applePlayer.playbackTime)
+                    if self.applePlayer.state.playbackStatus == .playing { self.measurePlay() }
                 }
             }
         }
@@ -640,21 +600,48 @@ final class PreviewPlayerStore: ObservableObject {
         }
 
         if previousApplePlaybackStatus == .playing, status == .stopped, !isTransitioningBetweenTracks {
-            Task { await handleTrackCompletion() }
+            let token = loadToken
+            Task { await handleTrackCompletion(token: token) }
         }
 
-        if status == .playing {
-            markPlaybackStartedIfNeeded()
+        if status == .playing, !isTransitioningBetweenTracks {
+            // Resumed, also from the lock screen or after a call.
+            if previousApplePlaybackStatus != .playing { currentPlay?.meter.resumed(now: Date()) }
+            beginPlayIfNeeded()
         }
 
         previousApplePlaybackStatus = status
     }
 
-    private func markPlaybackStartedIfNeeded() {
-        guard let item = currentItem else { return }
-        guard lastStartedQueueItemID != item.id else { return }
-        lastStartedQueueItemID = item.id
-        onPlaybackStarted?(item)
+    // MARK: Listening
+
+    private var playerPosition: TimeInterval {
+        switch engine {
+        case .preview: previewPlayer?.currentTime().seconds ?? 0
+        case .appleMusic: applePlayer.playbackTime
+        case .idle: 0
+        }
+    }
+
+    private func beginPlayIfNeeded() {
+        guard currentPlay == nil, engine != .idle, let item = currentItem else { return }
+        currentPlay = (item, ListeningMeter(source: engine == .preview ? .preview : .full, duration: duration > 0 ? duration : nil,
+                                             position: max(0, playerPosition), now: Date()))
+    }
+
+    /// Reads the player and reports what the play has reached.
+    private func measurePlay() {
+        guard isPlaying, let item = currentPlay?.item, let events = currentPlay?.meter.advance(to: playerPosition, now: Date()) else { return }
+        for event in events { onListening?(item, event) }
+    }
+
+    private func closePlay(_ ending: ListeningMeter.Ending) {
+        guard currentPlay != nil else { return }
+        // A stopped player no longer knows where it was.
+        if ending == .left { measurePlay() }
+        guard let item = currentPlay?.item, let events = currentPlay?.meter.finish(ending, now: Date()) else { return }
+        currentPlay = nil
+        for event in events { onListening?(item, event) }
     }
 
     private func clearPlaybackSession() {
@@ -701,28 +688,11 @@ final class PreviewPlayerStore: ObservableObject {
         return song
     }
 
-    private func spotifyTrackID(for song: Song) -> String? {
-        guard let spotifyURI = song.spotifyURI?.trimmingCharacters(in: .whitespacesAndNewlines), !spotifyURI.isEmpty else {
-            return nil
-        }
-        return spotifyURI.replacingOccurrences(of: "spotify:track:", with: "")
-    }
-
-    private func ensureSpotifyEchoesPlaylistID() async throws -> String {
-        if let cached = EchoesStorage.defaults.string(forKey: spotifyPlaylistKey), !cached.isEmpty {
-            return cached
-        }
-        let playlistID = try await service.spotifyEnsureEchoesPlaylist(
-            accessToken: accessToken,
-            sessionID: anonymousSessionID
-        )
-        EchoesStorage.defaults.set(playlistID, forKey: spotifyPlaylistKey)
-        return playlistID
-    }
-
 #if !os(macOS)
     private func syncAppleEchoesPlaylist(favorites: [Song]) async throws {
-        let songIDs = Array(Set(favorites.compactMap { $0.appleMusicID }))
+        // Each song once, in the order they were kept.
+        var seen = Set<String>()
+        let songIDs = favorites.compactMap { $0.appleMusicID }.filter { !$0.isEmpty && seen.insert($0).inserted }
         let songs = try await fetchAppleCatalogSongs(ids: songIDs)
         let playlist = try await ensureAppleEchoesPlaylist()
         _ = try await MusicLibrary.shared.edit(
@@ -739,17 +709,10 @@ final class PreviewPlayerStore: ObservableObject {
             EchoesStorage.remove(applePlaylistKey)
         }
 
-        var request = MusicLibrarySearchRequest(term: "Echoes", types: [MusicKit.Playlist.self])
-        request.limit = 25
-        let response = try await request.response()
-        if let existing = response.playlists.first(where: { $0.name.caseInsensitiveCompare("Echoes") == .orderedSame }) {
-            EchoesStorage.defaults.set(existing.id.rawValue, forKey: applePlaylistKey)
-            return existing
-        }
-
+        // Never adopted by name: a playlist called "Echoes" that the app did not create is the person's own.
         let created = try await MusicLibrary.shared.createPlaylist(
             name: "Echoes",
-            description: "Favoriti sincronizzati da Echoes"
+            description: String(localized: "The songs you kept in Echoes.")
         )
         EchoesStorage.defaults.set(created.id.rawValue, forKey: applePlaylistKey)
         return created

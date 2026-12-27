@@ -1,0 +1,28 @@
+import SwiftUI
+import AppKit
+struct EchoTrail: TextRenderer {
+  var count = 3
+  func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
+    guard let last = layout.last else { return }
+    let r = last.typographicBounds.rect
+    var y = r.maxY + 2, h = 0.62, o = 0.60
+    for _ in 0..<count {
+      var c = ctx; c.opacity = o
+      c.translateBy(x: 0, y: y); c.scaleBy(x: 1, y: h); c.translateBy(x: 0, y: -r.minY)
+      c.draw(last)
+      y += r.height*h; h = count > 3 ? h*0.86 : h*0.61; o *= count > 3 ? 0.82 : 0.56
+    }
+  }
+  var displayPadding: EdgeInsets { EdgeInsets(top:0,leading:0,bottom:260,trailing:0) }
+}
+struct P: View { let bg:Color, ink:Color, glow:Color; var t="Camminare da solo in città, di notte"; var n=3
+ var body: some View { VStack(alignment:.leading,spacing:0){
+  Text(t).font(.system(size:40,weight:.bold)).foregroundStyle(ink)
+   .background(alignment:.topLeading){Text(t).font(.system(size:40,weight:.bold)).foregroundStyle(glow).textRenderer(EchoTrail(count:n)).accessibilityHidden(true)}
+ }.padding(20).frame(width:300,height:420,alignment:.topLeading).background(bg)}}
+func h(_ v:Int)->Color{Color(red:Double(v>>16&255)/255,green:Double(v>>8&255)/255,blue:Double(v&255)/255)}
+@MainActor func go(){
+ let L=(h(0xE8EBF0),h(0x171C30),h(0xA83A2C)), D=(h(0x141A33),h(0xEEF0F6),h(0xFF9A70))
+ let r=ImageRenderer(content: HStack(spacing:0){P(bg:L.0,ink:L.1,glow:L.2);P(bg:D.0,ink:D.1,glow:D.2);P(bg:L.0,ink:L.1,glow:L.2,t:"Senza contare.",n:8);P(bg:D.0,ink:D.1,glow:D.2,t:"Senza contare.",n:8)}); r.scale=1
+ let b=NSBitmapImageRep(cgImage:r.cgImage!); try! b.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"echo.png"))}
+MainActor.assumeIsolated{go()}

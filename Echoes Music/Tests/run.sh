@@ -7,15 +7,15 @@ if [[ "${1:-}" == "--scenes" ]]; then
     shift
     if [[ $# == 0 ]]; then echo "Supply paths to sample images." >&2; exit 1; fi
     swiftc -parse-as-library -default-isolation MainActor \
-        "../Echoes Music/"{EchoesModels,NativeDiscoveryEngine,CloudReview,LyricResearch,ListeningRequest,PhotoScene}.swift \
+        "../Echoes Music/"{EchoesModels,ChatMemory,UserMemory,NativeDiscoveryEngine,CloudReview,LyricResearch,ListeningRequest,MusicLibraryInsight,PhotoScene}.swift \
         SceneCheck.swift -o "$work/SceneCheck"
     "$work/SceneCheck" "$@"
     exit 0
 fi
 compile() {
     swiftc -parse-as-library -default-isolation MainActor \
-        "../Echoes Music/EchoesModels.swift" "../Echoes Music/NativeDiscoveryEngine.swift" "../Echoes Music/CloudReview.swift" "../Echoes Music/LyricResearch.swift" "../Echoes Music/ListeningRequest.swift" \
-        "$1.swift" -o "$work/$1"
+        "../Echoes Music/EchoesModels.swift" "../Echoes Music/ChatMemory.swift" "../Echoes Music/UserMemory.swift" "../Echoes Music/NativeDiscoveryEngine.swift" "../Echoes Music/CloudReview.swift" "../Echoes Music/LyricResearch.swift" "../Echoes Music/ListeningRequest.swift" "../Echoes Music/MusicLibraryInsight.swift" \
+        StandInCatalog.swift "$1.swift" -o "$work/$1"
 }
 if [[ "${1:-}" == "--multilingual" ]]; then
     compile LiveLyrics
@@ -40,6 +40,31 @@ if [[ "${1:-}" == "--live-lyrics" ]]; then
     "$work/LiveLyrics" "$@"
     exit 0
 fi
+if [[ "${1:-}" == "--chat" ]]; then
+    # Live multi-turn chat: ./run.sh --chat "first request" "follow-up" …  or  ./run.sh --chat --surprise 3
+    shift
+    compile MultiTurn
+    "$work/MultiTurn" "$@"
+    exit $?
+fi
+if [[ "${1:-}" == "--counts" ]]; then
+    # Songs per result on a prompt file: ./run.sh --counts [file] [row numbers…]
+    shift
+    compile Counts
+    file="${1:-prompts.tsv}"
+    if [[ $# -gt 0 ]]; then shift; fi
+    "$work/Counts" "$file" "$@" | tee "$work/counts.jsonl"
+    exit 0
+fi
+if [[ "${1:-}" == "--classify" ]]; then
+    # What kind of request each phrase is, as the engine understands it by itself:
+    # ./run.sh --classify [rules|warm]   ("rules": the regular expressions alone; "warm": reader loaded first, as in the app)
+    swiftc -parse-as-library -default-isolation MainActor \
+        "../Echoes Music/"{EchoesModels,ChatMemory,UserMemory,NativeDiscoveryEngine,CloudReview,LyricResearch,ListeningRequest,MusicLibraryInsight}.swift \
+        ClassifyChecks.swift -o "$work/ClassifyChecks"
+    "$work/ClassifyChecks" classification.tsv "${2:-}" | tee "$work/classification.txt"
+    exit 0
+fi
 if [[ "${1:-}" == "--meaning" ]]; then
     compile LyricMeaning
     "$work/LyricMeaning"
@@ -49,6 +74,24 @@ compile CloudReviewCheck
 "$work/CloudReviewCheck"
 compile Checks
 "$work/Checks" prompts.tsv
+compile MemoryChecks
+"$work/MemoryChecks"
+swiftc -parse-as-library -default-isolation MainActor \
+    "../Echoes Music/"{EchoesModels,ChatMemory,UserMemory,NativeDiscoveryEngine,CloudReview,LyricResearch,ListeningRequest,MusicLibraryInsight,ImprovementMetrics}.swift \
+    MetricsCheck.swift -o "$work/MetricsCheck"
+"$work/MetricsCheck"
+engine=("../Echoes Music/"{EchoesModels,ChatMemory,UserMemory,NativeDiscoveryEngine,CloudReview,LyricResearch,ListeningRequest,MusicLibraryInsight,SyncMerge}.swift)
+swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" \
+    "../Echoes Music/"{MomentRules,RequestAllowance,SyncMonitor}.swift MomentChecks.swift -o "$work/MomentChecks"
+"$work/MomentChecks"
+swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" \
+    "../Echoes Music/ListeningSignals.swift" ListeningChecks.swift -o "$work/ListeningChecks"
+"$work/ListeningChecks"
+swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" \
+    "../Echoes Music/"{EchoesStorage,NativePersistence}.swift PersistenceChecks.swift -o "$work/PersistenceChecks"
+"$work/PersistenceChecks"
+swiftc -parse-as-library "../Echoes Music/"{WaitingLines,WaitingAtmosphere}.swift WaitingChecks.swift -o "$work/WaitingChecks"
+"$work/WaitingChecks"
 if [[ "${1:-}" == "--checks" ]]; then exit 0; fi
 compile Evaluate
 dataset=prompts.tsv
