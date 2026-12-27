@@ -173,7 +173,8 @@ export const it: Dictionary = {
     privacy: {
       title: "Le tue parole restano tue.",
       yours: "Quello che scrivi tu",
-      ours: "Quello che vediamo noi",
+      ours: "Quello che arriva a noi",
+      nothing: "Niente.",
       words: "Ho rivisto casa dei nonni, vuota. Mi manca il rumore della cucina.",
       facts: [
         {

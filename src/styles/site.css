@@ -1194,26 +1194,61 @@ html:not(.js) .orb {
   text-wrap: pretty;
 }
 
-/* Each word disappears under its own bar. Without scripts or motion they are simply all covered. */
-.covered span {
+.diary .nothing {
   position: relative;
-  display: inline-block;
-  user-select: none;
-  -webkit-user-select: none;
+  font-size: clamp(4.4rem, 9.6vw, 9.5rem);
+  line-height: 0.95;
+  color: var(--glow);
 }
 
-.covered span::after {
-  content: "";
-  position: absolute;
-  inset: 0.08em -0.06em 0.02em;
-  border-radius: 0.14em;
-  background: var(--glow);
-}
-
+/* Words appear as they are written; on our side a cursor blinks on an empty page.
+   Without scripts or motion, the sentence and the answer are simply there. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .covered span::after {
-    transform: scaleX(clamp(0, calc((var(--p, 0) * 1.3 - var(--at)) * 5), 1));
-    transform-origin: 0 50%;
+  .js .diary span {
+    position: relative;
+    opacity: 0;
+  }
+
+  .js .diary span.in {
+    opacity: 1;
+  }
+
+  .js .diary span.now::after,
+  .js .diary .nothing::before {
+    content: "";
+    position: absolute;
+    width: 0.07em;
+    height: 0.95em;
+    border-radius: 0.04em;
+    background: var(--glow);
+  }
+
+  .js .diary span.now::after {
+    left: calc(100% + 0.08em);
+    top: 0.12em;
+  }
+
+  .js .diary .nothing::before {
+    left: 0;
+    top: 0.03em;
+    width: 3px;
+    height: clamp(1.9rem, 3.7vw, 3.4rem);
+    animation: blink 1.1s steps(2, jump-none) infinite;
+  }
+
+  .js .diary.done .nothing::before {
+    display: none;
+  }
+
+  .js .diary .nothing span {
+    display: inline-block;
+    transform: translateY(0.18em);
+  }
+
+  .js .diary.done .nothing span {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s 0.25s, transform 0.9s 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 

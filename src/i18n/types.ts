@@ -102,9 +102,10 @@ export interface Dictionary {
     price: { word: string; body: Lines };
     privacy: {
       title: string;
-      /** The same private words twice: as written, and as the maker of the app sees them (covered). */
+      /** Private words as someone writes them, and what gets to the maker of the app meanwhile: nothing. */
       yours: string;
       ours: string;
+      nothing: string;
       words: string;
       facts: { h: string; p: Lines }[];
       /** What does go out, said plainly right before the link to the policy. */

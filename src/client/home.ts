@@ -274,7 +274,8 @@ if (!still) {
   const wall = $<HTMLElement>(".wall ul");
   const rows = $$<HTMLElement>("li", wall);
   const unfold = $$<HTMLElement>("[data-unfold]");
-  const covered = $<HTMLElement>("[data-cover]");
+  const diary = $<HTMLElement>("[data-write]");
+  const written = $$<HTMLElement>("figure:first-child span", diary);
   let queued = false;
   const update = () => {
     queued = false;
@@ -293,9 +294,14 @@ if (!still) {
       const p = (vh - b.top) / Math.min(vh, b.height);
       el.style.setProperty("--p", Math.max(0, Math.min(1, (p - 0.3) / 0.65)).toFixed(3));
     }
-    // The words get covered while they cross the middle of the window.
-    const c = covered.getBoundingClientRect();
-    covered.style.setProperty("--p", Math.max(0, Math.min(1, (vh * 0.8 - c.top) / (vh * 0.45))).toFixed(3));
+    // The words get written while they rise through the window. On our side the cursor just waits.
+    const p = (vh * 0.8 - diary.getBoundingClientRect().top) / (vh * 0.42);
+    const n = Math.max(0, Math.min(written.length, Math.ceil(p * written.length)));
+    written.forEach((word, i) => {
+      word.classList.toggle("in", i < n);
+      word.classList.toggle("now", i === n - 1 && n < written.length);
+    });
+    diary.classList.toggle("done", n === written.length);
   };
   const queue = () => {
     if (!queued) requestAnimationFrame(update);

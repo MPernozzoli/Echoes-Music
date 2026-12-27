@@ -198,19 +198,21 @@ export function Home({ locale }: { locale: Locale }) {
       <section className="private" id="privacy">
         <div className="wrap">
           <h2 className="rise">{h.privacy.title}</h2>
-          <div className="diary">
+          <div className="diary" data-write="">
             <figure>
               <figcaption>{h.privacy.yours}</figcaption>
-              <p>{h.privacy.words}</p>
-            </figure>
-            <figure className="covered" data-cover="">
-              <figcaption>{h.privacy.ours}</figcaption>
-              <p aria-hidden="true">
-                {h.privacy.words.split(" ").map((word, i, all) => (
+              <p>
+                {h.privacy.words.split(" ").map((word, i) => (
                   <Fragment key={i}>
-                    <span style={css({ "--at": (i / all.length).toFixed(3) })}>{word}</span>{" "}
+                    <span>{word}</span>{" "}
                   </Fragment>
                 ))}
+              </p>
+            </figure>
+            <figure>
+              <figcaption>{h.privacy.ours}</figcaption>
+              <p className="nothing">
+                <span>{h.privacy.nothing}</span>
               </p>
             </figure>
           </div>

@@ -165,7 +165,8 @@ export const en: Dictionary = {
     privacy: {
       title: "Your words stay yours.",
       yours: "What you write",
-      ours: "What we see",
+      ours: "What reaches us",
+      nothing: "Nothing.",
       words: "Saw my grandparents’ house again, empty. I miss the noise from the kitchen.",
       facts: [
         {
