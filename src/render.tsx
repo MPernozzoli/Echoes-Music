@@ -14,6 +14,8 @@ import { missingOwnerFields } from "./lib/rich";
 export interface Assets {
   /** Stylesheet URLs. */
   css: string[];
+  /** Module script of the home page. */
+  homeJs: string;
 }
 
 export interface Page {
@@ -188,16 +190,20 @@ function Document({ head, assets, children }: { head: Head; assets: Assets; chil
         <meta property="og:image" content={ogImage} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={`${t.home.hero.phrase.lead} ${t.home.hero.phrase.last}`} />
+        <meta property="og:image:alt" content={`${t.home.hero.moments[0].lead} ${t.home.hero.moments[0].last}`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={head.title} />
         <meta name="twitter:description" content={head.description} />
         <meta name="twitter:image" content={ogImage} />
         {head.page === "" && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(head.locale) }} />
+          <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(head.locale) }} />
+            <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+            <script type="module" src={assets.homeJs} />
+          </>
         )}
       </head>
-      <body>
+      <body className={head.page === "" ? "home" : undefined}>
         {children}
         <script dangerouslySetInnerHTML={{ __html: rememberLanguageScript }} />
       </body>
@@ -319,7 +325,7 @@ export function extraFiles(): { file: string; content: string }[] {
     .map((p) => `- [${locales[defaultLocale].common.pages[p as Exclude<PageId, "">]}](${abs(pagePath(defaultLocale, p))})`)
     .join("\n");
   const d = locales[defaultLocale];
-  const llms = `# ${APP.name}\n\n> ${d.home.meta.description}\n\n${d.home.hero.lede}\n\n## Pages\n\n- [Home](${abs(pagePath(defaultLocale, ""))})\n${pagesList}\n\n## Languages\n\n${localeCodes
+  const llms = `# ${APP.name}\n\n> ${d.home.meta.description}\n\n${d.home.hero.title}\n\n## Pages\n\n- [Home](${abs(pagePath(defaultLocale, ""))})\n${pagesList}\n\n## Languages\n\n${localeCodes
     .map((c) => `- [${locales[c].languageName}](${abs(pagePath(c, ""))})`)
     .join("\n")}\n`;
   return [

@@ -13,9 +13,8 @@ export const it: Dictionary = {
     comingSoonNote: "Echoes non è ancora su App Store. Arriva presto.",
     updated: "Ultimo aggiornamento",
     missing: "da completare: {field}",
-    nav: { feel: "Com’è", privacy: "Privacy", pricing: "Prezzo", faq: "Domande" },
     footer: {
-      tagline: "Scrivi che momento è. La canzone arriva.",
+      examples: "I brani in questa pagina sono esempi.",
       legalHeading: "Note legali e assistenza",
       trademark:
         "Apple, Apple Music, Apple Intelligence, iPhone, iPad, Mac, Apple Vision Pro, iCloud e App Store sono marchi di Apple Inc. Echoes Music è un’app indipendente, non affiliata ad Apple né da essa sponsorizzata.",
@@ -43,174 +42,160 @@ export const it: Dictionary = {
         "Scrivi una sensazione, un ricordo o aggiungi una foto: Echoes ti propone brani veri su Apple Music e aggiusta il tiro mentre gli parli. Per iPhone, iPad, Mac e Apple Vision Pro. In arrivo su App Store.",
     },
     hero: {
-      name: "Echoes Music",
-      lede: "È come avere un amico fissato con la musica: gli dici a cosa stai pensando e lui ti passa la canzone giusta.",
-      phrase: { lead: "Camminare da solo", last: "in città, di notte" },
-      reading: "Un passo regolare, con sintetizzatori più morbidi quando le strade si svuotano.",
-      songsLabel: "Brani proposti nell’esempio",
-      songs: [
-        { title: "Midnight City", artist: "M83" },
-        { title: "Nightcall", artist: "Kavinsky" },
-        { title: "A Real Hero", artist: "College & Electric Youth" },
-        { title: "Space Song", artist: "Beach House" },
-        { title: "Intro", artist: "The xx" },
-      ],
-      note: "È un esempio. Le canzoni cambiano con le parole, e con chi le scrive.",
-    },
-    feel: {
-      title: "Scrivi come parleresti a un amico",
-      items: [
+      title: "Scrivi che momento è. Echoes ti passa la canzone.",
+      moments: [
         {
-          h: "Bastano le tue parole",
-          p: "Una sensazione, un ricordo, una serata precisa. Non servono generi né nomi giusti: scrivi quello che diresti a chi ti conosce bene.",
+          scene: "night",
+          lead: "Camminare da solo",
+          last: "in città, di notte",
+          reading: "Passo regolare, synth morbidi, strade che si svuotano.",
+          songs: [
+            { title: "Midnight City", artist: "M83" },
+            { title: "Nightcall", artist: "Kavinsky" },
+            { title: "A Real Hero", artist: "College & Electric Youth" },
+          ],
         },
         {
-          h: "Ogni conversazione è un momento",
-          p: "Echoes ricorda cosa ti ha già proposto e non si ripete. Scrivi «più lento», «senza voce», «altri così» e lui aggiusta il tiro, senza perdere il filo.",
+          scene: "free",
+          lead: "Ho appena",
+          last: "mollato il lavoro",
+          reading: "Finestrini giù. Questa la canti forte.",
+          songs: [
+            { title: "Go Your Own Way", artist: "Fleetwood Mac" },
+            { title: "Freedom! ’90", artist: "George Michael" },
+            { title: "Born to Run", artist: "Bruce Springsteen" },
+          ],
         },
         {
-          h: "Anche da una foto",
-          p: "Aggiungi un’immagine: Echoes guarda la scena, la luce e i colori, e parte da lì.",
+          scene: "rain",
+          lead: "Pioggia sulla finestra,",
+          last: "niente da fare",
+          reading: "Restiamo qui. Senza fretta.",
+          songs: [
+            { title: "Blue in Green", artist: "Miles Davis" },
+            { title: "Lilac Wine", artist: "Jeff Buckley" },
+            { title: "Don’t Explain", artist: "Nina Simone" },
+          ],
         },
         {
-          h: "Sorprendimi",
-          p: "Per quando non sai cosa scrivere. Un tocco, e arriva qualcosa che non avevi chiesto.",
+          scene: "summer",
+          lead: "Una sera d’estate che ricordo ancora, calda e",
+          last: "un po’ amara",
+          reading: "Il caldo c’è. La malinconia pure.",
+          songs: [
+            { title: "Cherry-coloured Funk", artist: "Cocteau Twins" },
+            { title: "Apocalypse", artist: "Cigarettes After Sex" },
+            { title: "Myth", artist: "Beach House" },
+          ],
         },
         {
-          h: "Impara i tuoi gusti",
-          p: "Da quello che chiedi, da quando rispondi «È questo» o «Non è questo», dai brani che tieni e che ascolti. Se vuoi, anche dalla tua libreria di Apple Music e dalla cronologia di ascolto. Quello che ha imparato puoi leggerlo e cancellarlo quando vuoi.",
-        },
-        {
-          h: "Canzoni vere, su Apple Music",
-          p: "Ogni proposta è un brano del catalogo di Apple Music: lo ascolti subito, lo tieni da parte, lo aggiungi alla tua libreria.",
-        },
-      ],
-    },
-    examples: {
-      title: "Cose che puoi scrivere",
-      intro: "Qualche inizio, e il tipo di risposta che ti aspetta.",
-      items: [
-        {
-          prompt: "Una sera d’estate che ricordo ancora, calda e un po’ amara",
-          result: "Canzoni che tengono insieme il caldo e la malinconia. Per prima, quella che ci va più vicino.",
-        },
-        {
-          prompt: "Qualcosa come Dreams dei Fleetwood Mac, ma più lento",
-          result: "Parte da un brano che conosci e si sposta nella direzione che gli indichi.",
-        },
-        {
-          prompt: "Pioggia sulla finestra, niente da fare",
-          result: "Musica per restare dove sei, senza fretta.",
-        },
-        {
-          prompt: "L’album Kind of Blue di Miles Davis",
-          result: "Quando sai già cosa vuoi, lo trova e basta. E non consuma richieste.",
+          scene: "slow",
+          lead: "Qualcosa come Dreams dei Fleetwood Mac,",
+          last: "ma più lento",
+          reading: "Stessa aria, metà della fretta.",
+          songs: [
+            { title: "Fade Into You", artist: "Mazzy Star" },
+            { title: "Space Song", artist: "Beach House" },
+            { title: "Harvest Moon", artist: "Neil Young" },
+          ],
         },
       ],
+      songsLabel: "Brani proposti",
+      dock: {
+        label: "Scrivi il tuo momento",
+        placeholder: "E il tuo?",
+        send: "Manda",
+        surprise: "Sorprendimi",
+        pause: "Ferma gli esempi",
+        play: "Riprendi gli esempi",
+      },
+      blank: "Che momento è?",
+      waiting: ["Mi rigiro le tue parole tra le mani.", "Seguo la sensazione, non il genere."],
+      reply: {
+        soon: "Bel momento. La sua canzone te la trovo io, appena arrivo su App Store.",
+        live: "Bel momento. La sua canzone ti aspetta nell’app.",
+      },
     },
-    screens: {
-      title: "Com’è fatta",
-      shots: [
-        {
+    wall: {
+      title: "Nessuno ha una playlist per questo.",
+      lines: [
+        "Tre ore di macchina e nessuno parla",
+        "Primo caffè dopo una notte in bianco",
+        "Ho rivisto casa dei nonni, vuota",
+        "Cucinare per uno, ma bene",
+        "L’ultima sera al mare",
+        "Le ho scritto e poi ho cancellato",
+        "Pulire casa come se arrivasse la regina",
+        "Quella canzone che ballava mio padre",
+        "Domenica, le sei di pomeriggio",
+        "Sono in ritardo e non mi importa",
+      ],
+      after: "Echoes una canzone la trova.",
+    },
+    story: [
+      {
+        h: "Non è lei? Dillo.",
+        p: "«Più lento.» «Senza voce.» «Altri così.» Echoes aggiusta il tiro e non si ripete.",
+        shot: {
+          file: "iphone-it-light-refinement",
+          alt: "Echoes su iPhone: la frase «Camminare da solo in città, di notte», le canzoni proposte e il campo per chiedere «Più lento, senza voce, altri così…».",
+        },
+      },
+      {
+        h: "Basta una foto.",
+        p: "La luce, il posto, i colori. La musica parte da lì.",
+        shot: {
+          file: "iphone-it-light-photo",
+          alt: "Echoes su iPhone: «Musica per questa foto», con Cherry-coloured Funk dei Cocteau Twins come prima proposta.",
+        },
+      },
+      {
+        h: "Sorprendimi.",
+        p: "Un tocco, zero parole. Arriva quello che non avevi chiesto.",
+        shot: {
+          file: "iphone-it-light-surprise",
+          alt: "Echoes su iPhone dopo un tocco su «Sorprendimi»: I’ll Be Seeing You di Billie Holiday e altri brani.",
+        },
+      },
+      {
+        h: "È questa.",
+        p: "Canzoni vere, su Apple Music. E più ascolti, più Echoes ti conosce.",
+        shot: {
           file: "iphone-it-light-player",
-          alt: "Il player di Echoes su iPhone: il brano Midnight City in ascolto, con i pulsanti «È questo» e «Non è questo» e, in alto, il momento da cui arriva.",
-          caption: "Mentre ascolti, dici se è la canzone giusta. Echoes ne tiene conto.",
+          alt: "Il player di Echoes su iPhone: Midnight City in ascolto, con i pulsanti «È questo» e «Non è questo».",
         },
-        {
-          file: "iphone-it-light-collection",
-          dark: "iphone-it-dark-collection-playing",
-          alt: "La Raccolta di Echoes su iPhone: nuovo momento, brani tenuti, ascoltati di recente, catalogo Apple Music e l’elenco dei momenti per data.",
-          caption: "La Raccolta: i tuoi momenti, in ordine di tempo.",
-        },
-        {
-          file: "iphone-it-light-kept",
-          alt: "L’elenco dei brani tenuti su iPhone: sotto ogni canzone, il momento da cui è arrivata.",
-          caption: "I brani che tieni, ognuno con il momento da cui è arrivato.",
-        },
-      ],
+      },
+    ],
+    price: {
+      word: "Gratis.",
+      body: "Dieci richieste al giorno. Un solo acquisto e smetti di contarle. Nessun abbonamento.",
     },
     privacy: {
-      title: "Le tue parole restano tue",
-      items: [
-        {
-          h: "Sul tuo dispositivo",
-          p: "Quello che scrivi viene interpretato da Apple Intelligence sul dispositivo. Anche le foto vengono lette lì, e non lo lasciano mai.",
-        },
-        {
-          h: "Per trovare la musica",
-          p: "Ad Apple Music arrivano nomi di artisti, titoli e parole chiave ricavati dalla richiesta. Quando c’è un testo da controllare, titoli, artisti e parole chiave vanno a LRCLIB, un archivio di testi libero e aperto. Se il tema di una canzone resta incerto, il tema e brevi riassunti dei brani possono passare da Apple Private Cloud Compute.",
-        },
-        {
-          h: "Nel tuo iCloud privato",
-          p: "Momenti, brani tenuti e gusti si sincronizzano fra i tuoi dispositivi. Non serve registrarsi: un account Echoes non esiste.",
-        },
-        {
-          h: "Solo se lo scegli",
-          p: "Conteggi di utilizzo per categoria e segnalazioni di errore. Partono soltanto se li attivi tu, e non contengono mai le tue parole, le foto, i brani o gli artisti.",
-        },
-      ],
-      link: "Leggi l’informativa sulla privacy",
-    },
-    pricing: {
-      title: "Dieci richieste al giorno, gratis. Un solo acquisto per non contarle più.",
-      body: [
-        "Echoes include 10 richieste al giorno interpretate da Apple Intelligence. Contano solo quelle che ti portano dei brani, e si rinnovano a mezzanotte. Cercare un titolo, un artista o un album preciso non le consuma.",
-        "Con un acquisto una tantum le richieste diventano illimitate. Nessun abbonamento: vale su iPhone, iPad e Mac con lo stesso account Apple. Il prezzo lo trovi su App Store.",
-      ],
-    },
-    requirements: {
-      title: "Cosa serve",
-      items: [
-        "iPhone, iPad, Mac o Apple Vision Pro con iOS, iPadOS, macOS o visionOS 26.4 o successivi.",
-        "Apple Intelligence attiva, per interpretare quello che scrivi. Senza, Echoes cerca per parole chiave e i risultati sono meno precisi.",
-        "Un abbonamento ad Apple Music per ascoltare i brani interi. Senza, senti le anteprime di 30 secondi.",
-        "iCloud, se vuoi ritrovare tutto sugli altri tuoi dispositivi.",
-      ],
+      title: "Le tue parole restano tue.",
+      body: "Quello che scrivi lo legge Apple Intelligence, sul tuo dispositivo. Le foto non escono mai da lì. E non c’è nessun account da creare.",
+      link: "Che cosa esce, e perché",
     },
     faq: {
-      title: "Domande",
+      title: "In breve",
       items: [
+        { q: "Quando esce?", a: "Presto. Appena è su App Store, il link compare qui." },
         {
-          q: "Quando esce?",
-          a: "Echoes è in arrivo su App Store. Una data ancora non c’è: appena l’app è disponibile, in questa pagina compare il link per scaricarla.",
+          q: "Cosa mi serve?",
+          a: "Un iPhone, iPad, Mac o Apple Vision Pro con sistema 26.4 o successivo e Apple Intelligence attiva. Senza, Echoes funziona lo stesso ma è meno preciso.",
         },
         {
-          q: "È gratis?",
-          a: "Sì: scaricarla non costa nulla e ogni giorno hai 10 richieste. Se vuoi toglierti il limite, c’è un solo acquisto, una volta sola. Niente abbonamenti.",
+          q: "Serve Apple Music?",
+          a: "Per i brani interi, sì. Senza abbonamento senti le anteprime di 30 secondi. Con Spotify non funziona.",
         },
         {
-          q: "Mi serve un abbonamento ad Apple Music?",
-          a: "Per ascoltare i brani interi, sì. Senza abbonamento Echoes funziona lo stesso e ti fa sentire le anteprime di 30 secondi.",
-        },
-        {
-          q: "Funziona con Spotify o altri servizi?",
-          a: "No. Echoes lavora con Apple Music.",
-        },
-        {
-          q: "Devo creare un account?",
-          a: "No. Non c’è nessuna registrazione. Se usi iCloud, momenti e brani tenuti si sincronizzano nel tuo spazio privato; altrimenti restano sul dispositivo.",
-        },
-        {
-          q: "Echoes ascolta la musica per scegliere?",
-          a: "No. Lavora su quello che scrivi, sulle informazioni del catalogo (stile, genere, anno) e, quando serve, sui testi. L’audio non viene analizzato.",
-        },
-        {
-          q: "Le proposte sono sempre giuste?",
-          a: "No, e non potrebbero esserlo: le interpreta un modello di intelligenza artificiale, che a volte capisce male. Per questo puoi rispondere «Non è questo» o spiegarti meglio: Echoes riprova, tenendo conto di quello che hai detto.",
-        },
-        {
-          q: "In che lingue è l’app?",
-          a: "In italiano e in inglese.",
-        },
-        {
-          q: "Dove finiscono i miei dati?",
-          a: "Quasi tutto resta sul tuo dispositivo e nel tuo iCloud privato. Il dettaglio è nell’[informativa sulla privacy](~/privacy/).",
+          q: "E se sbaglia canzone?",
+          a: "Capita: a leggere le tue parole è un’intelligenza artificiale. Rispondi «Non è questo» e riprova.",
         },
       ],
     },
     closing: {
       phrase: "Che momento è?",
-      body: "È la domanda che trovi sulla pagina bianca di Echoes. Il resto lo scrivi tu.",
+      body: "Per iPhone, iPad, Mac e Apple Vision Pro.",
     },
   },
 

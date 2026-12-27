@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { build as viteBuild, defineConfig, type Plugin } from "vite";
 
 const STYLES = "src/styles/site.css";
+const HOME_JS = "src/client/home.ts";
 const RENDER = "src/render.tsx";
 
 type RenderModule = typeof import("./src/render");
@@ -47,7 +48,7 @@ function staticSite(): Plugin {
         }
         try {
           const mod = (await server.ssrLoadModule(`/${RENDER}`)) as RenderModule;
-          const pages = mod.allPages({ css: [`/${STYLES}`] });
+          const pages = mod.allPages({ css: [`/${STYLES}`], homeJs: `/${HOME_JS}` });
           const missing = mod.missingFields();
           if (missing.join() !== warned) {
             warned = missing.join();
@@ -97,7 +98,7 @@ function staticSite(): Plugin {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, { file: string }>;
       const css = [`/${manifest[STYLES].file}`];
 
-      const pages = mod.allPages({ css });
+      const pages = mod.allPages({ css, homeJs: `/${manifest[HOME_JS].file}` });
       for (const page of pages) {
         const file = join(outDir, page.file);
         mkdirSync(dirname(file), { recursive: true });
@@ -120,6 +121,6 @@ export default defineConfig({
   preview: { port: 8080 },
   build: {
     manifest: true,
-    rollupOptions: { input: STYLES },
+    rollupOptions: { input: [STYLES, HOME_JS] },
   },
 });

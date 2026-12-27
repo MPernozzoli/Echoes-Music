@@ -8,14 +8,13 @@ export const en: Dictionary = {
   common: {
     skipToContent: "Skip to content",
     languageLabel: "Language",
-    comingSoon: "Coming soon to the App Store",
+    comingSoon: "Soon on the App Store",
     download: "Download on the App Store",
     comingSoonNote: "Echoes isn’t on the App Store yet. It’s on its way.",
     updated: "Last updated",
     missing: "to be completed: {field}",
-    nav: { feel: "How it feels", privacy: "Privacy", pricing: "Price", faq: "Questions" },
     footer: {
-      tagline: "Write what kind of moment it is. The song follows.",
+      examples: "The songs on this page are examples.",
       legalHeading: "Legal and support",
       trademark:
         "Apple, Apple Music, Apple Intelligence, iPhone, iPad, Mac, Apple Vision Pro, iCloud and App Store are trademarks of Apple Inc. Echoes Music is an independent app, not affiliated with or endorsed by Apple.",
@@ -43,163 +42,152 @@ export const en: Dictionary = {
         "Write a feeling, a memory, or add a photo. Echoes suggests real songs on Apple Music and refines them as you talk. For iPhone, iPad, Mac and Apple Vision Pro. Coming soon to the App Store.",
     },
     hero: {
-      name: "Echoes Music",
-      lede: "Like having a friend who’s obsessed with music: you say what’s on your mind, and they hand you the right song.",
-      phrase: { lead: "Walking alone through the city,", last: "at night" },
-      reading: "A steady pace, with softer synths as the streets empty out.",
-      songsLabel: "Songs suggested in the example",
-      songs: [
-        { title: "Midnight City", artist: "M83" },
-        { title: "Nightcall", artist: "Kavinsky" },
-        { title: "A Real Hero", artist: "College & Electric Youth" },
-        { title: "Space Song", artist: "Beach House" },
-        { title: "Intro", artist: "The xx" },
-      ],
-      note: "An example. The songs change with the words, and with who writes them.",
-    },
-    feel: {
-      title: "Write the way you’d talk to a friend",
-      items: [
+      title: "Write the moment. Echoes hands you the song.",
+      moments: [
         {
-          h: "Your own words are enough",
-          p: "A feeling, a memory, one particular evening. No genres, no right names to know: write what you’d say to someone who knows you well.",
+          scene: "night",
+          lead: "Walking alone through the city,",
+          last: "at night",
+          reading: "Steady pace, soft synths, streets emptying out.",
+          songs: [
+            { title: "Midnight City", artist: "M83" },
+            { title: "Nightcall", artist: "Kavinsky" },
+            { title: "A Real Hero", artist: "College & Electric Youth" },
+          ],
         },
         {
-          h: "Every conversation is a moment",
-          p: "Echoes remembers what it has already suggested and doesn’t repeat itself. Write “slower”, “no vocals”, “more like these” and it adjusts, without losing the thread.",
+          scene: "free",
+          lead: "I just",
+          last: "quit my job",
+          reading: "Windows down. You’ll want to sing this one.",
+          songs: [
+            { title: "Go Your Own Way", artist: "Fleetwood Mac" },
+            { title: "Freedom! ’90", artist: "George Michael" },
+            { title: "Born to Run", artist: "Bruce Springsteen" },
+          ],
         },
         {
-          h: "From a photo, too",
-          p: "Add a picture. Echoes looks at the scene, the light and the colours, and starts from there.",
+          scene: "rain",
+          lead: "Rain on the window,",
+          last: "nothing to do",
+          reading: "Let’s stay right here. No rush.",
+          songs: [
+            { title: "Blue in Green", artist: "Miles Davis" },
+            { title: "Lilac Wine", artist: "Jeff Buckley" },
+            { title: "Don’t Explain", artist: "Nina Simone" },
+          ],
         },
         {
-          h: "Surprise me",
-          p: "For when you don’t know what to write. One tap, and something you didn’t ask for turns up.",
+          scene: "summer",
+          lead: "A summer evening I still remember, warm and",
+          last: "a little bitter",
+          reading: "All of the warmth. Some of the ache.",
+          songs: [
+            { title: "Cherry-coloured Funk", artist: "Cocteau Twins" },
+            { title: "Apocalypse", artist: "Cigarettes After Sex" },
+            { title: "Myth", artist: "Beach House" },
+          ],
         },
         {
-          h: "It learns your taste",
-          p: "From what you ask, from answering “This is it” or “Not this”, from the songs you keep and play. If you like, from your Apple Music library and listening history too. You can read what it has learned, and clear it, whenever you want.",
-        },
-        {
-          h: "Real songs, on Apple Music",
-          p: "Every suggestion is a song in the Apple Music catalogue: play it straight away, keep it, add it to your library.",
-        },
-      ],
-    },
-    examples: {
-      title: "Things you can write",
-      intro: "A few ways to begin, and the kind of answer to expect.",
-      items: [
-        {
-          prompt: "A summer evening I still remember, warm and a little bitter",
-          result: "Songs that hold the warmth and the ache together. The closest one comes first.",
-        },
-        {
-          prompt: "Something like Dreams by Fleetwood Mac, but slower",
-          result: "It starts from a song you know and moves the way you point.",
-        },
-        {
-          prompt: "Rain on the window, nothing to do",
-          result: "Music for staying exactly where you are.",
-        },
-        {
-          prompt: "The album Kind of Blue by Miles Davis",
-          result: "When you already know what you want, it simply finds it. And it doesn’t use up a request.",
+          scene: "slow",
+          lead: "Something like Dreams by Fleetwood Mac,",
+          last: "but slower",
+          reading: "Same air, half the hurry.",
+          songs: [
+            { title: "Fade Into You", artist: "Mazzy Star" },
+            { title: "Space Song", artist: "Beach House" },
+            { title: "Harvest Moon", artist: "Neil Young" },
+          ],
         },
       ],
+      songsLabel: "Suggested songs",
+      dock: {
+        label: "Write your moment",
+        placeholder: "And yours?",
+        send: "Send",
+        surprise: "Surprise me",
+        pause: "Pause the examples",
+        play: "Resume the examples",
+      },
+      blank: "What kind of moment is it?",
+      waiting: ["Turning your words over.", "Following the feeling, not the genre."],
+      reply: {
+        soon: "Good one. I’ll find its song as soon as I’m on the App Store.",
+        live: "Good one. Its song is waiting in the app.",
+      },
     },
-    screens: {
-      title: "What it looks like",
-      shots: [
-        {
+    wall: {
+      title: "Nobody has a playlist for this.",
+      lines: [
+        "Three hours in the car and no one’s talking",
+        "First coffee after no sleep at all",
+        "Saw my grandparents’ house, empty",
+        "Cooking for one, but properly",
+        "Last night at the seaside",
+        "Wrote the text, then deleted it",
+        "Cleaning like royalty is coming",
+        "The song my dad used to dance to",
+        "Sunday, six in the evening",
+        "I’m late and I don’t care",
+      ],
+      after: "Echoes finds you a song.",
+    },
+    story: [
+      {
+        h: "Not the one? Say so.",
+        p: "“Slower.” “No vocals.” “More like these.” Echoes adjusts, and never repeats itself.",
+        shot: {
+          file: "iphone-en-light-result",
+          alt: "Echoes on iPhone: the words “Walking alone through the city, at night”, the suggested songs and a field for “Slower, no vocals, more like these…”.",
+        },
+      },
+      {
+        h: "No words? Surprise me.",
+        p: "One tap and you get what you didn’t ask for. Or add a photo, and the music starts from its light.",
+        shot: {
+          file: "iphone-en-light-blank",
+          alt: "The blank page of Echoes on iPhone: “What kind of moment is it?”, three examples, the photo button and “Surprise me”.",
+        },
+      },
+      {
+        h: "This is it.",
+        p: "Real songs, on Apple Music. The more you listen, the better Echoes knows you.",
+        shot: {
           file: "iphone-en-dark-player",
-          alt: "The Echoes player on iPhone: Midnight City playing, with “This is it” and “Not this” buttons and, at the top, the moment the song came from.",
-          caption: "While you listen, say whether it’s the right song. Echoes takes it in.",
+          alt: "The Echoes player on iPhone: Midnight City playing, with “This is it” and “Not this” buttons.",
         },
-      ],
+      },
+    ],
+    price: {
+      word: "Free.",
+      body: "Ten requests a day. One purchase and you stop counting. No subscription.",
     },
     privacy: {
-      title: "Your words stay yours",
-      items: [
-        {
-          h: "On your device",
-          p: "What you write is interpreted by Apple Intelligence on the device. Photos are read there too, and never leave it.",
-        },
-        {
-          h: "To find the music",
-          p: "Apple Music receives artist names, titles and keywords drawn from your request. When lyrics need checking, titles, artists and keywords go to LRCLIB, a free and open lyrics archive. When a song’s subject stays uncertain, the theme and short song summaries may go through Apple Private Cloud Compute.",
-        },
-        {
-          h: "In your private iCloud",
-          p: "Moments, kept songs and your taste sync between your devices. No sign-up: there is no such thing as an Echoes account.",
-        },
-        {
-          h: "Only if you choose",
-          p: "Usage counts by category, and crash reports. They are sent only if you turn them on, and never contain your words, photos, songs or artists.",
-        },
-      ],
-      link: "Read the privacy policy",
-    },
-    pricing: {
-      title: "Ten requests a day, free. One purchase to stop counting.",
-      body: [
-        "Echoes includes 10 requests a day interpreted by Apple Intelligence. Only the ones that bring you songs count, and they renew at midnight. Looking up a specific title, artist or album doesn’t use any.",
-        "A one-time purchase makes requests unlimited. No subscription: it works on iPhone, iPad and Mac with the same Apple Account. The price is shown on the App Store.",
-      ],
-    },
-    requirements: {
-      title: "What you need",
-      items: [
-        "An iPhone, iPad, Mac or Apple Vision Pro running iOS, iPadOS, macOS or visionOS 26.4 or later.",
-        "Apple Intelligence turned on, to interpret what you write. Without it, Echoes searches by keyword and results are less precise.",
-        "An Apple Music subscription to play songs in full. Without one, you hear 30-second previews.",
-        "iCloud, if you want everything on your other devices too.",
-      ],
+      title: "Your words stay yours.",
+      body: "What you write is read by Apple Intelligence, on your device. Photos never leave it. And there’s no account to create.",
+      link: "What does leave, and why",
     },
     faq: {
-      title: "Questions",
+      title: "In short",
       items: [
+        { q: "When is it out?", a: "Soon. The link appears here the moment it’s on the App Store." },
         {
-          q: "When is it out?",
-          a: "Echoes is coming to the App Store. There’s no date yet: once the app is available, the download link appears on this page.",
+          q: "What do I need?",
+          a: "An iPhone, iPad, Mac or Apple Vision Pro on system version 26.4 or later, with Apple Intelligence turned on. Without it Echoes still works, just less precisely.",
         },
         {
-          q: "Is it free?",
-          a: "Yes: it’s free to download and you get 10 requests every day. To remove the limit there is a single purchase, paid once. No subscriptions.",
+          q: "Do I need Apple Music?",
+          a: "For full songs, yes. Without a subscription you hear 30-second previews. It doesn’t work with Spotify.",
         },
         {
-          q: "Do I need an Apple Music subscription?",
-          a: "To play songs in full, yes. Without one Echoes still works and plays 30-second previews.",
-        },
-        {
-          q: "Does it work with Spotify or other services?",
-          a: "No. Echoes works with Apple Music.",
-        },
-        {
-          q: "Do I have to create an account?",
-          a: "No. There is nothing to sign up for. With iCloud, moments and kept songs sync in your private space; otherwise they stay on the device.",
-        },
-        {
-          q: "Does Echoes listen to the music to choose?",
-          a: "No. It works from what you write, from catalogue information (style, genre, year) and, when needed, from lyrics. The audio isn’t analysed.",
-        },
-        {
-          q: "Are the suggestions always right?",
-          a: "No, and they couldn’t be: they come from an AI model, which sometimes misreads you. That’s why you can answer “Not this” or explain yourself better. Echoes tries again, taking what you said into account.",
-        },
-        {
-          q: "Which languages is the app in?",
-          a: "English and Italian.",
-        },
-        {
-          q: "Where does my data go?",
-          a: "Almost all of it stays on your device and in your private iCloud. The details are in the [privacy policy](~/privacy/).",
+          q: "What if it gets the song wrong?",
+          a: "It happens: an AI is reading your words. Answer “Not this” and it tries again.",
         },
       ],
     },
     closing: {
-      phrase: "What kind of moment is it?",
-      body: "That’s the question on Echoes’ blank page. The rest is yours to write.",
+      phrase: "What’s your moment?",
+      body: "For iPhone, iPad, Mac and Apple Vision Pro.",
     },
   },
 

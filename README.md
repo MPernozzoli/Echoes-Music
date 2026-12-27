@@ -16,7 +16,8 @@ The old web app (Supabase, Spotify, Stripe) has been removed. The site has no ba
 ## The website
 
 Static HTML, generated at build time. No JavaScript framework reaches the browser: React is used only as the
-template language while building. No cookies, no trackers, no third-party requests.
+template language while building. The home page adds one small script (`src/client/`) for the animated hero and the
+scroll effects; without it, or with reduced motion, the page is complete and still. No cookies, no trackers, no third-party requests.
 
 ```sh
 npm install
@@ -35,6 +36,8 @@ npm run preview  # serve dist/ locally
 | `src/i18n/locales/*.ts` | All copy, one file per language (home, support, legal texts). |
 | `src/i18n/index.ts` | The list of languages. |
 | `src/components/`, `src/render.tsx` | Page templates, `<head>`, sitemap, redirects for old addresses. |
+| `src/client/home.ts` | The home page in motion: moments that write themselves, the visitor's own moment (never sent anywhere), scroll. |
+| `src/client/sky.ts` | The beating disc and its echo: colour and shape of every scene. Grounds are repeated in `site.css`. |
 | `src/styles/site.css` | The whole stylesheet. Colours and type follow `docs/design/direzione-design.md`. |
 | `public/` | Font (with its licence), icons, Open Graph images, app screenshots (`public/shots/`). |
 
@@ -65,4 +68,4 @@ without JavaScript. Old addresses of the web app (`/privacy`, `/terms`, `/pricin
 magick docs/design/screens/NAME.png -resize 840x -strip tmp.png && cwebp -q 82 tmp.png -o public/shots/NAME-840.webp
 ```
 
-Which screenshots each language shows is set in `home.screens.shots` of its locale file.
+Which screenshots each language shows is set in `home.story` of its locale file.

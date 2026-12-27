@@ -62,14 +62,6 @@ export function Layout({ locale, page, children }: { locale: Locale; page: PageI
         <a className="wordmark" href={home} aria-label={t.common.pages.home}>
           Echoes
         </a>
-        <nav aria-label={t.common.pages.home}>
-          <ul>
-            <li><a href={`${home}#feel`}>{t.common.nav.feel}</a></li>
-            <li><a href={`${home}#privacy`}>{t.common.nav.privacy}</a></li>
-            <li><a href={`${home}#pricing`}>{t.common.nav.pricing}</a></li>
-            <li><a href={`${home}#faq`}>{t.common.nav.faq}</a></li>
-          </ul>
-        </nav>
         <StoreAction t={t} />
         <LanguageSwitcher locale={locale} page={page} />
       </header>
@@ -90,8 +82,10 @@ export function Layout({ locale, page, children }: { locale: Locale; page: PageI
               </ul>
             </nav>
           </div>
-          <p className="small">{t.common.footer.tagline}</p>
-          <p className="small">{t.common.footer.trademark}</p>
+          <p className="small">
+            {page === "" && `${t.common.footer.examples} `}
+            {t.common.footer.trademark}
+          </p>
         </div>
       </footer>
     </>

@@ -1,40 +1,50 @@
+import type { CSSProperties } from "react";
+import { APP_STORE_URL } from "../config/site";
 import { locales, type Locale } from "../i18n";
 import type { Shot } from "../i18n/types";
+import { phraseMeasure } from "../lib/phrase";
 import { rich } from "../lib/rich";
 import { StoreAction, pagePath } from "./Layout";
 
+const css = (vars: Record<string, string | number>) => vars as CSSProperties;
+
 /** The signature: the last line repeats beneath itself, flatter and fainter each time. */
-export function Echo({ line }: { line: string }) {
+function Echo({ line }: { line: string }) {
   return (
     <span className="echo" aria-hidden="true">
-      <span>{line}</span>
-      <span>{line}</span>
-      <span>{line}</span>
+      {[0, 1, 2].map((i) => (
+        <span key={i}>{line}</span>
+      ))}
+    </span>
+  );
+}
+
+/** The app's "no more counting" headline: the echo that does not want to end. Unfolds with the scroll. */
+function LongEcho({ line, copies = 8 }: { line: string; copies?: number }) {
+  return (
+    <span className="echo long" aria-hidden="true">
+      {Array.from({ length: copies }, (_, i) => (
+        <span key={i} style={css({ "--s": (0.62 * 0.8 ** i).toFixed(3), "--o": (0.82 ** (i + 1)).toFixed(3), "--i": i })}>
+          {line}
+        </span>
+      ))}
     </span>
   );
 }
 
 /** A real screenshot of the app. Files live in public/shots as <file>-420.webp and <file>-840.webp. */
-function Screenshot({ shot, eager }: { shot: Shot; eager?: boolean }) {
-  const set = (f: string) => `/shots/${f}-420.webp 420w, /shots/${f}-840.webp 840w`;
-  const sizes = "(min-width: 56rem) 296px, 272px";
+function Phone({ shot }: { shot: Shot }) {
   return (
-    <figure className="shot">
-      <picture>
-        {shot.dark && <source media="(prefers-color-scheme: dark)" srcSet={set(shot.dark)} sizes={sizes} />}
-        <img
-          src={`/shots/${shot.file}-840.webp`}
-          srcSet={set(shot.file)}
-          sizes={sizes}
-          width={420}
-          height={913}
-          alt={shot.alt}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-        />
-      </picture>
-      <figcaption>{shot.caption}</figcaption>
-    </figure>
+    <img
+      src={`/shots/${shot.file}-840.webp`}
+      srcSet={`/shots/${shot.file}-420.webp 420w, /shots/${shot.file}-840.webp 840w`}
+      sizes="(min-width: 56rem) 360px, 290px"
+      width={420}
+      height={913}
+      alt={shot.alt}
+      loading="lazy"
+      decoding="async"
+    />
   );
 }
 
@@ -42,127 +52,164 @@ export function Home({ locale }: { locale: Locale }) {
   const t = locales[locale];
   const h = t.home;
   const ctx = { locale, t };
-  const [firstShot, ...moreShots] = h.screens.shots;
+  const first = h.hero.moments[0];
+  // Everything the browser script needs. It never fetches anything.
+  const data = {
+    moments: h.hero.moments,
+    blank: h.hero.blank,
+    waiting: h.hero.waiting,
+    reply: APP_STORE_URL ? h.hero.reply.live : h.hero.reply.soon,
+    pause: h.hero.dock.pause,
+    play: h.hero.dock.play,
+  };
   return (
     <>
-      <section className="wrap hero">
-        <div className="hero-main">
-          <h1>{h.hero.name}</h1>
-          <p className="lede">{h.hero.lede}</p>
-          <div className="hero-store">
-            <StoreAction t={t} />
-          </div>
-          <p className="phrase">
-            {h.hero.phrase.lead} <span className="last">{h.hero.phrase.last}</span>
-            <Echo line={h.hero.phrase.last} />
-          </p>
-          <p className="reading">{h.hero.reading}</p>
-          <ol className="songs" aria-label={h.hero.songsLabel}>
-            {h.hero.songs.map((s, i) => (
-              <li key={s.title} style={{ ["--i" as string]: i + 1 }}>
-                {s.title} <span>{s.artist}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="note" style={{ ["--i" as string]: h.hero.songs.length + 2 }}>
-            {h.hero.note}
-          </p>
-        </div>
-        {firstShot && <Screenshot shot={firstShot} eager />}
-      </section>
-
-      <section className="wrap section" id="feel">
-        <h2>{h.feel.title}</h2>
-        <div className="feel">
-          {h.feel.items.map((item) => (
-            <div key={item.h}>
-              <h3>{item.h}</h3>
-              <p>{item.p}</p>
+      <section className="hero" data-scene={first.scene} data-phase="songs">
+        <canvas className="sky" aria-hidden="true" />
+        <div className="wrap hero-grid">
+          <h1>{h.hero.title}</h1>
+          <div className="stage">
+            <p className="phrase" style={css({ "--n": phraseMeasure(first.lead, first.last) })}>
+              <span className="lead">{first.lead}</span> <span className="last">{first.last}</span>
+              <Echo line={first.last} />
+            </p>
+            <div className="answer">
+              <p className="waiting" aria-hidden="true">
+                <i className="mark">
+                  <b />
+                  <b />
+                  <b />
+                </i>
+                <span />
+              </p>
+              <p className="reading">{first.reading}</p>
+              <ol className="songs" aria-label={h.hero.songsLabel}>
+                {first.songs.map((s, i) => (
+                  <li key={s.title} style={css({ "--i": i })}>
+                    <b>{s.title}</b> <span>{s.artist}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
+          </div>
+          <div className="orb" aria-hidden="true" />
+          <form className="dock">
+            <label className="vh" htmlFor="moment">
+              {h.hero.dock.label}
+            </label>
+            <input
+              id="moment"
+              type="text"
+              maxLength={80}
+              autoComplete="off"
+              enterKeyHint="send"
+              placeholder={h.hero.dock.placeholder}
+            />
+            <button type="button" className="surprise">
+              {h.hero.dock.surprise}
+            </button>
+            <button type="submit" className="send" aria-label={h.hero.dock.send}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+              </svg>
+            </button>
+          </form>
+          <button type="button" className="pause" aria-label={h.hero.dock.pause}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path className="p1" d="M8 5v14M16 5v14" />
+              <path className="p2" d="M8 5l11 7-11 7z" />
+            </svg>
+          </button>
+          <p className="vh" role="status" />
         </div>
+        <script
+          type="application/json"
+          id="echoes-data"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+        />
       </section>
 
-      <section className="wrap section" id="examples">
-        <h2>{h.examples.title}</h2>
-        <p>{h.examples.intro}</p>
-        <ul className="examples">
-          {h.examples.items.map((item) => (
-            <li key={item.prompt}>
-              <p className="prompt">{item.prompt}</p>
-              <p className="result">{item.result}</p>
+      <section className="wall" id="feel">
+        <h2 className="wrap rise">{h.wall.title}</h2>
+        <ul>
+          {h.wall.lines.map((line, i) => (
+            <li key={line} style={css({ "--i": i })}>
+              {line}
             </li>
           ))}
         </ul>
+        <p className="wrap after rise">{h.wall.after}</p>
       </section>
 
-      {moreShots.length > 0 && (
-        <section className="wrap section" id="screens">
-          <h2>{h.screens.title}</h2>
-          <div className="shots">
-            {moreShots.map((shot) => (
-              <Screenshot shot={shot} key={shot.file} />
+      <section className="story" id="story" data-beat="0">
+        <div className="wrap story-grid">
+          <div className="beats">
+            {h.story.map((beat, i) => (
+              <article className="beat" key={beat.h} data-i={i}>
+                <div className="beat-text">
+                  <h2>{beat.h}</h2>
+                  <p>{beat.p}</p>
+                </div>
+                <div className="phone in-beat">
+                  <Phone shot={beat.shot} />
+                </div>
+              </article>
             ))}
           </div>
-        </section>
-      )}
+          <div className="pinned" aria-hidden="true">
+            <div className="phone">
+              {h.story.map((beat, i) => (
+                <div className="screen" key={beat.h} data-i={i}>
+                  <Phone shot={{ ...beat.shot, alt: "" }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <section className="band" id="privacy">
+      <section className="price" id="pricing" data-unfold="">
         <div className="wrap">
-          <h2>{h.privacy.title}</h2>
-          <dl className="facts">
-            {h.privacy.items.map((item) => (
-              <div key={item.h}>
-                <dt>{item.h}</dt>
-                <dd>{item.p}</dd>
-              </div>
-            ))}
-          </dl>
-          <a className="more" href={pagePath(locale, "privacy")}>
-            {h.privacy.link}
-          </a>
+          <h2 className="phrase">
+            <span className="last">{h.price.word}</span>
+            <LongEcho line={h.price.word} copies={6} />
+          </h2>
+          <p className="rise">{h.price.body}</p>
         </div>
       </section>
 
-      <section className="wrap section pricing" id="pricing">
-        <h2>{h.pricing.title}</h2>
-        <div className="cols">
-          {h.pricing.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+      <section className="calm">
+        <div className="wrap calm-grid">
+          <div id="privacy">
+            <h2 className="rise">{h.privacy.title}</h2>
+            <p>{h.privacy.body}</p>
+            <a href={pagePath(locale, "privacy")}>{h.privacy.link}</a>
+          </div>
+          <div id="faq">
+            <h2 className="vh">{h.faq.title}</h2>
+            <div className="faq">
+              {h.faq.items.map((item) => (
+                <details key={item.q} name="faq">
+                  <summary>{item.q}</summary>
+                  <p>{rich(item.a, ctx)}</p>
+                </details>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="wrap section" id="requirements">
-        <h2>{h.requirements.title}</h2>
-        <ul className="needs">
-          {h.requirements.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section" id="faq">
-        <h2>{h.faq.title}</h2>
-        <div className="faq">
-          {h.faq.items.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <div>
-                <p>{rich(item.a, ctx)}</p>
-              </div>
-            </details>
-          ))}
+      <section className="closing" data-scene="night" data-unfold="">
+        <canvas className="sky" aria-hidden="true" />
+        <div className="wrap">
+          <p className="phrase" style={css({ "--n": h.closing.phrase.length })}>
+            <span className="last">{h.closing.phrase}</span>
+            <LongEcho line={h.closing.phrase} copies={4} />
+          </p>
+          <StoreAction t={t} />
+          <p className="devices">{h.closing.body}</p>
         </div>
-      </section>
-
-      <section className="wrap closing">
-        <p className="phrase">
-          <span className="last">{h.closing.phrase}</span>
-          <Echo line={h.closing.phrase} />
-        </p>
-        <p>{h.closing.body}</p>
-        <StoreAction t={t} />
+        <div className="orb" aria-hidden="true" />
       </section>
     </>
   );

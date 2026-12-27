@@ -30,10 +30,20 @@ export interface LegalDoc {
 export interface Shot {
   /** File name without size and extension, in public/shots/. */
   file: string;
-  /** Optional variant shown when the visitor's system is in dark mode. */
-  dark?: string;
   alt: string;
-  caption: string;
+}
+
+/** The colour and the shape a moment takes in the hero. Defined in src/client/sky.ts and site.css. */
+export type SceneId = "night" | "summer" | "rain" | "slow" | "free";
+
+/** One moment played in the hero. Only `last` gets the echo and never wraps: keep it under 18 characters. */
+export interface Moment {
+  scene: SceneId;
+  lead: string;
+  last: string;
+  /** What the friend says when handing over the songs. */
+  reading: string;
+  songs: { title: string; artist: string }[];
 }
 
 export interface Dictionary {
@@ -53,9 +63,8 @@ export interface Dictionary {
     updated: string;
     /** Label of the marker shown where an owner fact is still empty. {field} is replaced. */
     missing: string;
-    nav: { feel: string; privacy: string; pricing: string; faq: string };
     footer: {
-      tagline: string;
+      examples: string;
       legalHeading: string;
       trademark: string;
     };
@@ -74,50 +83,23 @@ export interface Dictionary {
   home: {
     meta: { title: string; description: string };
     hero: {
-      name: string;
-      lede: string;
-      /** The example phrase. Only `last` gets the echo, so keep it short: it never wraps. */
-      phrase: { lead: string; last: string };
-      reading: string;
+      title: string;
+      moments: Moment[];
       songsLabel: string;
-      songs: { title: string; artist: string }[];
-      note: string;
+      dock: { label: string; placeholder: string; send: string; surprise: string; pause: string; play: string };
+      /** Shown on the page while the visitor's field is empty. */
+      blank: string;
+      /** Waiting lines, the same the app says. */
+      waiting: string[];
+      /** The answer to what a visitor writes: the site cannot search, so it says where the song is. */
+      reply: { soon: string; live: string };
     };
-    feel: {
-      title: string;
-      items: { h: string; p: string }[];
-    };
-    examples: {
-      title: string;
-      intro: string;
-      items: { prompt: string; result: string }[];
-    };
-    screens: {
-      title: string;
-      shots: Shot[];
-    };
-    privacy: {
-      title: string;
-      items: { h: string; p: string }[];
-      link: string;
-    };
-    pricing: {
-      title: string;
-      body: string[];
-    };
-    requirements: {
-      title: string;
-      items: string[];
-    };
-    faq: {
-      title: string;
-      items: { q: string; a: Rich }[];
-    };
-    closing: {
-      /** Short headline that gets the echo. */
-      phrase: string;
-      body: string;
-    };
+    wall: { title: string; lines: string[]; after: string };
+    story: { h: string; p: string; shot: Shot }[];
+    price: { word: string; body: string };
+    privacy: { title: string; body: string; link: string };
+    faq: { title: string; items: { q: string; a: Rich }[] };
+    closing: { phrase: string; body: string };
   };
 
   support: {
