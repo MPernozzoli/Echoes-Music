@@ -167,7 +167,7 @@ function Document({ head, assets, children }: { head: Head; assets: Assets; chil
             <link
               rel="alternate"
               hrefLang="x-default"
-              href={page === "" ? `${SITE_URL}/` : abs(pagePath(defaultLocale, page))}
+              href={abs(pagePath(defaultLocale, page))}
             />
           </>
         ) : (
@@ -318,7 +318,7 @@ export function extraFiles(): { file: string; content: string }[] {
         const alternates = localeCodes
           .map((c) => `    <xhtml:link rel="alternate" hreflang="${locales[c].lang}" href="${abs(pagePath(c, page))}"/>`)
           .concat(
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${page === "" ? `${SITE_URL}/` : abs(pagePath(defaultLocale, page))}"/>`,
+            `    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(pagePath(defaultLocale, page))}"/>`,
           )
           .join("\n");
         return `  <url>\n    <loc>${abs(pagePath(locale, page))}</loc>\n    <lastmod>${LEGAL_UPDATED}</lastmod>\n${alternates}\n  </url>`;

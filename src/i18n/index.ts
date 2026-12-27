@@ -11,7 +11,7 @@ export const locales = { it, en } satisfies Record<string, Dictionary>;
 
 export type Locale = keyof typeof locales;
 
-/** Served at "/" to visitors without JavaScript, and the x-default for crawlers. */
+/** Served at "/" to visitors without JavaScript. Its own address (/en/) is the canonical and the x-default for crawlers. */
 export const defaultLocale: Locale = "en";
 
 export const localeCodes = Object.keys(locales) as Locale[];

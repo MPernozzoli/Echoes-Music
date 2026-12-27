@@ -39,7 +39,7 @@ export const en: Dictionary = {
     meta: {
       title: "Echoes Music: write the moment, get the song that fits",
       description:
-        "Write a feeling, a memory, or add a photo. Echoes suggests real songs on Apple Music and refines them as you talk. For iPhone, iPad, Mac and Apple Vision Pro. Coming soon to the App Store.",
+        "Write a feeling or add a photo: Echoes finds real songs on Apple Music. For iPhone, iPad, Mac and Apple Vision Pro. Coming soon to the App Store.",
     },
     hero: {
       title: "Write the moment. Echoes hands you the song.",
