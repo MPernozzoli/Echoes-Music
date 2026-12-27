@@ -154,7 +154,7 @@ export const it: Dictionary = {
         p: "Un tocco, zero parole.\nArriva quello che non avevi chiesto.",
         shot: {
           file: "iphone-it-light-surprise",
-          alt: "Echoes su iPhone dopo un tocco su «Sorprendimi»: I’ll Be Seeing You di Billie Holiday e altri brani.",
+          alt: "Echoes su iPhone dopo un tocco su «Sorprendimi»: Psycho Killer dei Talking Heads, Spellbound di Siouxsie & The Banshees e altri brani.",
         },
       },
       {

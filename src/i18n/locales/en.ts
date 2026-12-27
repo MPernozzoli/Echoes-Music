@@ -145,8 +145,8 @@ export const en: Dictionary = {
         h: "No words? Surprise me.",
         p: "One tap and you get what you didn’t ask for.\nOr add a photo, and the music starts from its light.",
         shot: {
-          file: "iphone-en-light-blank",
-          alt: "The blank page of Echoes on iPhone: “What kind of moment is it?”, three examples, the photo button and “Surprise me”.",
+          file: "iphone-en-light-surprise",
+          alt: "Echoes on iPhone after a tap on “Surprise me”: The Truth by The Spill Canvas, Nocturne by Wild Nothing and more songs.",
         },
       },
       {
