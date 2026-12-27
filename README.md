@@ -1,180 +1,68 @@
-# Echoes Music for the Soul
+# Echoes Music
 
-Echoes e una web app orientata alla scoperta musicale assistita da AI. L'utente descrive un umore, un ricordo, un'immagine o un'intenzione musicale e il sistema restituisce brani suggeriti, profilo emotivo, narrazione testuale e strumenti per salvare i risultati nelle proprie librerie streaming.
+Echoes Music is a native app for iPhone, iPad, Mac and Apple Vision Pro: you write a feeling, a memory or a moment
+(or add a photo) and it suggests real songs on Apple Music.
 
-Il repository contiene anche una companion app iOS SwiftUI e il backend serverless su Supabase.
+This repository holds two things:
 
-## Cosa fa il progetto
+| Folder | What it is |
+|---|---|
+| `Echoes Music/` | The app (SwiftUI, Xcode project). The product. |
+| `src/`, `public/`, `vite.config.ts` | The showcase website published at **echoesmusic.it**: home page, legal pages, support. |
+| `docs/` | Design direction, app screenshots, the App Store Connect notes (`docs/app-store-connect.md`), site screenshots (`docs/site/`). |
 
-- Ricerca musicale conversazionale da prompt testuale o immagine.
-- Modalita "I'm Feeling Lucky" per ricevere suggerimenti immediati.
-- Gestione conversazioni, cronologia, preferiti e insight personali.
-- Integrazione con Spotify e Apple Music.
-- Acquisto piani e token tramite Stripe.
-- Modalita BYO AI key per usare una chiave OpenAI personale.
-- Esperienza web React/Vite e app iOS in `Echoes Music/`.
+The old web app (Supabase, Spotify, Stripe) has been removed. The site has no backend, no accounts and no environment variables.
 
-## Stack
+## The website
 
-- Frontend web: React 18, TypeScript, Vite, React Router.
-- UI: Tailwind CSS, Radix UI, shadcn-style components, Sonner.
-- Data fetching/state: TanStack Query, context providers custom.
-- Backend: Supabase Auth, Database, Edge Functions, migrations SQL.
-- Pagamenti: Stripe Checkout + Customer Portal + webhook.
-- Streaming music: Spotify Web API e Apple Music / MusicKit.
-- i18n: i18next.
-- Test: Vitest, Testing Library, Playwright configurato.
+Static HTML, generated at build time. No JavaScript framework reaches the browser: React is used only as the
+template language while building. No cookies, no trackers, no third-party requests.
 
-## Struttura del repository
-
-```text
-.
-├── src/                    # frontend web
-├── supabase/
-│   ├── functions/          # edge functions
-│   └── migrations/         # schema e policy SQL
-├── Echoes Music/           # app iOS SwiftUI
-├── public/
-└── package.json
-```
-
-Punti di ingresso principali:
-
-- `src/App.tsx`: routing e provider principali dell'app web.
-- `src/pages/Landing.tsx`: homepage e ingresso alla ricerca.
-- `src/pages/Chat.tsx`: esperienza conversazionale principale.
-- `supabase/functions/music-search/index.ts`: orchestrazione AI + ricerca musicale.
-
-## Routing web principale
-
-- `/` landing page
-- `/chat` ricerca e conversazione
-- `/history` cronologia
-- `/favorites` preferiti
-- `/insights` insight utente
-- `/profile` profilo, impostazioni, streaming e AI
-- `/pricing`, `/pricing/plan`, `/pricing/tokens` monetizzazione
-- `/auth`, `/auth/callback`, `/spotify-callback` autenticazione e callback
-
-## Requisiti
-
-- Node.js 18+ consigliato
-- npm oppure Bun
-- progetto Supabase configurato
-- account Stripe per checkout e webhook
-- credenziali Spotify API
-- credenziali Apple Music / MusicKit
-- credenziali YouTube Data API per risultati YouTube Music opzionali
-
-## Avvio locale
-
-1. Installa le dipendenze:
-
-```bash
+```sh
 npm install
+npm run dev      # http://localhost:8080 — pages are rendered on each request
+npm run build    # type-check, then write the whole site to dist/
+npm run check    # verify dist/: links, hreflang, sitemap, no third-party resources
+npm run preview  # serve dist/ locally
 ```
 
-oppure:
+### Where things are
 
-```bash
-bun install
+| File | Purpose |
+|---|---|
+| `src/config/site.ts` | Site URL, **`APP_STORE_URL`**, Search Console tag, date of the legal texts. |
+| `src/config/owner.ts` | Who publishes Echoes: legal name, address, VAT, e-mails, hosting provider. Empty fields are flagged on the pages and listed by the build. |
+| `src/i18n/locales/*.ts` | All copy, one file per language (home, support, legal texts). |
+| `src/i18n/index.ts` | The list of languages. |
+| `src/components/`, `src/render.tsx` | Page templates, `<head>`, sitemap, redirects for old addresses. |
+| `src/styles/site.css` | The whole stylesheet. Colours and type follow `docs/design/direzione-design.md`. |
+| `public/` | Font (with its licence), icons, Open Graph images, app screenshots (`public/shots/`). |
+
+### When the app is on the App Store
+
+Paste its link into `APP_STORE_URL` in `src/config/site.ts`. Every "coming soon" notice becomes a download button
+and the structured data gains the link. Then update the "When is it out?" answer in each locale file.
+
+### Adding a language
+
+1. Copy `src/i18n/locales/en.ts` to, say, `fr.ts`, rename the export and translate it. TypeScript reports any missing key.
+2. Add it to `locales` in `src/i18n/index.ts`.
+
+Routes (`/fr/…`), the language switcher, hreflang, the sitemap and the browser-language redirect on `/` all follow.
+Optional: add `public/og-fr.png` (1200×630) and localised screenshots in `public/shots/`.
+
+### URLs
+
+Every page lives under its language: `/it/`, `/it/privacy/`, `/en/support/`, …
+`/` sends browsers to their language (the choice made with the switcher wins) and serves the English page to anything
+without JavaScript. Old addresses of the web app (`/privacy`, `/terms`, `/pricing`, `/chat`, `/fr`, …) are small redirect pages.
+
+### Screenshots
+
+`public/shots/<name>-420.webp` and `-840.webp`, made from `docs/design/screens/`:
+
+```sh
+magick docs/design/screens/NAME.png -resize 840x -strip tmp.png && cwebp -q 82 tmp.png -o public/shots/NAME-840.webp
 ```
 
-2. Crea il file `.env` per il frontend con almeno:
-
-```env
-VITE_SUPABASE_PROJECT_ID=your-project-id
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key
-VITE_SPOTIFY_REDIRECT_URI=https://echoesmusic.it/spotify-callback
-```
-
-3. Avvia il frontend:
-
-```bash
-npm run dev
-```
-
-4. Build di produzione:
-
-```bash
-npm run build
-```
-
-## Variabili ambiente backend
-
-Le Edge Functions usano variabili Supabase lato server. In base al codice attuale, le principali sono:
-
-```env
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-
-STRIPE_SECRET_KEY=
-
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-SPOTIFY_REDIRECT_URI=https://echoesmusic.it/spotify-callback
-
-APPLE_MUSIC_PRIVATE_KEY=
-APPLE_MUSIC_KEY_ID=
-APPLE_MUSIC_TEAM_ID=
-
-YOUTUBE_DATA_API_KEY=
-
-LOVABLE_API_KEY=
-
-BYO_AI_ENCRYPTION_KEY=
-BYO_OPENAI_MODEL=gpt-4o-mini
-BYO_OPENAI_VISION_MODEL=gpt-4o-mini
-```
-
-Nota:
-
-- `LOVABLE_API_KEY` viene usata per la modalita AI gestita.
-- `BYO_*` serve per la modalita "bring your own OpenAI key".
-- Le credenziali Apple Music sono richieste sia per token generation sia per operazioni libreria.
-- `YOUTUBE_DATA_API_KEY` abilita YouTube Music come provider di ricerca best-effort tramite YouTube Data API; in alternativa e supportata anche `YOUTUBE_MUSIC_API_KEY`.
-- `SPOTIFY_REDIRECT_URI` e `VITE_SPOTIFY_REDIRECT_URI` devono coincidere con uno degli URI registrati nella Spotify Developer Dashboard: `https://echoesmusic.it/spotify-callback`.
-- Per test locali Spotify richiede un loopback esplicito: usa `http://127.0.0.1:8080/spotify-callback`, non `http://localhost:8080/spotify-callback`.
-
-## Edge Functions presenti
-
-- `music-search`: ricerca musicale, inferenza AI, quota anonima, supporto BYO key.
-- `spotify-auth`: OAuth Spotify.
-- `apple-music-token`: generazione developer token Apple Music.
-- `apple-music-library`: operazioni su playlist/libreria Apple Music.
-- `create-checkout`: creazione sessione Stripe Checkout.
-- `check-subscription`: verifica stato abbonamento.
-- `customer-portal`: accesso al portale cliente Stripe.
-- `stripe-webhook`: sincronizzazione eventi di billing.
-- `byo-ai-settings`: gestione impostazioni AI personalizzate.
-
-## Script utili
-
-```bash
-npm run dev
-npm run build
-npm run build:dev
-npm run lint
-npm run preview
-npm run test
-npm run test:watch
-```
-
-## App iOS
-
-La cartella `Echoes Music/` contiene un'app SwiftUI con modelli, storage locale e integrazione Supabase. Apri `Echoes Music/Echoes Music.xcodeproj` in Xcode per eseguirla.
-
-## Stato attuale del repository
-
-- Il `README` originale era un placeholder Lovable.
-- Nel repo convivono frontend web, backend Supabase e client iOS.
-- E presente una configurazione `.env` locale, ma non va considerata documentazione definitiva: per setup e deploy usa valori dedicati al tuo ambiente.
-
-## Prossimi miglioramenti consigliati
-
-- Aggiungere un file `.env.example` senza segreti.
-- Documentare schema database e policy Supabase.
-- Elencare il flusso di onboarding Spotify / Apple Music.
-- Descrivere la strategia token / piani Stripe lato prodotto.
+Which screenshots each language shows is set in `home.screens.shots` of its locale file.

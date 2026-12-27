@@ -1,0 +1,852 @@
+/*
+ * Echoes Music — showcase site.
+ * Tokens mirror the app (Echoes Music/Echoes Music/Assets.xcassets/*.colorset and
+ * docs/design/direzione-design.md): cold blue-grey ground, night-blue ink, one ember light.
+ * No gradients. The display face is only for a person's words and for headlines.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: #e8ebf0;
+  --raised: #f6f7fa;
+  --sunken: #d9dee7;
+  --ink: #171c30;
+  --ink2: #474e65;
+  --ink3: #5a627a;
+  --line: #bfc6d3;
+  --edge: #7a8297;
+  --glow: #a83a2c;
+  --on-glow: #ffffff;
+
+  --display: "Bricolage Grotesque", ui-rounded, "SF Pro Display", system-ui, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+
+  --page: clamp(1.25rem, 4.5vw, 3rem);
+  --gap-section: clamp(4.5rem, 11vw, 8.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #141a33;
+    --raised: #1f2747;
+    --sunken: #0e1328;
+    --ink: #eef0f6;
+    --ink2: #b6bdd3;
+    --ink3: #969eb9;
+    --line: #343d63;
+    --edge: #747da0;
+    --glow: #ff9a70;
+    --on-glow: #171c30;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--edge);
+}
+
+a:hover {
+  text-decoration-color: var(--glow);
+}
+
+:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--page);
+}
+
+.skip {
+  position: absolute;
+  left: var(--page);
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--ground);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  padding-block: 1.1rem;
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.top nav ul {
+  display: none;
+  gap: 1.5rem;
+}
+
+.top nav a,
+.langs a {
+  text-decoration: none;
+  font-size: 0.95rem;
+  color: var(--ink2);
+  padding-block: 0.6rem;
+}
+
+.top nav a:hover,
+.langs a:hover {
+  color: var(--ink);
+}
+
+.langs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.langs a,
+.langs span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.langs span {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--glow);
+}
+
+@media (min-width: 56rem) {
+  .top nav ul {
+    display: flex;
+  }
+}
+
+/* The honest state: coming soon. Becomes .cta when APP_STORE_URL is set. */
+.soon,
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.soon {
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+
+.soon::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--glow);
+}
+
+.cta {
+  background: var(--glow);
+  color: var(--on-glow);
+  text-decoration: none;
+}
+
+.cta:hover {
+  filter: brightness(1.08);
+}
+
+.top .soon,
+.top .cta {
+  display: none;
+}
+
+/* On narrow screens the header has no room for it, so it sits under the lede. */
+.hero-store {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 30rem) {
+  .hero-store {
+    display: none;
+  }
+
+  .top .soon,
+  .top .cta {
+    display: inline-flex;
+    font-size: 0.875rem;
+    min-height: 2.5rem;
+  }
+}
+
+/* ---------- The echo ---------- */
+
+.phrase {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+  --lh: 1.03em;
+  text-wrap: balance;
+}
+
+.phrase .last,
+.echo span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Three copies of the last line, flatter and fainter each time. Width never changes. */
+.echo {
+  display: block;
+  color: var(--glow);
+  padding-top: 0.03em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.echo span {
+  height: calc(var(--lh) * var(--s));
+  transform: scaleY(var(--s));
+  transform-origin: 0 0;
+  opacity: var(--o);
+}
+
+.echo span:nth-child(1) {
+  --s: 0.62;
+  --o: 0.6;
+}
+
+.echo span:nth-child(2) {
+  --s: 0.38;
+  --o: 0.34;
+}
+
+.echo span:nth-child(3) {
+  --s: 0.23;
+  --o: 0.19;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding-top: clamp(1.5rem, 5vw, 3.5rem);
+  display: grid;
+  gap: 3.5rem;
+}
+
+.hero-main {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.hero h1 {
+  font-family: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink3);
+}
+
+.lede {
+  margin-top: 0.4rem;
+  max-width: 33ch;
+  font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--ink2);
+}
+
+.hero .phrase {
+  margin-top: clamp(2.5rem, 7vw, 4.25rem);
+  font-size: clamp(2.25rem, 10.4cqi, 5.75rem);
+}
+
+.reading {
+  margin-top: 1.4rem;
+  max-width: 36ch;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+
+.songs {
+  margin-top: 1.9rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.songs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.songs span {
+  color: var(--ink2);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+/* Decay as layout: the first song is the largest, the rest step down. */
+.songs li:nth-child(1) {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.2rem;
+}
+
+.songs li:nth-child(2) {
+  font-size: 1.25rem;
+}
+
+.songs li:nth-child(3) {
+  font-size: 1.1rem;
+}
+
+.note {
+  margin-top: 1.75rem;
+  font-size: 0.9rem;
+  color: var(--ink3);
+}
+
+.shot img {
+  width: 100%;
+  border-radius: 13% / 6%;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+}
+
+.shot figcaption {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink3);
+}
+
+.hero .shot {
+  max-width: 17rem;
+}
+
+@media (min-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
+    gap: clamp(3rem, 7vw, 6rem);
+    align-items: end;
+  }
+
+  .hero .shot {
+    max-width: none;
+  }
+}
+
+/* One orchestrated moment: the phrase is "sent", its echo unfolds, the songs arrive where it fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .echo span {
+    animation: echo 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero .echo span:nth-child(1) {
+    animation-delay: 0.35s;
+  }
+
+  .hero .echo span:nth-child(2) {
+    animation-delay: 0.55s;
+  }
+
+  .hero .echo span:nth-child(3) {
+    animation-delay: 0.75s;
+  }
+
+  .hero .reading,
+  .hero .songs li,
+  .hero .note {
+    animation: arrive 0.6s ease-out both;
+    animation-delay: calc(1.15s + var(--i, 0) * 0.09s);
+  }
+
+  @keyframes echo {
+    from {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding-top: var(--gap-section);
+}
+
+.section > h2,
+.band h2,
+.doc h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.section > h2,
+.band h2 {
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  max-width: 20ch;
+}
+
+.section > h2 + p {
+  margin-top: 0.9rem;
+  color: var(--ink2);
+  max-width: 50ch;
+}
+
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-variation-settings: "opsz" 24;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* How it feels */
+.feel {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  display: grid;
+  gap: 2.4rem clamp(2.5rem, 7vw, 6rem);
+}
+
+.feel p {
+  margin-top: 0.45rem;
+  color: var(--ink2);
+  max-width: 44ch;
+}
+
+@media (min-width: 46rem) {
+  .feel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Examples: prompts set as a person's words, decaying in size like results do. */
+.examples {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  display: grid;
+  gap: clamp(1.9rem, 4vw, 2.75rem);
+}
+
+.examples .prompt {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-size: max(1.2rem, calc(clamp(1.55rem, 4.4vw, 2.9rem) * var(--k, 1)));
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.examples li:nth-child(2) {
+  --k: 0.84;
+}
+
+.examples li:nth-child(3) {
+  --k: 0.72;
+}
+
+.examples li:nth-child(n + 4) {
+  --k: 0.62;
+}
+
+.examples .result {
+  margin-top: 0.55rem;
+  color: var(--ink2);
+  max-width: 46ch;
+}
+
+/* Screens */
+.shots {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 17rem));
+  gap: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* Privacy band */
+.band {
+  margin-top: var(--gap-section);
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+  background: var(--raised);
+}
+
+.facts {
+  margin-top: clamp(2.25rem, 5vw, 3.25rem);
+  display: grid;
+  gap: 2rem clamp(2.5rem, 7vw, 6rem);
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin-top: 0.3rem;
+  color: var(--ink2);
+  max-width: 46ch;
+}
+
+@media (min-width: 46rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.more {
+  display: inline-block;
+  margin-top: 2.5rem;
+  font-weight: 500;
+}
+
+/* Pricing */
+.pricing > h2 {
+  max-width: 17ch;
+}
+
+.pricing .cols {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.25rem clamp(2.5rem, 7vw, 6rem);
+  color: var(--ink2);
+}
+
+.pricing .cols p {
+  max-width: 46ch;
+}
+
+@media (min-width: 46rem) {
+  .pricing .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Requirements */
+.needs {
+  margin-top: 1.75rem;
+  max-width: 46rem;
+  border-top: 1px solid var(--line);
+}
+
+.needs li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink2);
+}
+
+/* FAQ */
+.faq {
+  margin-top: 1.75rem;
+  max-width: 46rem;
+  border-top: 1px solid var(--line);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 3.5rem;
+  padding-block: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.3rem;
+  border-right: 2px solid var(--ink3);
+  border-bottom: 2px solid var(--ink3);
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+
+.faq details[open] summary::after {
+  transform: translateY(0.15rem) rotate(-135deg);
+}
+
+.faq details > div {
+  padding-bottom: 1.25rem;
+  color: var(--ink2);
+  max-width: 52ch;
+}
+
+.faq details > div > * + * {
+  margin-top: 0.75rem;
+}
+
+/* Closing */
+.closing {
+  padding-top: var(--gap-section);
+  padding-bottom: clamp(3rem, 8vw, 5.5rem);
+}
+
+.closing .phrase {
+  font-size: clamp(1.7rem, 6.1vw, 4.5rem);
+}
+
+.closing p:not(.phrase) {
+  margin-top: 1.25rem;
+  color: var(--ink2);
+  max-width: 40ch;
+}
+
+.closing .soon,
+.closing .cta {
+  margin-top: 1.75rem;
+}
+
+/* ---------- Documents (legal, support) ---------- */
+
+.doc {
+  max-width: 44rem;
+  padding-top: clamp(2rem, 6vw, 4rem);
+  padding-bottom: clamp(3rem, 8vw, 5.5rem);
+}
+
+.doc h1 {
+  font-size: clamp(2.1rem, 6vw, 3.4rem);
+}
+
+.doc .updated {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--ink3);
+}
+
+.doc .intro {
+  margin-top: 1.75rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.doc h2 {
+  margin-top: 2.9rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-variation-settings: "opsz" 24;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.doc h3 {
+  margin-top: 2rem;
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.doc p,
+.doc ul {
+  margin-top: 0.9rem;
+}
+
+.doc section p,
+.doc section li {
+  color: var(--ink2);
+}
+
+.doc strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.doc ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.doc li + li {
+  margin-top: 0.55rem;
+}
+
+.doc li::marker {
+  color: var(--edge);
+}
+
+/* An owner fact that is still empty in src/config/owner.ts. Meant to be impossible to miss. */
+mark.missing {
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  background: var(--glow);
+  color: var(--on-glow);
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+/* ---------- Footer ---------- */
+
+.foot {
+  margin-top: clamp(2rem, 6vw, 4rem);
+  padding-block: 2.5rem 3rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--ink3);
+}
+
+.foot .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+}
+
+.foot .wordmark {
+  font-size: 1.2rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+}
+
+.foot ul a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.foot ul a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.foot .small {
+  margin-top: 1.5rem;
+  max-width: 70ch;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
