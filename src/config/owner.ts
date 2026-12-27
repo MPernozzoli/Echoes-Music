@@ -22,7 +22,7 @@ export const OWNER = {
   /** Certified e-mail (PEC), if you want it in the legal notice. Optional: leave "" to omit the line. */
   pec: "",
   /** Company that hosts this website (name and country), e.g. "Vercel Inc. (USA)". */
-  hostingProvider: "Lovable",
+  hostingProvider: "Vercel Inc. (USA)",
   /** How long the opt-in usage counts are kept on the server, as a phrase, e.g. "24 mesi" / "24 months". */
   analyticsRetention: { it: "90 giorni", en: "90 days" },
 } as const;
