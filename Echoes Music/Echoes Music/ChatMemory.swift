@@ -199,6 +199,24 @@ struct FeedbackSteering: Sendable {
     var avoided: Set<String> = []
     /// Already familiar artists a surprise should move away from.
     var familiar: Set<String> = []
+    /// The person asked for music they do not know: familiar artists are left out, not only ranked
+    /// lower, unless the message names them. `.obscure` also puts each artist's biggest songs last.
+    var novelty: NoveltyWish? = nil
+    /// What a familiar artist loses in the ranking when not left out: 8 in a surprise.
+    var familiarPenalty = 8
+
+    /// The wish for unknown music, eased when it leaves too little, so that it never empties a result by
+    /// itself. Step 1: artists that only other moments proposed (`elsewhere`) are allowed again.
+    /// Step 2 and beyond: the artists the person knows are ranked well below the others, no longer left out.
+    func eased(_ step: Int, elsewhere: Set<String>) -> FeedbackSteering {
+        var steering = self
+        steering.familiar.subtract(elsewhere)
+        if step >= 2 {
+            steering.novelty = nil
+            steering.familiarPenalty = 20
+        }
+        return steering
+    }
     /// Weak, from listening alone, only for artists with no explicit answer in the chat:
     /// a song heard through leans toward the artist.
     var heard: Set<String> = []

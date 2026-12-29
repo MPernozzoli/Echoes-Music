@@ -116,7 +116,7 @@ Privacy: https://echoesmusic.it/en/privacy/
 
 Apple, Apple Music and Apple Intelligence are trademarks of Apple Inc. Echoes Music is an independent app, not affiliated with Apple.
 
-## Acquisto in-app (`it.pernozzoli.Echoes-Music.unlimited`)
+## Acquisto in-app (`it.pernozzoli.EchoesMusic.unlimited`)
 
 | | Nome (max 30) | Descrizione (max 45) |
 |---|---|---|

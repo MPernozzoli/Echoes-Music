@@ -322,3 +322,172 @@ struct ListeningRequest: Equatable, Sendable {
         throw NativeDiscoveryError.noCatalogResults
     }
 }
+
+/// The wish for music the person does not know yet, read from their own words in the six languages:
+/// "artisti che non conosco", "something I haven't heard", "fais-moi découvrir", "meno famosi".
+/// Nobody switches it on: it is said in a request or in a follow-up, stays for the moment
+/// (`ConversationMemory.novelty`) and ends when the person says otherwise ("anche i classici").
+/// It is not the wish for recent releases ("le novità", "new releases"): that one is left alone.
+enum NoveltyWish: String, Codable, Sendable {
+    /// Away from the artists they already know.
+    case unknown
+    /// Also away from the obvious names and each artist's biggest songs.
+    case obscure
+
+    struct Reading: Equatable, Sendable {
+        /// What this message asks for, if anything.
+        var wish: NoveltyWish? = nil
+        /// The message asks for known or famous music: an earlier wish ends.
+        var release = false
+        /// The message is little more than the wish itself ("che non conosco"): it refines what came before.
+        var bare = false
+    }
+
+    private static func has(_ pattern: String, _ text: String) -> Bool {
+        text.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    // Everything below is matched on the message without capitals, accents or punctuation
+    // (`CandidateRanker.canonical`): "don't" is "don t", "già" is "gia", "découvrir" is "decouvrir".
+
+    /// Said outright: no other word is needed around them.
+    private static let outright = [
+        #"\bdiscover(?:ing)?\b|\bnew (?:to|for) me\b|\bnever heard (?:of|before)\b|\b(?:outside|out of|beyond) my (?:usual|comfort zone|bubble)\b|\bnot the usual\b|\b(?:broaden|expand|widen) my (?:horizons|taste)\b"#,
+        #"\bnothing (?:that )?i (?:already |usually |always )?(?:know|listen to|play|have)\b"#,
+        #"\bscoprire\b|\bscopert[ae]\b|\bnuov[oiae] per me\b|\bmai sentit[oiae] prima\b|\bfuori da(?:l|lla|i) mi(?:o|a|ei) (?:solito|soliti|zona|bolla|ascolti)\b|\b(?:non|senza) (?:i|le|la|il|gli) solit[ioae]\b|\b(?:allarg|ampli)\w+ (?:i miei |gli )?orizzonti\b"#,
+        #"\bniente (?:di quello |di cio )?che (?:gia )?(?:conosco|ascolto)\b"#,
+        #"\bdescubr(?:ir|irme|eme|ame|a)\b|\bnuev[oa]s? para mi\b|\bno l[oa]s de siempre\b|\bnada (?:de lo )?que (?:ya )?(?:conozco|conozca|escucho)\b"#,
+        #"\bdecouvr(?:ir|e|ez)\b|\bdecouvertes?\b|\bnouve(?:au|aux|lle|lles) pour moi\b|\bpas les (?:memes|habituels)\b|\brien (?:de ce )?que je connais\b"#,
+        #"\bentdeck(?:en|e|ung|ungen)\b|\bneu(?:e|es|en|er)? fur mich\b|\bnicht die ublichen\b|\bnichts was ich (?:schon |bereits )?kenne\b"#,
+        #"\bdescobr(?:ir|e|a)\b|\bdescobertas?\b|\bnov[oa]s? para mim\b|\bnao os de sempre\b|\bnada (?:do )?que (?:eu )?(?:ja )?conheco\b"#
+    ].joined(separator: "|")
+
+    /// "…that I don't know": counts after a word for music, or when the message begins with it.
+    private static let unheard = [
+        #"(?:that |which |who |whom )?i (?:don t|do not|dont) (?:already |yet |really )?know|(?:that |which |who |whom )?i (?:haven t|have not|havent|ve never|have never|never|ve not|d never) (?:heard|listened to|come across|tried|played)"#,
+        #"che (?:ancora )?non (?:conosco|ascolto|ho (?:ancora |mai )?(?:sentito|ascoltato))|mai (?:sentit|ascoltat)[oiae]"#,
+        #"que (?:aun |todavia |yo )?no (?:conozc[oa]|escucho|he (?:escuchado|oido))|que nunca he (?:escuchado|oido)|nunca (?:escuchad|oid)[oa]s?"#,
+        #"que je (?:ne )?connais pas|que je n ai (?:jamais|pas) (?:encore )?(?:entendu|ecoute)(?:e?s?)|jamais (?:entendu|ecoute)(?:e?s?)"#,
+        #"(?:die|das|den|was) ich (?:noch |bisher |noch gar )?nicht kenne|(?:die|das|den|was) ich noch nie gehort habe|noch nie gehort"#,
+        #"que (?:eu )?(?:ainda )?nao (?:conheco|ouvi|escuto|oico)|que (?:eu )?nunca (?:ouvi|escutei)|nunca ouvid[oa]s?"#
+    ].joined(separator: "|")
+
+    /// Words for music, and the styles named most often, that "…I don't know" can be about.
+    private static let heads = """
+        something|anything|stuff|things?|music|songs?|tracks?|tunes?|artists?|bands?|names|ones?|others?|musicians|singers|albums?|records?|sounds?|voices?|\
+        qualcosa|cose|roba|musica|brani|brano|canzon[ei]|pezz[oi]|artist[ai]|grupp[oi]|nomi|altr[oiae]|cantanti|cantautor[ei]|dischi|suoni|voci|\
+        algo|cosas|canciones|cancion|temas?|artistas?|grupos?|bandas?|nombres|otr[oa]s?|discos|sonidos|voces|\
+        chose|choses|musiques?|chansons?|morceaux|morceau|titres?|artistes?|groupes?|noms|autres?|chanteurs|chanteuses|sons|voix|\
+        etwas|sachen|musik|lieder|lied|stucke|kunstler|kunstlerinnen|namen|andere[rsn]?|sanger|klange|stimmen|\
+        coisas|musicas|cancoes|cancao|faixas?|nomes|outr[oa]s?|cantores|vozes|\
+        jazz|rock|pop|soul|funk|blues|folk|metal|rap|hip hop|techno|house|ambient|indie|classica|classical|elettronica|electronic|electronica|reggae|punk|country|disco
+        """
+    /// A person, a place or a language the speaker does not know is not music they do not know.
+    private static let strangers = """
+        qualcuno|persona|persone|ragazz[oa]|gente|posto|luogo|citta|lingua|paese|parole|someone|somebody|person|people|stranger|girl|boy|guy|woman|man|place|city|\
+        town|language|country|words|feeling|alguien|lugar|ciudad|idioma|lengua|pais|chic[oa]|quelqu un|personne|gens|endroit|ville|langue|pays|fille|garcon|\
+        jemand|jemanden|menschen|leute|ort|stadt|sprache|land|madchen|alguem|pessoas?|cidade
+        """
+    private static let leads = "and|but|e|ed|ma|pero|y|et|mais|und|aber|mas|ok|okay|only|just|solo|soltanto|nur|seulement|so|however|some|altri|altre|others|otros|otras|autres|andere|outros|outras"
+
+    /// Lesser-known music.
+    private static let lesser = [
+        #"\b(?:lesser|less|little) known\b|\bless (?:famous|popular|mainstream|commercial|obvious)\b|\bnot (?:so |too |very |that |as )?(?:famous|popular|mainstream|well known|obvious|commercial)\b"#,
+        #"\b(?:more )?obscure\b|(?<!velvet )\bunderground\b|\bhidden gems?\b|\bdeep cuts?\b|\bunder the radar\b|\bunderrated\b|\boff the beaten\b|\bunsung\b|\bup and coming\b|\bemerging\b|\bnon mainstream\b|\bniche\b"#,
+        #"\bmeno (?:famos[oiae]|conosciut[oiae]|not[oiae]|commercial[ei]|popolar[ei]|ovvi[oiae]?|scontat[oiae]|mainstream)\b|\bpoco (?:conosciut[oiae]|not[oiae]|famos[oiae])\b"#,
+        #"\bnon (?:cosi |troppo |tanto |molto )?(?:famos[oiae]|conosciut[oiae]|commercial[ei]|scontat[oiae]|mainstream)\b|\bdi nicchia\b|\b(?:gemme|perle) nascoste\b|\bchicche\b|\bemergent[ei]\b"#,
+        #"\bmenos (?:conocid|famos|comercial|popular|obvi)\w*|\bpoco (?:conocid|famos)\w*|\bno (?:tan |muy )(?:conocid|famos|comercial)\w*|\bjoyas (?:ocultas|escondidas)\b|\bde nicho\b|\bemergentes\b"#,
+        #"\bmoins (?:connu|celebre|commercia|populaire|evident)\w*|\bpeu connu\w*|\bpas (?:si |tres |trop )(?:connu|celebre|commercia)\w*|\bmeconnu\w*|\bpepites?\b|\bconfidentiel\w*|\bde niche\b"#,
+        #"\bweniger (?:bekannt|beruhmt|kommerziell|popular|offensichtlich)\w*|\bkaum bekannt\w*|\bnicht (?:so |sehr |allzu )(?:bekannt|beruhmt|kommerziell)\w*|\bgeheimtipps?\b|\bnischen\w*|\babseits des mainstreams?\b|\baufstrebend\w*"#,
+        #"\bmenos (?:conhecid|famos|comercia|popular|obvi)\w*|\bpouco (?:conhecid|famos)\w*|\bnao (?:tao |muito )(?:conhecid|famos|comercia)\w*|\b(?:joias|perolas) escondidas\b"#,
+        // "Nothing famous", "niente di famoso".
+        #"\b(?:nothing|no one|nobody) (?:too |very |that |so )?(?:famous|popular|mainstream|well known|obvious|commercial)\b|\bniente di (?:troppo |cosi )?(?:famoso|conosciuto|commerciale|scontato|mainstream)\b|\bnon famosissim[oiae]\b"#,
+        #"\bnada (?:muy |demasiado |muito |tan )?(?:famoso|conocido|comercial|conhecido)\b|\brien de (?:trop |tres )?(?:connu|celebre|commercial)\b|\bnichts (?:zu |allzu )?(?:bekanntes|beruhmtes|kommerzielles)\b"#
+    ].joined(separator: "|")
+    /// "Unknown" says it of music only next to a word for music: "artisti sconosciuti", never "a uno sconosciuto".
+    private static let unknownWord = #"unknown|sconosciut[ie]|desconocid[oa]s|inconnu(?:e)?s|unbekannte[rsn]?|desconhecid[oa]s"#
+    private static let famousWord = #"famous|well known|famos[ie]|conosciut[ie]|famos[oa]s|conocid[oa]s|celebres|connus|bekannte[rsn]?|beruhmte[rsn]?|conhecid[oa]s"#
+    private static let nouns = """
+        artists|bands|names|musicians|singers|songs|tracks|music|gems|stuff|things|artisti|gruppi|nomi|brani|pezzi|cantanti|band|cantautori|musicisti|cose|\
+        canzoni|voci|musica|roba|artistas|grupos|bandas|nombres|canciones|temas|cantantes|musicos|cosas|voces|artistes|groupes|noms|morceaux|titres|chansons|\
+        chanteurs|musiciens|choses|voix|musique|kunstler|kunstlerinnen|namen|lieder|stucke|sanger|musiker|sachen|stimmen|musik|nomes|cancoes|faixas|cantores|\
+        coisas|vozes|musicas
+        """
+
+    /// "Something new", "musica nuova": new to the person, unless the message is about what just came out.
+    private static let plainlyNew = [
+        #"\b(?:something|anything) (?:completely |totally |entirely |really |brand |truly )?new\b|\bnew (?:music|songs|tracks|artists|bands|stuff|things|sounds|names|voices|tunes)\b"#,
+        #"\bqualcosa di (?:completamente |davvero |del tutto )?nuovo\b|\bcose nuove\b|\b(?:musica|roba) nuova\b|\b(?:canzoni|voci|band) nuove\b|\b(?:brani|artisti|pezzi|nomi|gruppi|suoni|cantanti|cantautori) nuovi\b"#,
+        #"\bnuov[aie] (?:musica|brani|artisti|canzoni|pezzi|nomi|cose|voci|gruppi|suoni|band|cantanti|cantautori)\b"#,
+        #"\balgo (?:totalmente |completamente |realmente )?nuevo\b|\bcosas nuevas\b|\bmusica nueva\b|\b(?:canciones|voces|bandas) nuevas\b|\b(?:artistas|temas|grupos|nombres|sonidos|cantantes) nuevos\b"#,
+        #"\bnuev[ao]s? (?:musica|canciones|artistas|temas|grupos|cosas|nombres|voces|bandas|sonidos|cantantes)\b"#,
+        #"\bquelque chose de (?:completement |vraiment |totalement )?nouveau\b|\bdu nouveau\b|\bnouve(?:aux|lles?|au|l) (?:artistes|morceaux|titres|chansons|musiques?|groupes|noms|sons|voix|choses|chanteurs)\b"#,
+        #"\b(?:musiques?|chansons|choses|voix) nouvelles?\b|\b(?:artistes|morceaux|titres|groupes|noms|sons) nouveaux\b"#,
+        #"\b(?:etwas|was) (?:ganz |komplett |wirklich |vollig )?neues\b|\bneue[nr]? (?:musik|lieder|songs|kunstler|kunstlerinnen|bands|sachen|namen|stucke|klange|stimmen|sanger)\b"#,
+        #"\balgo (?:de )?(?:totalmente |completamente |realmente )?novo\b|\bcoisas novas\b|\bmusicas? novas?\b|\b(?:cancoes|vozes|bandas) novas\b|\b(?:artistas|temas|grupos|nomes|sons|cantores) novos\b"#,
+        #"\bnov[ao]s? (?:musicas?|cancoes|artistas|temas|grupos|coisas|nomes|vozes|bandas|sons|cantores)\b"#
+    ].joined(separator: "|")
+    /// What just came out is another wish: "new releases", "le novità", "uscite di quest'anno".
+    private static let recency = [
+        #"\breleases?\b|\bnew music friday\b|\breleased\b|\bjust (?:out|dropped)\b|\bout now\b|\blatest\b|\brecent(?:ly)?\b|\bthis (?:year|month|week)\b|\bcharts?\b|\b20[1-9]\d\b"#,
+        #"\bnovita\b|\buscit[aeoi]\b|\brecent[ei]\b|\bquest anno\b|\bquesto mese\b|\bquesta settimana\b|\bdel momento\b|\bclassific[ah]e?\b|\bultimissim[ei]\b"#,
+        #"\bnovedades\b|\bestrenos?\b|\blanzamientos?\b|\brecien\b|\beste ano\b|\beste mes\b|\brecientes?\b"#,
+        #"\bnouveautes?\b|\bsorti(?:e|es|s)?\b|\bvient de sortir\b|\bviennent de sortir\b|\brecent(?:e|es|s)?\b|\bcette annee\b|\bce mois\b"#,
+        #"\bneuerscheinung(?:en)?\b|\bneuheiten\b|\berschienen\b|\baktuelle[nrs]?\b|\bdieses jahr\b|\bdiesen monat\b|\bneueste[nrs]?\b"#,
+        #"\blancamentos?\b|\bnovidades\b|\brecentes?\b|\beste mes\b|\bacabad[oa]s? de sair\b"#
+    ].joined(separator: "|")
+
+    /// Famous music is welcome again.
+    private static let famousAgain = [
+        #"\b(?:more|most) (?:famous|popular|mainstream|well known|obvious)\b|\bbetter known\b|\b(?:the|some|big|biggest|greatest) (?:hits|classics)\b"#,
+        #"\bpiu (?:famos[oiae]|conosciut[oiae]|not[oiae]|popolar[ei]|commercial[ei])\b|\bi classici\b|\bi (?:grandi )?successi\b"#,
+        #"\bmas (?:famos|conocid|popular|comercial)\w*|\b(?:los|unos) clasicos\b|\b(?:los )?(?:grandes )?exitos\b"#,
+        #"\bplus (?:connu|celebre|populaire|commercia)\w*|\bles classiques\b|\bles (?:grands )?(?:succes|tubes)\b"#,
+        #"\b(?:bekanntere|beruhmtere|popularere)[rsn]?\b|\bdie klassiker\b|\bdie (?:gro(?:ss|ß)en |gro(?:ss|ß)ten )?hits\b"#,
+        #"\bmais (?:famos|conhecid|popular|comercia)\w*|\bos classicos\b|\bos (?:grandes )?(?:exitos|sucessos)\b"#
+    ].joined(separator: "|")
+    /// What the person already knows is welcome again.
+    private static let knownAgain = [
+        #"\bmy (?:usual|favou?rites)\b|\b(?:ones|songs|artists|stuff|things|music|bands) (?:that )?i (?:already )?(?:know|love)\b|\beven if i (?:already )?know\b"#,
+        #"\bche (?:gia )?conosco\b|\bi miei (?:preferiti|soliti)\b|\bil mio solito\b|\bmis (?:favorit|preferid)[oa]s\b|\bque (?:ya )?conozco\b"#,
+        #"\bmes (?:prefere|favori)\w*|\bque je connais\b|\bmeine (?:lieblings\w*|favoriten)\b|\bdie ich (?:schon |bereits )?kenne\b"#,
+        #"\b(?:os )?meus (?:favoritos|preferidos)\b|\bque (?:eu )?(?:ja )?conheco\b"#
+    ].joined(separator: "|")
+
+    /// What a message says about music the person does not know. "New" alone never counts: not in
+    /// "New Order" or "Brand New", and not when the message is about what was just released.
+    static func read(_ prompt: String) -> Reading {
+        let written = prompt.split(whereSeparator: \.isWhitespace)
+        // "Something New", "Hidden Gems": every word with a capital is a title.
+        if written.count >= 2, written.allSatisfy({ $0.first?.isUppercase == true }) { return Reading() }
+        let text = CandidateRanker.canonical(prompt)
+        guard !text.isEmpty else { return Reading() }
+        let words = text.split(separator: " ").count
+
+        let opening = has(#"^(?:(?:\#(leads)) )*(?:\#(unheard))"#, text)
+        // After a word for music, or joined on: "più lenti, ma che non conosco".
+        let aboutMusic = has(#"\b(?:\#(heads))\b(?: \w+){0,4} (?:\#(unheard))|\b(?:but|ma|pero|mais|aber|mas) (?:\#(unheard))"#, text)
+            && !has(#"\b(?:\#(strangers)) (?:\#(unheard))"#, text)
+        let obscure = has(lesser, text) || has(#"\b(?:\#(nouns)) (?:\w+ ){0,2}(?:\#(unknownWord))\b|\b(?:\#(unknownWord)) (?:\#(nouns))\b"#, text)
+        var unknown = opening || aboutMusic || has(outright, text)
+        if !unknown, !obscure, has(plainlyNew, text), !has(recency, text),
+           // "New songs by Nina Simone" is about her latest, not about someone unknown.
+           prompt.range(of: #"\b(?:by|from|di|dei|degli|della|delle|dello|del|de|des|du|von|vom|do|da|dos|das)\s+\p{Lu}"#, options: .regularExpression) == nil {
+            unknown = true
+        }
+        if obscure { return Reading(wish: .obscure, bare: words <= 2 || opening) }
+        let famous = has(famousAgain, text) || has(#"\b(?:\#(nouns)) (?:\w+ )?(?:\#(famousWord))\b|\b(?:\#(famousWord)) (?:\#(nouns))\b"#, text)
+        // "Più famosi, ma che non conosco": the famous names come back, the ones they know stay out.
+        if unknown { return Reading(wish: .unknown, release: famous, bare: opening) }
+        return Reading(release: famous || has(knownAgain, text))
+    }
+
+    /// The wish in force after a message, given the one the moment already held.
+    static func standing(_ held: NoveltyWish?, after reading: Reading) -> NoveltyWish? {
+        if let wish = reading.wish {
+            // "Che non conosco" after "meno famosi" keeps the stronger wish, unless famous names are asked for.
+            return held == .obscure && !reading.release ? .obscure : wish
+        }
+        return reading.release ? nil : held
+    }
+}

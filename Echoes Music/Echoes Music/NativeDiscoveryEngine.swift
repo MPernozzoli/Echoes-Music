@@ -330,6 +330,14 @@ final class NativeDiscoveryEngine {
         Locale(identifier: "en").localizedString(forLanguageCode: code) ?? code
     }
 
+    /// Sent to the model when a photo goes without words. Never something the person said.
+    static let photoStandIn = "A soundtrack for this scene"
+
+    /// What the person actually wrote with a request: nothing, when a photo went alone.
+    static func spokenWords(_ prompt: String, photo: Bool) -> String {
+        photo && prompt == photoStandIn ? "" : prompt
+    }
+
     /// The language to answer in. A very short follow-up is read together with the request it refines.
     static func replyLanguage(prompt: String, language: DescriptionLanguage, previous: String? = nil) -> String {
         guard language == .auto else { return language.rawValue }
@@ -517,8 +525,13 @@ final class NativeDiscoveryEngine {
     ) async throws -> NativeDiscoveryResult {
         let lucky = mode == .lucky
         let chat = memory.flatMap { $0.hasHistory ? $0 : nil }
-        let followUp = chat != nil && scene == nil && !lucky && ChatRefinement.isFollowUp(prompt)
-        let code = Self.replyLanguage(prompt: prompt, language: language, previous: chat?.lastRequest)
+        // "Che non conosco", "meno famosi": said of music the person does not know yet. See `NoveltyWish`.
+        let novelty = lucky ? NoveltyWish.Reading() : NoveltyWish.read(prompt)
+        let followUp = chat != nil && scene == nil && !lucky && (ChatRefinement.isFollowUp(prompt) || novelty.bare)
+        // A photo alone says nothing about language: the answer follows the device, not an earlier request.
+        let spoken = Self.spokenWords(prompt, photo: scene != nil)
+        let code = Self.replyLanguage(prompt: spoken, language: language,
+                                      previous: scene != nil && spoken.isEmpty ? nil : chat?.lastRequest)
         let noUpdate = UserTasteProfileUpdate(globalSummary: nil, userStandardAxes: nil, genreAffinityTags: nil, preferredLanguages: nil)
 
         let usedIntelligence = model.isAvailable
@@ -538,6 +551,11 @@ final class NativeDiscoveryEngine {
                 DiscoveryProgress.enter(.interpreting)
                 request = await classify(prompt)
                 try Task.checkCancellation()
+            }
+            // "Artisti jazz che non conosco" names no artist: with the wish, only a name written as a name is looked up.
+            if novelty.wish != nil, !request.mode.comparison, request.mode != .mood, !Self.writtenAsName(request, in: prompt) {
+                ModelTrace.current?.steps.append("novelty: [\(request.term)] is not written as a name, read as a mood")
+                request = .mood
             }
         }
         DiscoveryProgress.understood(request.mode)
@@ -623,6 +641,22 @@ final class NativeDiscoveryEngine {
         var steering = chat?.steering ?? FeedbackSteering()
         var anchors: [String] = []
         let options = Self.interpreting
+        // Music they do not know yet, asked for now or earlier in this moment: as in a surprise, away
+        // from the artists they know. Asking for songs again is asking for known ones: that turn is left alone.
+        let wish = lucky ? nil : NoveltyWish.standing(memory?.novelty, after: novelty)
+        var known: [String] = []
+        // Known only because another moment proposed them lately, and the names not searched because of the wish.
+        var elsewhere = Set<String>()
+        var notSearched: [String] = []
+        if let wish, !allowRepeats {
+            known = Self.knownArtists(memory: taste.memory ?? UserMemory(), chat: chat?.index, recent: recent,
+                                      listening: usesListeningHistory)
+            elsewhere = Set(known).subtracting(Self.knownArtists(memory: taste.memory ?? UserMemory(), chat: chat?.index, recent: nil,
+                                                                 listening: usesListeningHistory))
+            steering.novelty = wish
+            steering.familiar.formUnion(known)
+            ModelTrace.current?.steps.append("novelty \(wish.rawValue): away from \(known.count) known artists")
+        }
         if lucky {
             let seedValue = variation ?? UInt64.random(in: .min ... .max)
             let recent = recent ?? ProposalIndex()
@@ -663,6 +697,10 @@ final class NativeDiscoveryEngine {
             DiscoveryProgress.enter(.interpreting)
             var notes = chat?.promptContext(includeSummary: continues) ?? ""
             if continues { notes += "\nThis request refines the previous one: in narrativeReply say briefly what changes." }
+            if steering.novelty != nil {
+                let note = Self.noveltyNote(known: known, words: prompt)
+                if !note.isEmpty { notes += (notes.isEmpty ? "" : "\n") + note }
+            }
             intent = try await interpret(prompt: effectivePrompt, language: language, memory: nil, taste: bias,
                                          chat: notes.isEmpty ? "none" : notes, options: options, replyCode: code,
                                          refinement: continues || lucky, reference: seed != nil ? prompt : nil)
@@ -674,7 +712,7 @@ final class NativeDiscoveryEngine {
                                catharsis: intent.catharsis, tension: intent.emotionalTension)
         // What the friend says is written on its own while the catalogue is searched, so its wording
         // can never bend the interpretation and costs no waiting of its own.
-        let asked: Asked = lucky ? .surprise : scene != nil ? .photo(caption: prompt, cues: scene ?? "")
+        let asked: Asked = lucky ? .surprise : scene != nil ? .photo(caption: spoken, cues: scene ?? "")
             : seed.map { .like(words: prompt, reference: $0.kind == .artist ? $0.artist : "\($0.title) by \($0.artist)") }
             ?? (continues ? .refinement(words: prompt, of: chat?.lastRequest ?? "") : .words(prompt))
         let said: Task<String?, Never>? = !usedIntelligence ? nil : Task { [intent] in
@@ -714,6 +752,29 @@ final class NativeDiscoveryEngine {
             }
             if !names.isEmpty || seed.kind == .artist {
                 intent.catalogQueries = normalizedQueries(Array(names.prefix(3)) + own, prompt: prompt)
+            }
+        }
+        if steering.novelty != nil, usedIntelligence, !intent.requiresLyricsCheck {
+            // The names are artists: the ones the person knows are not searched, unless they named them.
+            let said = " " + CandidateRanker.canonical(prompt) + " "
+            func familiar(_ name: String) -> Bool {
+                let key = Song.primaryArtist(name)
+                return steering.familiar.contains(key) && !said.contains(" " + key + " ")
+            }
+            let dropped = intent.catalogQueries.filter(familiar)
+            if !dropped.isEmpty {
+                intent.catalogQueries.removeAll(where: familiar)
+                notSearched = dropped
+                ModelTrace.current?.steps.append("novelty: not searched \(dropped)")
+                if intent.catalogQueries.count < 2 {
+                    // The model named mostly what they know: other artists of the style take their place.
+                    let further = await wideningQueries(prompt: effectivePrompt, intent: intent, useIntelligence: true, artists: dropped)
+                    try Task.checkCancellation()
+                    intent.catalogQueries = normalizedQueries(intent.catalogQueries + further.filter { !familiar($0) },
+                                                              prompt: queryPrompt, specific: true)
+                    // Nobody else came to mind: the style itself is searched, and what the catalogue files under it is used.
+                    if intent.catalogQueries.isEmpty { intent.catalogQueries = Array(intent.genres.prefix(2)) }
+                }
             }
         }
         // A thematic or editorial playlist reaches songs a title search cannot.
@@ -773,6 +834,7 @@ final class NativeDiscoveryEngine {
             try Task.checkCancellation()
             let extra = normalizedQueries(further, prompt: queryPrompt, specific: true)
                 .filter { name in !intent.catalogQueries.contains { CandidateRanker.sameArtist($0, name) } }
+                .filter { steering.novelty == nil || !steering.familiar.contains(Song.primaryArtist($0)) }
             // The next page of the same searches only helps when exclusions used up the first one.
             var more = removed.isEmpty ? [] : (try? await searchCatalog(queries: intent.catalogQueries, offset: 12)) ?? []
             try Task.checkCancellation()
@@ -837,6 +899,52 @@ final class NativeDiscoveryEngine {
                 metadataOnly = true
             }
         }
+        // The wish alone never leaves the person with nothing: an answer that is a little familiar is
+        // better than none. Below three songs it is eased in steps (`FeedbackSteering.eased`), and the
+        // names it kept out of the searches are searched after all. What this moment already
+        // proposed stays out as always. The reply then makes no claim about known names.
+        var relaxed = false
+        if steering.novelty != nil, ranked.count < 3 {
+            let strict = steering, kept = ranked
+            for step in 1...2 where ranked.count < 3 {
+                if step == 1, elsewhere.isEmpty { continue }
+                steering = strict.eased(step, elsewhere: elsewhere)
+                relaxed = true
+                // Names the model gave and the wish held back; at the last step also the artists of this
+                // moment, who suited it: their other songs.
+                var names = notSearched.filter { step == 2 || !steering.familiar.contains(Song.primaryArtist($0)) }
+                if step == 2, byArtist { names += (chat?.index.artists.prefix(4) ?? []).map(\.capitalized) }
+                var asked: [String] = []
+                for name in names where !(intent.catalogQueries + asked).contains(where: { CandidateRanker.sameArtist($0, name) || CandidateRanker.sameArtist(name, $0) }) {
+                    asked.append(name)
+                }
+                names = Array(asked.prefix(5))
+                if byArtist, !names.isEmpty {
+                    DiscoveryProgress.enter(.searchingCatalog)
+                    let more = (try? await searchCatalog(queries: names, indexBase: intent.catalogQueries.count + 20)) ?? []
+                    try Task.checkCancellation()
+                    intent.catalogQueries += names
+                    found += more.filter(usable)
+                    artists = CandidateRanker.established(names, in: found) + (artists ?? [])
+                }
+                let (all, gone) = Self.fresh(found, excluding: exclusion)
+                removed = gone
+                candidates = all
+                var again = (try? await rank(all)) ?? []
+                try Task.checkCancellation()
+                if again.isEmpty, kept.isEmpty, step == 2 {
+                    // Nothing was judged a fit: what was found comes in the catalogue's order, and the reply says so.
+                    again = Array(((try? await select(all, prompt: effectivePrompt, intent: intent, taste: bias, useIntelligence: false,
+                                                      steering: steering, artists: artists)) ?? []).prefix(CandidateRanker.aim))
+                    if !again.isEmpty {
+                        ModelTrace.current?.metadata = true
+                        metadataOnly = true
+                    }
+                }
+                ranked = CandidateRanker.merged(kept, again)
+                ModelTrace.current?.steps.append("novelty eased, step \(step): \(ranked.count) songs, searched also \(names)")
+            }
+        }
         let withheld = removed.isEmpty ? 0
             : CandidateRanker.shortlist(removed, prompt: effectivePrompt, intent: intent, taste: taste).count
         guard !ranked.isEmpty else {
@@ -870,6 +978,8 @@ final class NativeDiscoveryEngine {
         updated.standardAxes = axes
         updated.note(request: noted, refinement: continues ? prompt : nil, continues: continues)
         updated.record(songs)
+        // A surprise says nothing about the wish: the moment keeps what it held.
+        if !lucky { updated.novelty = wish }
 
         let kind = lucky ? "Surprise" : scene != nil ? "Photo" : seed == nil ? ListeningMode.mood.rawValue : request.mode.rawValue
         let styleEstimate = seed != nil && !intent.requiresLyricsCheck
@@ -880,6 +990,11 @@ final class NativeDiscoveryEngine {
         else if metadataOnly { asides.append(.unweighed) }
         else if styleEstimate { asides.append(.byStyle) }
         if limited { asides.append(.fewLeft) }
+        // Said once, on the turn that first asked for it, and only when there were names to leave out and none came through.
+        if FriendVoice.keptToUnknown(asked: novelty.wish != nil, held: memory?.novelty != nil, relaxed: relaxed || steering.novelty == nil,
+                                     known: Set(known), songs: songs) {
+            asides.append(.keptToUnknown)
+        }
         return NativeDiscoveryResult(
             listeningMode: seed == nil ? .mood : request.mode,
             reference: seed.map { $0.kind == .artist ? $0.artist : "\($0.title) · \($0.artist)" },
@@ -1453,6 +1568,55 @@ final class NativeDiscoveryEngine {
         return ["low", "medium", "high"].contains(band) ? band : "medium"
     }
 
+    // MARK: Music they do not know yet
+
+    /// Whether the song, album or artist a reading holds stands in the message as a name does, each
+    /// word with a capital or a digit: "i Radiohead", "The Dark Side of the Moon"; not "jazz", and
+    /// not a stretch of the sentence ("Synthwave for a late night drive").
+    static func writtenAsName(_ request: ListeningRequest, in prompt: String) -> Bool {
+        let small: Set<String> = ["of", "the", "a", "an", "and", "in", "on", "to", "for", "di", "de", "del", "della", "dei", "da", "e", "il", "la", "le",
+                                  "y", "el", "los", "las", "et", "du", "des", "les", "von", "und", "der", "die", "das", "do", "dos", "o", "os", "as"]
+        return [request.name, request.artist].filter { !$0.isEmpty }.allSatisfy { name in
+            guard let range = prompt.range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) else { return false }
+            let words = prompt[range].split(whereSeparator: { $0.isWhitespace || $0 == "," })
+            guard let first = words.first?.first, first.isUppercase || first.isNumber else { return false }
+            return words.allSatisfy { $0.first?.isUppercase == true || $0.first?.isNumber == true || small.contains($0.lowercased()) }
+        }
+    }
+
+    /// The artists the person already knows, canonical names, the ones they know best first: what the
+    /// memory holds of them (answers, kept and played songs, the library and Apple Music listening),
+    /// then what this moment and other recent moments proposed. With the "use my Apple Music
+    /// listening history" switch off, only what Echoes itself has learned counts.
+    static func knownArtists(memory: UserMemory, chat: ProposalIndex?, recent: ProposalIndex?, listening: Bool,
+                             now: Date = Date()) -> [String] {
+        var own = memory
+        if !listening { own.entries.removeAll { $0.source == .library || $0.source == .appleMusic } }
+        var weights = [String: Double]()
+        for entry in own.entries where entry.kind == .artist && entry.source != .asked {
+            weights[CandidateRanker.canonical(entry.name), default: 0] += abs(entry.effective(at: now))
+        }
+        var names = weights.filter { !$0.key.isEmpty }.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key)
+        var seen = Set(names)
+        for name in (chat?.artists ?? []) + (recent?.artists.prefix(60) ?? []) where !name.isEmpty && seen.insert(name).inserted {
+            names.append(name)
+        }
+        return names
+    }
+
+    /// What the interpreting model is told about the wish, with the chat notes: never part of the
+    /// request itself. Reading "artists I don't know" by itself, the on-device model named artists
+    /// nobody knows because they do not exist (measured), so it is told that the wish is looked
+    /// after elsewhere and that it should name famous artists as always, only not the known ones.
+    static func noveltyNote(known: [String], words: String) -> String {
+        let said = " " + CandidateRanker.canonical(words) + " "
+        let away = known.filter { !said.contains(" " + $0 + " ") }.prefix(14).map(\.capitalized)
+        var note = "The listener asks for music that is new to them or less famous. Which artists they know, and how famous a song is, "
+            + "is checked afterwards, not by you: for catalogQueries give five famous, real artists of the style, exactly as for any other request. Never invent a name."
+        if !away.isEmpty { note += " They already know these, so choose others: " + away.joined(separator: ", ") + "." }
+        return note
+    }
+
     // MARK: Surprise Me
 
     /// The cold-start directions of a surprise, each with a few established artists. They are used
@@ -1825,6 +1989,9 @@ enum CandidateRanker {
             let performer = Song.primaryArtist(candidate.artist)
             let named = !performer.isEmpty && spoken.contains(" " + performer + " ")
             if steering.avoided.contains(performer) && !named { continue }
+            // Asked for music they do not know: an artist they know stays out, alone or sharing the credit.
+            if steering.novelty != nil, !named,
+               steering.familiar.contains(performer) || credited(candidate.artist).contains(where: { steering.familiar.contains(canonical($0)) }) { continue }
             let metadata = Set(candidate.genres.flatMap(terms))
             let genreMatch = !metadata.isDisjoint(with: requested)
             if prompt.localizedStandardContains("country") && !metadata.isDisjoint(with: ["classical", "classica"]) { continue }
@@ -1846,7 +2013,12 @@ enum CandidateRanker {
                 return candidate.title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
                     && prompt.range(of: pattern, options: [.regularExpression, .caseInsensitive]) == nil
             }
-            var score = 40 + max(0, 27 - 2 * candidate.resultIndex) + billing
+            // The catalogue lists what is played most first. Asked for lesser-known music, each search's
+            // first three come after the rest. It is the only sign of fame the catalogue gives here.
+            let position = steering.novelty == .obscure
+                ? (candidate.resultIndex < 3 ? 15 : max(0, 27 - 2 * (candidate.resultIndex - 3)))
+                : max(0, 27 - 2 * candidate.resultIndex)
+            var score = 40 + position + billing
             if genreMatch { score += 15 }
             if matchingArtist { score += 10 }
             if candidate.textAvailable { score += 32 }
@@ -1864,12 +2036,14 @@ enum CandidateRanker {
             if !named {
                 if steering.skipped.contains(performer) { score -= 4 }
                 if steering.doubted.contains(performer) { score -= 12 }
-                if steering.familiar.contains(performer) { score -= 8 }
+                if steering.familiar.contains(performer), steering.familiarPenalty <= 8 { score -= steering.familiarPenalty }
             }
             score += taste.leaning(artist: candidate.artist, genres: candidate.genres)
             if !decades.isEmpty { score += 5 }
             if version { score -= 10 }
             guard score >= 65 else { continue }
+            // An eased wish for unknown music puts known artists after the others; it does not drop a row that qualifies.
+            if !named, steering.familiarPenalty > 8, steering.familiar.contains(performer) { score -= steering.familiarPenalty }
             ranked.append(song(candidate, score: score))
         }
 
@@ -2049,6 +2223,8 @@ enum FriendVoice {
         case byStyle
         /// Little is left that this chat has not already proposed.
         case fewLeft
+        /// They asked for music they do not know, and the artists they know were left out.
+        case keptToUnknown
     }
 
     private static func text(_ code: String, _ options: [String: String]) -> String {
@@ -2085,7 +2261,22 @@ enum FriendVoice {
             "fr": "C’est à peu près tout ce qu’il reste d’assez proche qui n’était pas encore sorti ici.",
             "de": "Das ist fast alles, was nah genug ist und hier noch nicht vorkam.",
             "pt": "É quase tudo o que resta de suficientemente próximo e que ainda não tinha aparecido aqui."])
+        case .keptToUnknown: text(code, [
+            "en": "And I left out the names you already know.",
+            "it": "E ho lasciato fuori i nomi che conosci già.",
+            "es": "Y he dejado fuera los nombres que ya conoces.",
+            "fr": "Et j’ai laissé de côté les noms que tu connais déjà.",
+            "de": "Und die Namen, die du schon kennst, habe ich weggelassen.",
+            "pt": "E deixei de fora os nomes que já conheces."])
         }
+    }
+
+    /// Whether "and I left out the names you already know" is true and worth saying: on the turn that
+    /// first asked for unknown music, when there were names to leave out, the wish did not have to be
+    /// eased, and no known artist is among the songs.
+    static func keptToUnknown(asked: Bool, held: Bool, relaxed: Bool, known: Set<String>, songs: [Song]) -> Bool {
+        asked && !held && !relaxed && !known.isEmpty && !songs.isEmpty
+            && !songs.contains { song in ([song.artist] + CandidateRanker.credited(song.artist)).contains { known.contains(CandidateRanker.canonical($0)) } }
     }
 
     /// What is said when the named song, album or artist is simply handed over.

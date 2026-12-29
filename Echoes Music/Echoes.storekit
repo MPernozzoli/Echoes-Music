@@ -20,7 +20,7 @@
           "locale" : "it"
         }
       ],
-      "productID" : "it.pernozzoli.Echoes-Music.unlimited",
+      "productID" : "it.pernozzoli.EchoesMusic.unlimited",
       "referenceName" : "Unlimited requests",
       "type" : "NonConsumable"
     }

@@ -170,6 +170,8 @@ struct ConversationMemory: Codable, Hashable {
     var turns: Int? = nil
     /// Turns covered by the model-written summary.
     var summarizedTurns: Int? = nil
+    /// The person asked in this moment for music they do not know yet; it holds until they say otherwise.
+    var novelty: NoveltyWish? = nil
 }
 
 struct UserTasteProfile: Codable, Hashable {

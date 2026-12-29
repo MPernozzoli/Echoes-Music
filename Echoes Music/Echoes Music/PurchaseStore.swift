@@ -5,7 +5,7 @@ import StoreKit
 /// The one-time purchase that removes the daily allowance.
 @MainActor @Observable
 final class PurchaseStore {
-    static let productID = "it.pernozzoli.Echoes-Music.unlimited"
+    static let productID = "it.pernozzoli.EchoesMusic.unlimited"
 
     enum ProductState: Equatable { case loading, ready, unavailable }
 

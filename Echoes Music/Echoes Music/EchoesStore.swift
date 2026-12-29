@@ -610,8 +610,8 @@ final class EchoesStore: ObservableObject {
             // Chats saved before the memory existed get it rebuilt from what they showed.
             let memory = thread.searches.isEmpty ? thread.conversationMemory
                 : (thread.conversationMemory ?? .blank()).reconciled(with: thread.searches)
-            let recent = mode == .lucky
-                ? ProposalIndex.recent(in: conversations, since: Date().addingTimeInterval(-30 * 86_400)) : nil
+            // A surprise keeps away from what was proposed lately; so does a request for music the person does not know.
+            let recent = ProposalIndex.recent(in: conversations, since: Date().addingTimeInterval(-30 * 86_400))
             discoveryEngine.usesListeningHistory = usesAppleMusicHistory
             let response = try await ModelTrace.$current.withValue(trace) {
                 try await discoveryEngine.discover(
@@ -655,7 +655,8 @@ final class EchoesStore: ObservableObject {
             remember { $0.noteRequest(kind: insight.kind, genres: insight.genres, eras: insight.eras, languages: insight.languages) }
             mergeUserTaste(response.tasteUpdate, save: false)
             mergeSearchResult(result, into: conversationID, memory: response.conversationMemory)
-            if AllowanceLedger.counts(result.ordering, songs: result.songs.count), !previewMode { requestAllowance.record() }
+            // Without a limit nothing is counted: the count syncs, and would use up the free requests of a device that has one.
+            if AllowanceLedger.counts(result.ordering, songs: result.songs.count), !previewMode, !purchases.isUnlimited { requestAllowance.record() }
             scheduleSummary(for: conversationID)
             return .delivered(searchID: result.id)
         } catch NativeDiscoveryError.allowanceExhausted {
@@ -992,7 +993,7 @@ final class EchoesStore: ObservableObject {
     }
 
     private func title(for result: SearchRecord) -> String {
-        MomentTitle.make(prompt: result.prompt, surprise: result.surprise == true, date: result.timestamp,
+        MomentTitle.make(prompt: PhraseText.shown(result), surprise: result.surprise == true, date: result.timestamp,
                          italian: Locale.current.language.languageCode?.identifier == "it")
     }
 

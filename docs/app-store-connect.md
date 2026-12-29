@@ -78,7 +78,7 @@ I did not check whether one exists.
 - **Age rating:** the app plays Apple Music content, which can include explicit songs depending on the account's
   restrictions. Answer the questionnaire accordingly (infrequent mature/suggestive themes via music lyrics is the usual choice).
   The privacy policy says the app is not directed at children under 14.
-- **In-app purchase:** one non-consumable, `it.pernozzoli.Echoes-Music.unlimited` ("Unlimited requests").
+- **In-app purchase:** one non-consumable, `it.pernozzoli.EchoesMusic.unlimited` ("Unlimited requests").
   `Echoes.storekit` has Family Sharing off; the site makes no claim about Family Sharing.
 - **Sign-in required:** No. There is no account.
 - **Encryption / export compliance:** only standard HTTPS and Apple frameworks → exempt

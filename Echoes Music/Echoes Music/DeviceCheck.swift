@@ -33,6 +33,36 @@ struct DeviceCheck: View {
         return "\((error as NSError).domain) \((error as NSError).code)"
     }
 
+    /// Music the person does not know yet: an invented library, and the artists of it that come back.
+    /// `--echoes-check --unknown` runs only this.
+    private func unknownChecks(_ engine: NativeDiscoveryEngine) async {
+        let library = ["Miles Davis", "John Coltrane", "Bill Evans", "Chet Baker", "Thelonious Monk", "Charles Mingus", "Herbie Hancock",
+                       "Kavinsky", "The Weeknd", "M83", "Chromatics", "Tame Impala", "Daft Punk", "Massive Attack"]
+        var collected = UserMemory()
+        collected.foldLibrary(library.enumerated().map { ListeningSample(artist: $0.element, genres: ["Music"], year: nil, plays: 40 - $0.offset) })
+        var collector = UserTasteProfile.empty
+        collector.memory = collected
+        collector = collector.personalised(favorites: [], history: [])
+        for turns in [["Jazz per una sera tranquilla", "fammi scoprire artisti jazz che non conosco", "altri, meno famosi"],
+                      ["Music for a late night drive", "something new for a late night drive, nothing I already know"],
+                      ["Synthwave for a late night drive", "others I haven't heard"]] {
+            var memory: ConversationMemory?
+            var searches: [SearchRecord] = []
+            for (number, prompt) in turns.enumerated() {
+                do {
+                    let result = try await engine.discover(prompt: prompt, mode: .search, language: .auto, memory: memory, history: searches, taste: collector)
+                    let artists = result.songs.map { Song.primaryArtistName($0.artist) }
+                    let known = artists.filter { name in library.contains { CandidateRanker.sameArtist(name, $0) } }
+                    report("Unknown \(number + 1) · \(prompt) · wish \(result.conversationMemory.novelty?.rawValue ?? "none") · known \(known.count) of \(artists.count) \(known) · \(result.songs.map { $0.artist + " – " + $0.title }.joined(separator: ", "))")
+                    report("Reply · \(result.narrativeReply)")
+                    searches.append(SearchRecord(id: "unknown-\(number)", prompt: prompt, timestamp: Date(), emotionalProfile: result.emotionalProfile,
+                                                 songs: result.songs, adjacentInterpretations: [], narrativeReply: result.narrativeReply))
+                    memory = result.conversationMemory.reconciled(with: searches)
+                } catch { report("Unknown \(number + 1) · \(prompt) · \(issue(error))") }
+            }
+        }
+    }
+
     private func run() async {
         guard !checking else { return }
         checking = true
@@ -90,6 +120,10 @@ struct DeviceCheck: View {
             } catch { report("\(market) catalog · \(issue(error))") }
         }
         guard model.isAvailable, available else { return }
+        if CommandLine.arguments.contains("--unknown") {
+            await unknownChecks(engine)
+            return
+        }
         // The engine works out the kind of each request by itself.
         let cases: [(String, photo: Bool)] = [
             ("Play the song Dreams by Fleetwood Mac", false),
@@ -161,6 +195,8 @@ struct DeviceCheck: View {
                 report("Reply · \(result.narrativeReply)")
             } catch { report("Italian listener · \(prompt) · \(issue(error))") }
         }
+
+        await unknownChecks(engine)
 
         // A chat, as the app keeps it: the first list asked for again without the word "again".
         for turns in [["Piano jazz for working late at night", "slower", "which were the first ones?"],

@@ -6,7 +6,7 @@ import FoundationModels
 /// The phrase as the page shows it. What was sent to the model is stored untouched.
 enum PhraseText {
     /// Sent when a photo goes without words. Model-facing: not shown.
-    static let photoPrompt = "A soundtrack for this scene"
+    static let photoPrompt = NativeDiscoveryEngine.photoStandIn
 
     static func shown(prompt: String, surprise: Bool, hadPhoto: Bool) -> String {
         if surprise { return String(localized: "Surprise me") }

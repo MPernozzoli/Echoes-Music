@@ -4,6 +4,14 @@ import Foundation
 // Deterministic checks: fresh moments, daily allowance, merging of two devices, sync status.
 @main struct MomentChecks {
     @MainActor static func main() throws {
+        // A photo sent without words is answered in the device's language, not in that of the English stand-in.
+        let alone = NativeDiscoveryEngine.spokenWords(NativeDiscoveryEngine.photoStandIn, photo: true)
+        precondition(alone.isEmpty)
+        precondition(NativeDiscoveryEngine.replyLanguage(prompt: alone, language: .auto)
+                     == Locale.current.language.languageCode?.identifier ?? "en")
+        precondition(NativeDiscoveryEngine.spokenWords("al tramonto in barca", photo: true) == "al tramonto in barca")
+        precondition(NativeDiscoveryEngine.spokenWords(NativeDiscoveryEngine.photoStandIn, photo: false) == NativeDiscoveryEngine.photoStandIn)
+
         let start = Date(timeIntervalSince1970: 1_790_000_000)
         func at(_ seconds: Double) -> Date { start.addingTimeInterval(seconds) }
         func song(_ id: String) -> Song {
