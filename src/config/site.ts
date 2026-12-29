@@ -25,6 +25,6 @@ export const LANG_STORAGE_KEY = "echoes.lang";
 /** Facts about the app that the copy and the structured data quote. Source: the Xcode project. */
 export const APP = {
   name: "Echoes Music",
-  minOS: "26.4",
+  minOS: "27",
   freeRequestsPerDay: 10,
 } as const;

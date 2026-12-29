@@ -51,8 +51,8 @@ GRATIS
 10 richieste interpretate al giorno. Le ricerche di un titolo, album o artista preciso non contano. Un solo acquisto toglie il limite: nessun abbonamento a Echoes.
 
 COSA SERVE
-• iOS, iPadOS, macOS o visionOS 26.4 o successivi
-• Apple Intelligence attiva per i risultati migliori (senza, Echoes funziona ma è meno preciso)
+• iOS, iPadOS, macOS o visionOS 27 o successivi
+• Un dispositivo compatibile con Apple Intelligence, attivata
 • Un abbonamento Apple Music per i brani interi; senza, ascolti anteprime di 30 secondi
 
 Condizioni: https://echoesmusic.it/it/terms/
@@ -107,8 +107,8 @@ FREE
 10 interpreted requests a day. Looking up an exact title, album or artist doesn't count. A one-time purchase removes the limit: no Echoes subscription.
 
 WHAT YOU NEED
-• iOS, iPadOS, macOS or visionOS 26.4 or later
-• Apple Intelligence turned on for the best results (without it Echoes works, but less precisely)
+• iOS, iPadOS, macOS or visionOS 27 or later
+• A device that supports Apple Intelligence, with it turned on
 • An Apple Music subscription for full songs; without one you hear 30-second previews
 
 Terms: https://echoesmusic.it/en/terms/
@@ -124,4 +124,4 @@ Apple, Apple Music and Apple Intelligence are trademarks of Apple Inc. Echoes Mu
 | EN | Unlimited requests | No more daily limit. |
 
 ## Note per App Review
-The app has no account. Full songs need an Apple Music subscription (30-second previews otherwise) and the best results need Apple Intelligence. To see the paywall, make an 11th interpreted request in one day.
+The app has no account. Full songs need an Apple Music subscription (30-second previews otherwise) and the app requires Apple Intelligence turned on. To see the paywall, make an 11th interpreted request in one day.

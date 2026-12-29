@@ -191,7 +191,7 @@ export const en: Dictionary = {
         { q: "When is it out?", a: "Soon. The link appears here the moment it’s on the App Store." },
         {
           q: "What do I need?",
-          a: "An iPhone, iPad, Mac or Apple Vision Pro on system version 26.4 or later, with Apple Intelligence turned on. Without it Echoes still works, just less precisely.",
+          a: "An iPhone, iPad, Mac or Apple Vision Pro on system version 27 or later, with Apple Intelligence turned on. Without it Echoes doesn’t open.",
         },
         {
           q: "Do I need Apple Music?",
@@ -227,9 +227,9 @@ export const en: Dictionary = {
     topicsHeading: "Common cases",
     topics: [
       {
-        q: "Echoes says it is searching by keyword",
+        q: "Echoes asks me to turn on Apple Intelligence",
         a: [
-          "This happens when Apple Intelligence is off, still getting ready, or not available on the device. Turn it on in Settings › Apple Intelligence & Siri (on Mac: System Settings › Apple Intelligence & Siri). If you have just turned it on, the model can take a while to download.",
+          "Echoes needs Apple Intelligence to work. Turn it on in Settings › Apple Intelligence & Siri (on Mac: System Settings › Apple Intelligence & Siri). If you have just turned it on, the model can take a while to download.",
         ],
       },
       {
@@ -439,7 +439,7 @@ export const en: Dictionary = {
         {
           h: "2. Requirements",
           body: [
-            "To use Echoes you need a compatible Apple device running iOS, iPadOS, macOS or visionOS 26.4 or later, and access to Apple Music. Interpreting requests needs Apple Intelligence: if it is off or unavailable, the app searches by keyword, with less precise results. Playing songs in full needs an Apple Music subscription, which is an Apple service, separate from Echoes and not included in its price.",
+            "To use Echoes you need a compatible Apple device running iOS, iPadOS, macOS or visionOS 27 or later, and access to Apple Music. The app requires Apple Intelligence: it cannot be used if it is off or not supported by the device. Playing songs in full needs an Apple Music subscription, which is an Apple service, separate from Echoes and not included in its price.",
           ],
         },
         {

@@ -86,7 +86,7 @@ I did not check whether one exists.
 - **Content rights:** the app shows third-party content (Apple Music catalogue through MusicKit, lyrics lookups on LRCLIB).
   You need to confirm you have the rights to use it: MusicKit is covered by the Apple Developer Program agreement;
   LRCLIB is consulted only to check lyrics and no lyrics are displayed (verify this stays true; why: `docs/testi-nel-player.md`).
-- **Platforms:** iPhone, iPad, Mac, Apple Vision Pro; minimum OS 26.4 on each.
+- **Platforms:** iPhone, iPad, Mac, Apple Vision Pro; minimum OS 27.0 on each.
 
 ## 4. Things only the owner can confirm
 

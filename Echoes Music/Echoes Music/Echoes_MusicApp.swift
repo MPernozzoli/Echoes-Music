@@ -35,10 +35,10 @@ struct Echoes_MusicApp: App {
                 if CommandLine.arguments.contains("--echoes-check") {
                     DeviceCheck()
                 } else {
-                    ContentView()
+                    IntelligenceGate { ContentView() }
                 }
 #else
-                ContentView()
+                IntelligenceGate { ContentView() }
 #endif
             }
             .environmentObject(store)

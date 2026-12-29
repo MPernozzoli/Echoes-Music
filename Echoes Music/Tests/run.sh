@@ -84,6 +84,8 @@ engine=("../Echoes Music/"{EchoesModels,ChatMemory,UserMemory,NativeDiscoveryEng
 swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" \
     "../Echoes Music/"{MomentRules,RequestAllowance,SyncMonitor}.swift MomentChecks.swift -o "$work/MomentChecks"
 "$work/MomentChecks"
+swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" TasteChecks.swift -o "$work/TasteChecks"
+"$work/TasteChecks"
 swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" NoveltyChecks.swift -o "$work/NoveltyChecks"
 "$work/NoveltyChecks"
 swiftc -parse-as-library -default-isolation MainActor "${engine[@]}" \

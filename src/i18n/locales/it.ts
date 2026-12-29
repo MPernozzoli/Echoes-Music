@@ -203,7 +203,7 @@ export const it: Dictionary = {
         { q: "Quando esce?", a: "Presto. Appena è su App Store, il link compare qui." },
         {
           q: "Cosa mi serve?",
-          a: "Un iPhone, iPad, Mac o Apple Vision Pro con sistema 26.4 o successivo e Apple Intelligence attiva. Senza, Echoes funziona lo stesso ma è meno preciso.",
+          a: "Un iPhone, iPad, Mac o Apple Vision Pro con sistema 27 o successivo e Apple Intelligence attiva. Senza, Echoes non si apre.",
         },
         {
           q: "Serve Apple Music?",
@@ -239,9 +239,9 @@ export const it: Dictionary = {
     topicsHeading: "Casi comuni",
     topics: [
       {
-        q: "Echoes dice che cerca per parole chiave",
+        q: "Echoes mi chiede di attivare Apple Intelligence",
         a: [
-          "Succede quando Apple Intelligence è disattivata, si sta ancora preparando oppure non è disponibile sul dispositivo. Attivala in Impostazioni › Apple Intelligence e Siri (su Mac: Impostazioni di Sistema › Apple Intelligence e Siri). Se l’hai appena attivata, il modello può impiegare un po’ a scaricarsi.",
+          "Echoes ha bisogno di Apple Intelligence per funzionare. Attivala in Impostazioni › Apple Intelligence e Siri (su Mac: Impostazioni di Sistema › Apple Intelligence e Siri). Se l’hai appena attivata, il modello può impiegare un po’ a scaricarsi.",
         ],
       },
       {
@@ -451,7 +451,7 @@ export const it: Dictionary = {
         {
           h: "2. Requisiti",
           body: [
-            "Per usare Echoes servono un dispositivo Apple compatibile con iOS, iPadOS, macOS o visionOS 26.4 o successivi e l’accesso ad Apple Music. Per interpretare le richieste serve Apple Intelligence: se non è attiva o non è disponibile, l’app cerca per parole chiave, con risultati meno precisi. Per ascoltare i brani interi serve un abbonamento ad Apple Music, che è un servizio di Apple, separato da Echoes e non compreso nel suo prezzo.",
+            "Per usare Echoes servono un dispositivo Apple compatibile con iOS, iPadOS, macOS o visionOS 27 o successivi e l’accesso ad Apple Music. L’app richiede Apple Intelligence: non si può usare se è disattivata o non supportata dal dispositivo. Per ascoltare i brani interi serve un abbonamento ad Apple Music, che è un servizio di Apple, separato da Echoes e non compreso nel suo prezzo.",
           ],
         },
         {

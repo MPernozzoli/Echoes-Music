@@ -378,6 +378,13 @@ final class PreviewPlayerStore: ObservableObject {
         clearPreviewPlayer()
         applePlayer.stop()
 
+        // The permission can be granted by a search, after this store last looked: on a first
+        // launch a subscriber would otherwise hear previews until the app is opened again.
+        if appleAuthorizationStatus != MusicAuthorization.currentStatus {
+            await refreshAppleMusicStatus()
+            guard token == loadToken else { return }
+        }
+
         if shouldUseAppleMusic(for: item.song) {
             let started = await startAppleMusicPlayback(for: item, autoplay: autoplay, token: token)
             guard token == loadToken, !started else { return }

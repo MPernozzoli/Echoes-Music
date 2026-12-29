@@ -66,6 +66,21 @@ enum MusicLibraryInsight {
         return samples
     }
 
+    /// The recordings played most, by work (artist and title, any edition), so they are not proposed
+    /// again. Three plays or more, the top 500. Held in memory by the caller, never stored.
+    static func mostPlayed() async -> ProposalIndex {
+        guard authorised else { return ProposalIndex() }
+        var request = MusicLibraryRequest<MusicKit.Song>()
+        request.limit = 500
+        request.sort(by: \.playCount, ascending: false)
+        var index = ProposalIndex()
+        guard let songs = try? await request.response().items else { return index }
+        for song in songs where (song.playCount ?? 0) >= 3 {
+            index.keys.insert(Song.workKey(artist: song.artistName, title: song.title))
+        }
+        return index
+    }
+
     /// Library albums added lately and, with `listening`, played lately. An album counts more than a single song.
     private static func albums(listening: Bool) async -> [ListeningSample] {
         var recent = MusicLibraryRequest<MusicKit.Album>()

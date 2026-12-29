@@ -304,7 +304,7 @@ final class NativeDiscoveryEngine {
         For catalogQueries give ONLY the names of five different well-known artists whose recordings fit the request, one name per entry.
         If the user requests one artist exclusively, repeat that name. Never include personal details.
         Do not promise specific songs. Only the catalog can confirm them.
-        Chat notes and taste are background only: the user request always wins over them.
+        Chat notes are background only: the user request always wins over them.
         Prefer artists not yet proposed in the chat and stay away from what was judged not fitting, unless the request names them.
         """
     }
@@ -804,21 +804,27 @@ final class NativeDiscoveryEngine {
             ModelTrace.current?.steps.append("names not trusted: catalogue confirmed only \(confirmed) of \(intent.catalogQueries)")
             artists = []
         }
+        // Asking for songs again is asking for known ones. A surprise's own text names artists they
+        // enjoy: only what the person wrote can bring back a much-played song.
+        let heard = allowRepeats ? ProposalIndex() : await mostPlayed()
+        try Task.checkCancellation()
+        let named = lucky ? "" : effectivePrompt
         func rank(_ rows: [CatalogCandidate]) async throws -> [Song] {
             do {
                 return try await select(rows, prompt: effectivePrompt, intent: intent, taste: bias,
                                         useIntelligence: usedIntelligence, research: research,
-                                        steering: steering, feedback: chat, artists: artists, trusted: anchors)
+                                        steering: steering, feedback: chat, artists: artists, trusted: anchors,
+                                        heard: heard, words: named)
             } catch {
                 try Task.checkCancellation()
                 guard usedIntelligence else { throw error }
                 ModelTrace.current?.metadata = true
                 metadataOnly = true
                 return try await select(rows, prompt: effectivePrompt, intent: intent, taste: bias,
-                                        useIntelligence: false, steering: steering, artists: artists)
+                                        useIntelligence: false, steering: steering, artists: artists, heard: heard, words: named)
             }
         }
-        let limit = scene != nil || effectivePrompt.range(of: #"\b(one song|one track|a single song|un brano|una canzone)\b"#, options: [.regularExpression, .caseInsensitive]) != nil ? 1 : 8
+        let limit = CandidateRanker.songLimit(effectivePrompt, scene: scene != nil)
         var ranked = try await rank(candidates)
         // Five songs that fit is the aim. Below that the engine looks further once: more artists
         // for the same request, judged the same way. It never fills the list with rows judged weak.
@@ -868,7 +874,8 @@ final class NativeDiscoveryEngine {
             let inGenre = Self.fresh(firstSearch, excluding: exclusion).kept.filter { CandidateRanker.sharesGenre($0, with: intent.genres) }
             ModelTrace.current?.steps.append("catalogue order as last resort, \(inGenre.count) rows in the genre")
             ranked = Array(try await select(inGenre, prompt: effectivePrompt, intent: intent,
-                                            taste: taste, useIntelligence: false, steering: steering).prefix(CandidateRanker.aim))
+                                            taste: taste, useIntelligence: false, steering: steering,
+                                            heard: heard, words: named).prefix(CandidateRanker.aim))
             if !ranked.isEmpty {
                 ModelTrace.current?.metadata = true
                 metadataOnly = true
@@ -880,7 +887,7 @@ final class NativeDiscoveryEngine {
             // order, and marked so. The right language in another genre would be filler.
             ranked = Array(((try? await select(candidates.filter { CandidateRanker.sharesGenre($0, with: intent.genres) }, prompt: effectivePrompt, intent: intent, taste: taste,
                                                useIntelligence: true, research: research, steering: steering,
-                                               judged: false)) ?? []).prefix(CandidateRanker.aim))
+                                               judged: false, heard: heard, words: named)) ?? []).prefix(CandidateRanker.aim))
             ModelTrace.current?.steps.append("verified language in catalogue order as last resort: \(ranked.count)")
             if ranked.isEmpty, !intent.genres.isEmpty {
                 // The model knew no artist of this genre in this language. The catalogue is asked for the
@@ -891,7 +898,7 @@ final class NativeDiscoveryEngine {
                 let inGenre = Self.fresh(byGenre, excluding: exclusion).kept.filter { CandidateRanker.sharesGenre($0, with: intent.genres) }
                 ranked = Array(((try? await select(inGenre, prompt: effectivePrompt, intent: intent, taste: taste,
                                                    useIntelligence: true, research: research, steering: steering,
-                                                   judged: false)) ?? []).prefix(CandidateRanker.aim))
+                                                   judged: false, heard: heard, words: named)) ?? []).prefix(CandidateRanker.aim))
                 ModelTrace.current?.steps.append("genre search \(terms): \(inGenre.count) rows in the genre, \(ranked.count) in the language")
             }
             if !ranked.isEmpty {
@@ -935,7 +942,7 @@ final class NativeDiscoveryEngine {
                 if again.isEmpty, kept.isEmpty, step == 2 {
                     // Nothing was judged a fit: what was found comes in the catalogue's order, and the reply says so.
                     again = Array(((try? await select(all, prompt: effectivePrompt, intent: intent, taste: bias, useIntelligence: false,
-                                                      steering: steering, artists: artists)) ?? []).prefix(CandidateRanker.aim))
+                                                      steering: steering, artists: artists, heard: heard, words: named)) ?? []).prefix(CandidateRanker.aim))
                     if !again.isEmpty {
                         ModelTrace.current?.metadata = true
                         metadataOnly = true
@@ -1268,6 +1275,18 @@ final class NativeDiscoveryEngine {
         return caption.range(of: #"\b(about|lyrics? (?:on|of|that|with)|sings? (?:of|about)|talks? about|raccont[ai]|parl[ai](?:no)? (?:di|del|dell)|sul(?:la|le|lo|l|li)?|sugli|test[oi] (?:su|che)|sur|sobre)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
+    /// What the interpreting model reads with a request. The person's taste is handed in and left
+    /// out on purpose: given their artists and genres as "background", the on-device model copied
+    /// them into the five names to search whatever was asked (sea shanties for a gym session).
+    /// The moment decides what is searched; taste only nudges the order (`CandidateRanker.shortlist`).
+    static func interpretContext(prompt: String, notes: String, taste: UserTasteProfile, languageName: String) -> String {
+        """
+        Conversation memory: \(notes.isEmpty ? "none" : notes)
+        User request: \(prompt)
+        Write the reply in \(languageName).
+        """
+    }
+
     func interpret(
         prompt: String,
         language: DescriptionLanguage,
@@ -1284,14 +1303,7 @@ final class NativeDiscoveryEngine {
         let languageName = Self.languageName(output)
         let session = interpreter(languageName)
         let notes = chat ?? memory?.promptContext(includeSummary: true) ?? ""
-        let context = """
-        Conversation memory: \(notes.isEmpty ? "none" : notes)
-        Taste summary: \(taste.globalSummary.isEmpty ? "none" : taste.globalSummary)
-        Preferred genres: \(taste.genreAffinityTags.joined(separator: ", "))
-        Preferred languages: \(taste.preferredLanguages.joined(separator: ", "))
-        User request: \(prompt)
-        Write the reply in \(languageName).
-        """
+        let context = Self.interpretContext(prompt: prompt, notes: notes, taste: taste, languageName: languageName)
         ModelTrace.current?.local = true
         var intent = try await session.respond(to: context, generating: GeneratedMusicIntent.self,
                                                options: options ?? Self.interpreting).content
@@ -1432,10 +1444,11 @@ final class NativeDiscoveryEngine {
     func select(_ candidates: [CatalogCandidate], prompt: String, intent: GeneratedMusicIntent,
                 taste: UserTasteProfile, useIntelligence: Bool, research: LyricResearch? = nil,
                 steering: FeedbackSteering? = nil, feedback: ConversationMemory? = nil,
-                artists: [String]? = nil, trusted: [String] = [], judged: Bool = true) async throws -> [Song] {
+                artists: [String]? = nil, trusted: [String] = [], judged: Bool = true,
+                heard: ProposalIndex? = nil, words: String = "") async throws -> [Song] {
         let lookup = research ?? LyricResearch()
         let performer = intent.requiresLyricsCheck ? CandidateRanker.requestedPerformer(prompt) : nil
-        let prepared = candidates.compactMap { item -> CatalogCandidate? in
+        let prepared = CandidateRanker.unheard(candidates, heard: heard ?? ProposalIndex(), words: words).compactMap { item -> CatalogCandidate? in
             if let performer, CandidateRanker.canonical(item.artist) != CandidateRanker.canonical(performer) { return nil }
             var candidate = item
             candidate.textAvailable = lookup.hasText(for: item, languages: intent.languages, prompt: prompt)
@@ -1729,7 +1742,23 @@ final class NativeDiscoveryEngine {
     /// The person's "use my Apple Music listening history" switch. Off: Apple Music's personal
     /// recommendations, which Apple draws from that listening, are not read.
     var usesListeningHistory = true {
-        didSet { if !usesListeningHistory { recommended = nil } }
+        didSet { if !usesListeningHistory { recommended = nil; played = nil } }
+    }
+
+    /// Stands in for the library on the command line.
+    var mostPlayedOverride: (() async -> ProposalIndex)?
+    private var played: (at: Date, songs: ProposalIndex)?
+
+    /// The songs they have played most, held in memory only and read at most once an hour.
+    /// Empty when the listening history switch is off or the library cannot be read.
+    func mostPlayed() async -> ProposalIndex {
+        guard usesListeningHistory else { return ProposalIndex() }
+        if let mostPlayedOverride { return await mostPlayedOverride() }
+        guard catalogOverride == nil else { return ProposalIndex() }
+        if let played, Date().timeIntervalSince(played.at) < 3_600 { return played.songs }
+        let songs = await MusicLibraryInsight.mostPlayed()
+        if !songs.isEmpty { played = (Date(), songs) }
+        return songs
     }
 
     /// Apple Music's current recommendations, read at most every six hours and only in the app.
@@ -2028,7 +2057,6 @@ enum CandidateRanker {
                 score += candidate.fromTopicPlaylist ? 25 : 22
             }
             if !genreMatch && !matchingArtist && candidate.artist.contains(",") { score -= 6 }
-            if tasteMatch { score += 3 }
             if !intent.requiresLyricsCheck && candidate.fromTopicPlaylist { score += 14 }
             if steering.liked.contains(performer) { score += 8 }
             // Listening alone weighs well below an answer: 3 against 8, 4 against 12.
@@ -2038,10 +2066,15 @@ enum CandidateRanker {
                 if steering.doubted.contains(performer) { score -= 12 }
                 if steering.familiar.contains(performer), steering.familiarPenalty <= 8 { score -= steering.familiarPenalty }
             }
-            score += taste.leaning(artist: candidate.artist, genres: candidate.genres)
+            // What they usually enjoy only orders rows that fit on their own: it never brings one in,
+            // and it counts for little more than one place in the catalogue's list. What did not
+            // land with them still counts in full.
+            let nudge = (tasteMatch ? 3 : 0) + taste.leaning(artist: candidate.artist, genres: candidate.genres)
+            score += min(nudge, 0)
             if !decades.isEmpty { score += 5 }
             if version { score -= 10 }
             guard score >= 65 else { continue }
+            score += max(0, min(nudge, Self.tasteNudge))
             // An eased wish for unknown music puts known artists after the others; it does not drop a row that qualifies.
             if !named, steering.familiarPenalty > 8, steering.familiar.contains(performer) { score -= steering.familiarPenalty }
             ranked.append(song(candidate, score: score))
@@ -2073,6 +2106,27 @@ enum CandidateRanker {
             relevanceScore: score, provider: .appleMusic,
             appleMusicID: candidate.id, previewURL: candidate.preview, catalogURL: candidate.catalogURL
         )
+    }
+
+    /// The most the person's taste may lift a row that already qualifies.
+    static let tasteNudge = 3
+
+    /// Drops the recordings the person has already played a lot, whatever edition: a friend does not
+    /// hand over what they play all the time. An artist they name in the request keeps their songs.
+    static func unheard(_ candidates: [CatalogCandidate], heard: ProposalIndex, words: String) -> [CatalogCandidate] {
+        guard !heard.isEmpty else { return candidates }
+        let spoken = " " + canonical(words) + " "
+        var away = heard
+        away.keys = heard.keys.filter { key in
+            let artist = key.prefix { $0 != "|" }
+            return artist.isEmpty || !spoken.contains(" " + artist + " ")
+        }
+        return NativeDiscoveryEngine.fresh(candidates, excluding: away).kept
+    }
+
+    /// Songs a result holds: eight; one for a photo, or when a single song is asked for in words.
+    static func songLimit(_ prompt: String, scene: Bool = false) -> Int {
+        scene || prompt.range(of: #"\b(one song|one track|a single song|un brano|una canzone)\b"#, options: [.regularExpression, .caseInsensitive]) != nil ? 1 : most
     }
 
     /// The number of songs a result aims for; below it the engine looks for more artists once.

@@ -4548,6 +4548,66 @@
           }
         }
       }
+    },
+    "Turn on Apple Intelligence" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is getting ready" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence si sta preparando"
+          }
+        }
+      }
+    },
+    "Echoes can’t run on this device" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo dispositivo Echoes non può funzionare"
+          }
+        }
+      }
+    },
+    "I need it to understand your moment. Turn it on, then come back: I’ll be here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi serve per capire il tuo momento. Attivala e torna qui: ti aspetto."
+          }
+        }
+      }
+    },
+    "Your device is still downloading what it needs. I’ll open by myself as soon as it’s done." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispositivo sta ancora scaricando quello che serve. Mi apro da sola appena ha finito."
+          }
+        }
+      }
+    },
+    "Echoes needs Apple Intelligence, and this device doesn’t support it. You can use it on a compatible iPhone, iPad, Mac or Apple Vision Pro." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echoes ha bisogno di Apple Intelligence e questo dispositivo non la supporta. Puoi usarla su un iPhone, iPad, Mac o Apple Vision Pro compatibile."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
