@@ -6,12 +6,10 @@
 export const SITE_URL = "https://echoesmusic.it";
 
 /**
- * The App Store page of Echoes Music.
- * The app is not published yet, so this is empty and the site says "coming soon".
- * When the app is live, paste the link here (e.g. "https://apps.apple.com/app/id0000000000"):
- * every "coming soon" notice becomes a download button, and the structured data gains the link.
+ * The App Store page of Echoes Music. No country in the address: Apple opens the visitor's own store.
+ * The download buttons and the structured data use it.
  */
-export const APP_STORE_URL = "";
+export const APP_STORE_URL: string = "https://apps.apple.com/app/id6850272104";
 
 /** Google Search Console ownership tag (kept from the previous site). */
 export const GOOGLE_SITE_VERIFICATION = "rRwCE0AK9X67ZCVpAxxAP_lxirPWjlMJM6jFGmcQU7w";

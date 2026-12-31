@@ -41,10 +41,10 @@ npm run preview  # serve dist/ locally
 | `src/styles/site.css` | The whole stylesheet. Colours and type follow `docs/design/direzione-design.md`. |
 | `public/` | Font (with its licence), icons, Open Graph images, app screenshots (`public/shots/`). |
 
-### When the app is on the App Store
+### App Store link
 
-Paste its link into `APP_STORE_URL` in `src/config/site.ts`. Every "coming soon" notice becomes a download button
-and the structured data gains the link. Then update the "When is it out?" answer in each locale file.
+`APP_STORE_URL` in `src/config/site.ts` feeds the download buttons and the structured data.
+The answer to "Where do I get it?" in each locale file carries the same link.
 
 ### Adding a language
 

@@ -65,6 +65,8 @@ export interface Dictionary {
     comingSoon: string;
     download: string;
     comingSoonNote: string;
+    /** The top bar's button on narrow screens. */
+    downloadShort: string;
     updated: string;
     /** Label of the marker shown where an owner fact is still empty. {field} is replaced. */
     missing: string;

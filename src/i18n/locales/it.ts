@@ -10,6 +10,7 @@ export const it: Dictionary = {
     languageLabel: "Lingua",
     comingSoon: "In arrivo su App Store",
     download: "Scarica su App Store",
+    downloadShort: "Scarica l’app",
     comingSoonNote: "Echoes non è ancora su App Store. Arriva presto.",
     updated: "Ultimo aggiornamento",
     missing: "da completare: {field}",
@@ -39,7 +40,7 @@ export const it: Dictionary = {
     meta: {
       title: "Echoes Music: scrivi che momento è, trova la canzone giusta",
       description:
-        "Scrivi una sensazione o aggiungi una foto: Echoes trova canzoni vere su Apple Music. Per iPhone, iPad, Mac e Apple Vision Pro. In arrivo su App Store.",
+        "Scrivi una sensazione o aggiungi una foto: Echoes trova canzoni vere su Apple Music. Per iPhone, iPad, Mac e Apple Vision Pro. Gratis su App Store.",
     },
     hero: {
       title: "Scrivi che momento è. Echoes ti passa la canzone.",
@@ -200,7 +201,7 @@ export const it: Dictionary = {
     faq: {
       title: "In breve.",
       items: [
-        { q: "Quando esce?", a: "Presto. Appena è su App Store, il link compare qui." },
+        { q: "Dove la scarico?", a: "[Su App Store](https://apps.apple.com/app/id6850272104), gratis." },
         {
           q: "Cosa mi serve?",
           a: "Un iPhone, iPad, Mac o Apple Vision Pro con sistema 27 o successivo e Apple Intelligence attiva. Senza, Echoes non si apre.",

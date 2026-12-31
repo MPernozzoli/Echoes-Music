@@ -15,7 +15,8 @@ export function pagePath(locale: string, page: PageId): string {
 export function StoreAction({ t }: { t: Dictionary }) {
   return APP_STORE_URL ? (
     <a className="cta" href={APP_STORE_URL} rel="noopener">
-      {t.common.download}
+      <span className="full">{t.common.download}</span>
+      <span className="brief">{t.common.downloadShort}</span>
     </a>
   ) : (
     <p className="soon">{t.common.comingSoon}</p>

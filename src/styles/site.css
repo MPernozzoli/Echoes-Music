@@ -238,6 +238,21 @@ a:hover {
   filter: brightness(1.08);
 }
 
+.cta .brief {
+  display: none;
+}
+
+/* The full label doesn't fit beside the wordmark and the switcher. */
+@media (max-width: 26rem) {
+  .top .cta .full {
+    display: none;
+  }
+
+  .top .cta .brief {
+    display: inline;
+  }
+}
+
 .top .soon,
 .top .cta {
   font-size: 0.875rem;
